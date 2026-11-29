@@ -28,6 +28,8 @@ chronometre.html                    Chronomètre de classe — page du professeu
 3e/ost3/activite-ost-ideal.html     OST 3 — la trottinette dans son environnement (jeu bonus)
 3e/ost3/activite-revision-notions-ost3.html       OST 3 — révision interactive des notions (six fiches, un onglet par fiche, défi de 20 questions dans l'onglet Bonus)
 3e/ost3/enonces-n3-n4-ost-3e.html                 OST 3 — énoncés N3/N4 (quatorze, compétence en tête, un par écran ; boutons Indication et Correction)
+3e/revision-ost-sfc/enonces-n3-n4-ost-sfc-3e.html         Énoncés N3/N4 OST-SFC (douze énoncés bruts, séquences 1a à 8, objets neufs ; boutons Indication et Correction)
+3e/revision-ost-sfc/fiche-revision-n3-n4-ost-sfc-3e.pdf   Fiche élève recto-verso de cette révision (quatre exercices)
 3e/ost3/activite-revision-n3-n4-ost-3e-orale.html OST 3 — diaporama tableau blanc « réviser N3-N4 » (quatre gestes, fiche papier recto-verso)
 3e/ost3/documentation-revision-n3-n4-ost-3e.html  OST 3 — la documentation de ce diaporama (viewer PDF, cible de l'unique QR code)
 3e/ost3/documentation-revision-n3-n4-ost-3e/*.pdf|jpg  OST 3 — les 3 fiches en PDF et les images de leurs pages

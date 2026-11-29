@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Énoncés N3 et N4 — Technologie 3e</title>
+<meta name="description" content="12 énoncés, un par écran, comme un sujet d'évaluation : la compétence de 3e en tête, thèmes OST11, OST15, SFC11, OST32, SFC12, SFC14, SFC15, SFC17, SFC22, SFC24, SFC31, SFC32.">
+<style>
+:root {
+    --encre: #10243b;
+    --encre-douce: #3b4f66;
+    --fond: #fbfcfe;
+    --accent: #1f4e79;
+    --accent-pale: #eef4fa;
+    --bord: #c9d6e4;
+    --entete-tableau: #eaf1f8;
+    --correction: #1d6b4b;
+    --correction-pale: #f2f8f4;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+    height: 100vh;
+    display: flex; flex-direction: column;
+    background: var(--fond);
+    color: var(--encre);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+.visuellement-cache {
+    position: absolute; width: 1px; height: 1px; margin: -1px;
+    padding: 0; border: 0; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ---- En-tête : le retour à l'accueil (dans le flux) et les deux commandes -- */
+.entete {
+    flex: 0 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+    padding: 10px 14px 4px;
+}
+.retour-accueil {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 44px; margin: 0; padding: 8px 16px;
+    border: 2px solid #ffffff;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 0.85rem; font-weight: 700;
+    text-decoration: none;
+}
+.retour-accueil:hover { background: #2a6394; }
+.barre-outils {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-left: auto;
+}
+.bouton-outil {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 44px; padding: 8px 20px;
+    border: 2px solid var(--accent); border-radius: 999px;
+    background: #ffffff; color: var(--accent);
+    font: inherit; font-size: 0.95rem; font-weight: 700;
+    line-height: 1.1; cursor: pointer;
+}
+.bouton-outil:hover { background: var(--accent-pale); }
+.bouton-outil[aria-pressed="true"] { background: var(--accent); color: #ffffff; }
+.bouton-outil--correction { border-color: var(--correction); color: var(--correction); }
+.bouton-outil--correction:hover { background: var(--correction-pale); }
+.bouton-outil--correction[aria-pressed="true"] {
+    background: var(--correction); color: #ffffff;
+}
+.bouton-outil:focus-visible,
+.bouton-fermer:focus-visible { outline: 3px solid #b45309; outline-offset: 2px; }
+.bouton-outil[hidden] { display: none; }
+.bouton-fermer {
+    min-height: 44px; padding: 6px 16px;
+    border: 2px solid var(--bord); border-radius: 999px;
+    background: #f3f6f9; color: var(--encre);
+    font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer;
+}
+.bouton-fermer:hover { background: #e7edf3; }
+
+body.projection .retour-accueil { display: none; }
+body.projection .mention-rgpd { display: none; }
+
+main {
+    flex: 1 1 auto; min-height: 0;
+    overflow-y: auto;
+    display: flex; align-items: center; justify-content: center;
+    padding: 1vh 3vw 3vh;
+}
+.mention-rgpd { flex: 0 0 auto; }
+
+/* ---- L'énoncé, et la colonne de correction réservée à droite -------------- */
+.enonce {
+    width: 100%; max-width: 1180px; --facteur: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 2.2vw;
+    align-items: start;
+}
+.enonce[hidden] { display: none; }
+.enonce-corps { min-width: 0; }
+body.correction-ouverte .enonce:not([hidden]) {
+    max-width: 1820px;
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 36vw, 660px);
+}
+.enonce-titre {
+    margin: 0 0 0.85em;
+    padding-bottom: 0.3em;
+    border-bottom: 2px solid var(--bord);
+    font-size: calc(var(--facteur) * clamp(13px, min(1.3vw, 2.1vh), 23px));
+    font-weight: 400;
+    line-height: 1.32;
+    color: var(--encre-douce);
+}
+.enonce-code {
+    margin-right: 0.1em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+}
+.enonce p {
+    margin: 0 0 0.62em;
+    font-size: calc(var(--facteur) * clamp(16px, min(2.25vw, 3.7vh), 42px));
+    line-height: 1.4;
+    hyphens: auto;
+}
+.enonce .enonce-tache {
+    margin-top: 0.9em;
+    padding: 0.5em 0.75em;
+    border-left: 5px solid var(--accent);
+    background: var(--accent-pale);
+    font-weight: 600;
+}
+.enonce table {
+    border-collapse: collapse;
+    margin: 0.6em 0 1em;
+    font-size: calc(var(--facteur) * clamp(12px, min(1.55vw, 2.5vh), 27px));
+    font-variant-numeric: tabular-nums;
+}
+.enonce th, .enonce td {
+    border: 1px solid var(--bord);
+    padding: 0.34em 0.65em;
+    text-align: left;
+}
+.enonce th { background: var(--entete-tableau); font-weight: 700; }
+.enonce td:not(:first-child), .enonce th:not(:first-child) { text-align: center; }
+
+/* ---- Le volet de correction : la colonne de droite ------------------------ */
+.correction {
+    min-width: 0;
+    /* Plafonnée sur l'espace réellement disponible : la hauteur utile est
+       mesurée par le script (--hauteur-volet). Le volet défile alors tout seul,
+       et la section ne dépasse jamais l'écran. */
+    max-height: var(--hauteur-volet, 60vh);
+    overflow-y: auto;
+    padding: 0 0 0 1.2vw;
+    border-left: 3px solid var(--correction);
+    /* La barre de défilement doit se voir : sans elle, une correction plus
+       longue que l'écran semble s'arrêter en pleine phrase. */
+    scrollbar-width: thin;
+    scrollbar-color: var(--correction) #e9eef3;
+}
+.correction::-webkit-scrollbar { width: 11px; }
+.correction::-webkit-scrollbar-track {
+    background: #e9eef3; border-radius: 6px;
+}
+.correction::-webkit-scrollbar-thumb {
+    background: var(--correction); border-radius: 6px;
+}
+.correction[hidden] { display: none; }
+.correction-entete {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 0.35em;
+}
+.correction-titre {
+    margin: 0;
+    font-size: clamp(14px, 1.3vw, 22px);
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--correction);
+}
+/* Le raisonnement se lit comme un texte : paragraphes rédigés, interligne
+   large, pas de listes télégraphiques. */
+.raisonnement p {
+    margin: 0 0 0.85em;
+    font-size: clamp(15px, 1.15vw, 20px);
+    line-height: 1.5;
+    text-align: justify;
+    hyphens: auto;
+}
+.raisonnement p:last-child { margin-bottom: 0; }
+
+/* ---- La modale d'indication ---------------------------------------------- */
+.modale {
+    position: fixed; inset: 0; z-index: 60;
+    display: flex; align-items: center; justify-content: center;
+    padding: 4vh 4vw;
+    background: rgba(16, 36, 59, 0.55);
+}
+.modale[hidden] { display: none; }
+.modale-boite {
+    /* La modale porte des rappels de fiches, donc du texte : elle s'élargit
+       plutôt que de s'allonger. */
+    width: min(1120px, 100%);
+    max-height: 90vh; overflow-y: auto;
+    padding: 26px 30px 20px;
+    border: 3px solid var(--accent);
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 18px 44px rgba(16, 36, 59, 0.3);
+}
+.modale-boite:focus { outline: none; }
+.modale-titre {
+    margin: 0 0 0.55em;
+    font-size: clamp(18px, 1.7vw, 28px);
+    color: var(--accent);
+}
+.modale-resume {
+    margin: 0 0 0.7em;
+    font-size: clamp(17px, 1.5vw, 25px);
+    line-height: 1.42;
+}
+.rappel { margin: 0 0 1em; }
+.rappel:last-child { margin-bottom: 0; }
+.modale .rappel-titre {
+    margin: 0 0 0.25em;
+    font-size: clamp(16px, 1.25vw, 21px);
+    font-weight: 700; line-height: 1.3;
+    color: var(--accent);
+}
+.modale .rappel-texte {
+    margin: 0;
+    font-size: clamp(15px, 1.2vw, 20px);
+    line-height: 1.5;
+    text-align: justify;
+    hyphens: auto;
+}
+.modale .modale-fiches {
+    margin: 1.2em 0 0;
+    padding-top: 0.7em;
+    border-top: 1px solid var(--bord);
+    font-size: clamp(14px, 1.05vw, 18px);
+    font-style: italic;
+    color: var(--encre-douce);
+}
+.modale-pied {
+    display: flex; justify-content: flex-end; margin: 1.1em 0 0;
+    /* Le bouton « Fermer » reste atteignable même si la modale défile. */
+    position: sticky; bottom: 0;
+    background: #ffffff; padding-top: 0.6em;
+}
+
+/* ---- L'écran d'ouverture (facultatif) : le rappel de la chaîne d'info ------
+   Il n'existe que si le module de contenu déclare `OUVERTURE` : les pages qui
+   n'en ont pas (3e, 4e) sont produites exactement comme avant. L'écran tient
+   dans la scène parce que le script l'ajuste comme un énoncé (--facteur). */
+.ouverture .ouverture-titre {
+    margin: 0 0 0.25em;
+    padding-bottom: 0.18em;
+    border-bottom: 3px solid var(--accent);
+    font-size: calc(var(--facteur) * clamp(20px, min(2.1vw, 3.6vh), 38px));
+    line-height: 1.16;
+    color: var(--accent);
+}
+.ouverture .ouverture-chapeau {
+    margin: 0 0 0.55em;
+    font-size: calc(var(--facteur) * clamp(15px, min(1.4vw, 2.45vh), 25px));
+    line-height: 1.3;
+    color: var(--encre-douce);
+}
+.ouverture .chaine {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: stretch;
+    column-gap: 0.4em;
+    margin: 0 0 0.45em;
+}
+.ouverture .chaine-etape {
+    padding: 0.42em 0.6em;
+    border: 2px solid var(--accent);
+    border-radius: 10px;
+    background: var(--accent-pale);
+}
+.ouverture .chaine-titre {
+    margin: 0 0 0.12em;
+    font-size: calc(var(--facteur) * clamp(15px, min(1.5vw, 2.6vh), 27px));
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+}
+.ouverture .chaine-texte {
+    margin: 0;
+    font-size: calc(var(--facteur) * clamp(13px, min(1.25vw, 2.15vh), 23px));
+    line-height: 1.28;
+}
+.ouverture .chaine-fleche {
+    align-self: center;
+    margin: 0;
+    font-size: calc(var(--facteur) * clamp(19px, min(2vw, 3.4vh), 36px));
+    font-weight: 700;
+    color: var(--accent);
+}
+.ouverture .chaine-pied {
+    margin: 0 0 0.5em;
+    font-size: calc(var(--facteur) * clamp(13px, min(1.2vw, 2vh), 22px));
+    color: var(--encre-douce);
+}
+.ouverture .energie {
+    margin: 0 0 0.5em;
+    padding: 0.35em 0.65em;
+    border-left: 5px solid #b45309;
+    background: #fdf6ec;
+}
+.ouverture .energie-titre {
+    margin: 0 0 0.1em;
+    font-size: calc(var(--facteur) * clamp(14px, min(1.35vw, 2.3vh), 24px));
+    font-weight: 700;
+    color: #8a4108;
+}
+.ouverture .energie-texte {
+    margin: 0;
+    font-size: calc(var(--facteur) * clamp(13px, min(1.25vw, 2.1vh), 23px));
+    line-height: 1.28;
+}
+.ouverture .energie-texte b { color: #8a4108; }
+.ouverture .ouverture-bas {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: 1.4vw;
+    align-items: start;
+}
+.ouverture .ouverture-bloc-titre {
+    margin: 0 0 0.15em;
+    font-size: calc(var(--facteur) * clamp(14px, min(1.35vw, 2.3vh), 24px));
+    font-weight: 700;
+    color: var(--accent);
+}
+.ouverture .appli, .ouverture .mot {
+    margin: 0 0 0.1em;
+    font-size: calc(var(--facteur) * clamp(12px, min(1.15vw, 1.95vh), 21px));
+    line-height: 1.24;
+    color: var(--encre-douce);
+}
+.ouverture .appli b, .ouverture .mot b { color: var(--encre); }
+.ouverture .vocabulaire { columns: 2; column-gap: 1.1em; }
+.ouverture .vocabulaire .mot { break-inside: avoid; }
+
+@media (max-width: 360px) {
+    .enonce table { font-size: 10.5px; }
+    .enonce th, .enonce td { padding: 0.22em 0.36em; }
+}
+
+@media print {
+    @page { size: 297mm 167mm; margin: 14mm; }
+    .entete, .modale, .correction, .mention-rgpd, .mention-rgpd * { display: none; }
+    body { display: block; height: auto; min-height: 0; }
+    main { overflow: visible; min-height: 0; display: block; padding: 0; }
+    .enonce, .enonce[hidden] { display: block !important; page-break-after: always; }
+    .enonce:last-child { page-break-after: auto; }
+    .enonce-titre { font-size: 10.5pt; }
+    .enonce p { font-size: 12pt; }
+    .enonce table { font-size: 10pt; }
+    /* L'écran de rappel s'imprime lui aussi, sur sa propre page : les tailles
+       suivent la feuille et non la projection. */
+    .ouverture .ouverture-titre { font-size: 17pt; }
+    .ouverture .ouverture-chapeau,
+    .ouverture .chaine-texte,
+    .ouverture .energie-texte { font-size: 10.5pt; }
+    .ouverture .chaine-titre { font-size: 10.5pt; }
+    .ouverture .chaine-fleche { font-size: 14pt; }
+    .ouverture .chaine-pied { font-size: 9pt; }
+    .ouverture .energie-titre,
+    .ouverture .ouverture-bloc-titre { font-size: 10pt; }
+    .ouverture .appli, .ouverture .mot { font-size: 8.5pt; }
+}
+
+/* ---- Téléphone : les deux colonnes s'empilent ----------------------------- */
+@media (max-width: 900px) {
+    main { align-items: flex-start; padding: 1vh 4vw 4vh; }
+    /* Un tableau de six colonnes ne tient pas dans 390 px : on le fixe à la
+       largeur disponible et on laisse les en-têtes passer à la ligne, plutôt
+       que de le laisser déborder sous le bord droit de l'écran. */
+    .enonce table { width: 100%; table-layout: fixed; font-size: 11px; }
+    .enonce th, .enonce td { padding: 0.25em 0.3em; hyphens: auto; }
+    .enonce th { overflow-wrap: normal; }
+    .enonce, body.correction-ouverte .enonce:not([hidden]) {
+        max-width: none; grid-template-columns: minmax(0, 1fr);
+    }
+    .correction {
+        max-height: none; overflow: visible;
+        margin-top: 3vh; padding: 2vh 0 0;
+        border-left: 0; border-top: 3px solid var(--correction);
+    }
+    .modale-boite { padding: 20px 18px 16px; }
+    /* L'écran de rappel s'empile : trois cartes verticales, puis les deux
+       colonnes du bas l'une sous l'autre, vocabulaire sur une seule colonne.
+       Ses tailles deviennent absolues : sur un téléphone, le rappel défile
+       plutôt que de rétrécir jusqu'à l'illisible (le script ne réduit que la
+       variable --facteur, que ces règles n'utilisent plus). */
+    .ouverture .ouverture-titre { font-size: 20px; }
+    .ouverture .chaine-titre,
+    .ouverture .energie-titre,
+    .ouverture .ouverture-bloc-titre { font-size: 15px; }
+    .ouverture .ouverture-chapeau,
+    .ouverture .chaine-texte,
+    .ouverture .energie-texte { font-size: 14px; }
+    .ouverture .appli,
+    .ouverture .mot,
+    .ouverture .chaine-pied { font-size: 13px; }
+    .ouverture .chaine { grid-template-columns: minmax(0, 1fr); row-gap: 0.25em; }
+    .ouverture .chaine-fleche { transform: rotate(90deg); }
+    .ouverture .ouverture-bas { grid-template-columns: minmax(0, 1fr); row-gap: 0.8em; }
+    .ouverture .vocabulaire { columns: 1; }
+}
+</style>
+<!-- RGPD : plus aucune saisie de nom, plus aucune donnée personnelle -->
+<style>
+  .nom-manuscrit{font-size:.85rem; color:var(--gris); margin:4px 0 0}
+  .nom-manuscrit .mention-donnees{display:block; font-size:.72rem; font-style:italic; opacity:.85}
+  .mention-rgpd{max-width:1240px; margin:16px auto 24px; padding:10px 14px; border:1px solid #d8e0e8;
+    border-radius:8px; background:#f6f8fa; color:#5a6672; font-size:.78rem; line-height:1.45;
+    text-align:center}
+@media print{.nom-manuscrit .mention-donnees{display:block}}
+</style>
+</head>
+<body>
+<header class="entete">
+<h1 class="visuellement-cache">Énoncés N3 et N4 — Technologie 3e</h1>
+<a href="https://pierredupuy80-chef.github.io/Mandelatechno" class="retour-accueil" aria-label="Retour à l'accueil du site Technologie au collège">← Accueil</a>
+    <div class="barre-outils">
+        <button type="button" class="bouton-outil" id="bouton-indication" aria-pressed="false" aria-controls="modale-e1">Indication</button>
+        <button type="button" class="bouton-outil bouton-outil--correction" id="bouton-correction" aria-pressed="false" aria-controls="correction-e1">Correction</button>
+    </div>
+</header>
+<main id="scene">
+        <section class="enonce" data-theme="OST11" data-niveau="N3" data-objet="baladeur de musique" data-competence="OST11" aria-label="Énoncé 1 sur 12">
+            <div class="enonce-corps">
+                <h2 class="enonce-titre"><span class="enonce-code">OST11</span> <span class="enonce-competence">Identifier les innovations de rupture qui sont attachées à l’évolution d’un OST</span></h2>
+                <p>On écoute de la musique en marchant depuis 1979. Quatre étapes marquent l’évolution de l’objet.</p>
+                <p>Une innovation de rupture remplace le principe technique de l’objet. Une amélioration garde le même principe et ajoute ou perfectionne des fonctions.</p>
+            <table>
+                <caption class="visuellement-cache">Comparatif : baladeur de musique</caption>
+                <thead><tr><th scope="col">Étape</th><th scope="col">Objet</th><th scope="col">Principe technique</th><th scope="col">Ce que l’usager peut faire</th></tr></thead>
+                <tbody><tr><th scope="row">1979</th><td>baladeur à cassette</td><td>bande magnétique entraînée par un moteur</td><td>écouter sa musique en marchant</td></tr><tr><th scope="row">1998</th><td>lecteur MP3</td><td>fichiers numériques en mémoire, aucune pièce mobile</td><td>emporter des centaines de morceaux</td></tr><tr><th scope="row">2007</th><td>smartphone</td><td>fichiers numériques en mémoire, dans un téléphone tactile connecté</td><td>téléphoner, écouter, naviguer avec un seul objet</td></tr><tr><th scope="row">années 2010</th><td>application de diffusion en ligne</td><td>morceaux reçus par Internet, rien n’est stocké</td><td>accéder à un immense catalogue sans le posséder</td></tr></tbody>
+            </table>
+                <p class="enonce-tache">Pour chacune des trois dernières étapes, indique s’il s’agit d’une innovation de rupture ou d’une amélioration, en citant le principe technique du tableau. Écris ensuite le besoin que satisfait le lecteur MP3 par rapport au baladeur à cassette.</p>
+            </div>
+            <aside class="correction" id="correction-e1" hidden aria-label="Correction de l'énoncé">
+                <div class="correction-entete">
+                    <h3 class="correction-titre">Correction</h3>
+                    <button type="button" class="bouton-fermer" data-fermer aria-label="Fermer la correction">Fermer</button>
+                </div>
+                <div class="raisonnement">
+                    <p>Il faut comparer chaque étape à la précédente et regarder d’abord la colonne du principe technique. En 1998, la bande magnétique et son moteur disparaissent : la musique devient un fichier numérique en mémoire, sans pièce mobile. Le principe est remplacé, c’est une innovation de rupture.</p>
+                    <p>En 2007, le principe ne change pas : ce sont toujours des fichiers numériques en mémoire. On y ajoute un téléphone, un écran tactile et une connexion. C’est une amélioration, qui regroupe des fonctions dans un seul objet. Dans les années 2010, le principe change de nouveau : les morceaux ne sont plus stockés dans l’objet mais reçus par Internet. C’est une seconde rupture.</p>
+                    <p>Le lecteur MP3 répond au besoin d’emporter beaucoup plus de musique dans un objet plus petit et plus robuste : une cassette ne contient que quelques morceaux, craint la poussière et se rembobine. Ce besoin, joint à l’adoption par les utilisateurs, fait de ce lecteur une innovation réussie.</p>
+                </div>
+            </aside>
+            <div class="modale" id="modale-e1" hidden>
+                <div class="modale-boite" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="modale-titre-e1">
+                    <h3 class="modale-titre" id="modale-titre-e1">Indication — les rappels du cours</h3>
+                    <div class="rappels">
+                    <div class="rappel">
+                        <p class="rappel-titre">OST1a — Les éléments qui participent à l’évolution des besoins</p>
+                        <p class="rappel-texte">L’évolution des besoins humains est à l’origine de l’évolution des objets et systèmes techniques. L’invention est une idée nouvelle qui permet de créer un nouvel objet. L’innovation est la recherche constante de l’amélioration de l’existant ; réussie, elle est commercialisée et adoptée par les utilisateurs. Le développement durable répond aux besoins du présent sans compromettre ceux du futur.</p>
+                    </div>
+                    </div>
+                    <p class="modale-fiches">Rappel des fiches de connaissances du cycle 4.</p>
+                    <p class="modale-pied"><button type="button" class="bouton-fermer" data-fermer aria-label="Fermer l'indication">Fermer</button></p>
+                </div>
+            </div>
+        </section>
+        <section class="enonce" data-theme="OST15" data-niveau="N4" data-objet="boulangerie artisanale" data-competence="OST15" aria-label="Énoncé 2 sur 12" hidden>
+            <div class="enonce-corps">
+                <h2 class="enonce-titre"><span class="enonce-code">OST15</span> <span class="enonce-competence">Exprimer dans un argumentaire court le rôle du développement stratégique du numérique au sein de la société et des environnements professionnels</span></h2>
+                <p>Le gérant d’une boulangerie de six salariés hésite à passer au numérique. On lui propose quatre outils : la commande par application, un four connecté que l’on programme à distance, une caisse qui enregistre les ventes, et des capteurs de température et d’humidité dans la chambre de pousse de la pâte.</p>
+                <p>Il craint de perdre le contact avec ses clients et se demande ce que deviendra le métier de ses employés.</p>
+                <p class="enonce-tache">Rédige un argumentaire court (cinq à six lignes) pour le convaincre : un avantage pour le client, un avantage pour l’artisan, un risque lié aux données des clients avec une mesure de protection, et un geste de métier qui évolue.</p>
+            </div>
+            <aside class="correction" id="correction-e2" hidden aria-label="Correction de l'énoncé">
+                <div class="correction-entete">
+                    <h3 class="correction-titre">Correction</h3>
+                    <button type="button" class="bouton-fermer" data-fermer aria-label="Fermer la correction">Fermer</button>
+                </div>
+                <div class="raisonnement">
+                    <p>Un argumentaire court prend position, puis appuie chaque idée sur un fait précis de la situation. Pour le client, la commande par application évite l’attente au comptoir et garantit qu’il trouve son pain. Pour l’artisan, les capteurs de la chambre de pousse mesurent la température et l’humidité sans qu’il ait à les surveiller, ce qui régularise la qualité et libère du temps pour la fabrication.</p>
+                    <p>Le risque porte sur les données : l’application conserve le nom, les habitudes d’achat et parfois l’adresse des clients. La mesure de protection est de ne demander que les données nécessaires, de protéger l’accès par un mot de passe fort propre à chaque compte, et d’informer le client de l’usage qui en est fait.</p>
+                    <p>Le métier évolue, il ne disparaît pas : le boulanger garde le geste de pétrissage et de cuisson, mais apprend à lire des relevés, à programmer son four et à gérer ses commandes en ligne. Le numérique est ici un outil de l’artisan, pas son remplaçant.</p>
+                </div>
+            </aside>
+            <div class="modale" id="modale-e2" hidden>
+                <div class="modale-boite" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="modale-titre-e2">
+                    <h3 class="modale-titre" id="modale-titre-e2">Indication — les rappels du cours</h3>
+                    <div class="rappels">
+                    <div class="rappel">
+                        <p class="rappel-titre">OST1a — Les éléments qui participent à l’évolution des besoins</p>
+                        <p class="rappel-texte">L’évolution des besoins humains est à l’origine de l’évolution des objets et systèmes techniques. L’innovation est la recherche constante de l’amélioration de l’existant ; réussie, elle est adoptée par les utilisateurs.</p>
+                    </div>
+                    <div class="rappel">
+                        <p class="rappel-titre">OST1l — Cybersécurité</p>
+                        <p class="rappel-texte">La cybersécurité consiste à protéger les systèmes, les réseaux et les programmes contre les attaques numériques. Il existe des moyens simples de se protéger : protéger les données personnelles, utiliser des mots de passe forts, gérer ses traces numériques et respecter la propriété intellectuelle.</p>
+                    </div>
+                    </div>
+                    <p class="modale-fiches">Rappel des fiches de connaissances du cycle 4.</p>
+                    <p class="modale-pied"><button type="button" class="bouton-fermer" data-fermer aria-label="Fermer l'indication">Fermer</button></p>
+                </div>
+            </div>
+        </section>
+        <section class="enonce" data-theme="SFC11" data-niveau="N3" data-objet="batteur de cuisine" data-competence="SFC11" aria-label="Énoncé 3 sur 12" hidden>
+            <div class="enonce-corps">
+                <h2 class="enonce-titre"><span class="enonce-code">SFC11</span> <span class="enonce-competence">Élaborer, à l’aide d’un schéma bloc, la chaîne d’énergie d’un OST</span></h2>
+                <p>Un batteur électrique de cuisine se branche sur une prise du secteur. Un cordon amène le courant jusqu’à un interrupteur à trois vitesses. Un moteur électrique tourne ; un jeu d’engrenages réduit sa vitesse ; deux fouets brassent la pâte.</p>
+            <table>
+                <caption class="visuellement-cache">Comparatif : batteur de cuisine</caption>
+                <thead><tr><th scope="col">Constituant</th><th scope="col">Bloc de la chaîne d’énergie</th></tr></thead>
+                <tbody><tr><th scope="row">prise du secteur</th><td></td></tr><tr><th scope="row">interrupteur à trois vitesses</th><td></td></tr><tr><th scope="row">moteur électrique</th><td></td></tr><tr><th scope="row">engrenages</th><td></td></tr><tr><th scope="row">fouets</th><td></td></tr></tbody>
+            </table>
+                <p class="enonce-tache">Place chaque constituant dans le bloc de la chaîne d’énergie qui convient (alimenter, stocker, distribuer, convertir, transmettre, agir). Quel bloc ne contient aucun constituant, et pourquoi ? Pour le moteur, donne l’énergie à l’entrée et à la sortie ; il reçoit 100 J d’énergie électrique et rend 75 J d’énergie cinétique : calcule son rendement et nomme la forme de l’énergie perdue.</p>
+            </div>
+            <aside class="correction" id="correction-e3" hidden aria-label="Correction de l'énoncé">
+                <div class="correction-entete">
+                    <h3 class="correction-titre">Correction</h3>
+                    <button type="button" class="bouton-fermer" data-fermer aria-label="Fermer la correction">Fermer</button>
+                </div>
+                <div class="raisonnement">
+                    <p>La prise du secteur alimente : elle fournit l’énergie électrique. L’interrupteur distribue : il laisse passer ou coupe le courant et règle la vitesse. Le moteur convertit l’énergie électrique en énergie cinétique. Les engrenages transmettent ce mouvement en réduisant la vitesse, et les fouets agissent sur la pâte.</p>
+                    <p>Le bloc « stocker » reste vide : le batteur n’a ni pile ni batterie, il prend l’énergie à la prise au moment où il fonctionne. Une chaîne d’énergie n’oblige pas à remplir les six blocs ; elle ne garde que ceux dont l’objet a besoin.</p>
+                    <p>À l’entrée, le moteur reçoit de l’énergie électrique ; à la sortie, il rend de l’énergie cinétique. Son rendement est 75 ÷ 100 = 0,75, soit 75 %. Les 25 J restants ne sont pas détruits : ils sont perdus sous forme d’énergie thermique, car le moteur chauffe.</p>
+                </div>
+            </aside>
+            <div class="modale" id="modale-e3" hidden>
+                <div class="modale-boite" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="modale-titre-e3">
+                    <h3 class="modale-titre" id="modale-titre-e3">Indication — les rappels du cours</h3>
+                    <div class="rappels">
+                    <div class="rappel">
+                        <p class="rappel-titre">SFC1a — Les différentes formes d’énergie</p>
+                        <p class="rappel-texte">L’énergie est ce qui permet de réaliser un travail, de produire un mouvement ou de modifier la température. Elle se présente sous plusieurs formes : électrique, cinétique, potentielle, thermique et lumineuse.</p>
+                    </div>
+                    <div class="rappel">
+                        <p class="rappel-titre">SFC1b — Les conversions d’énergie</p>
+                        <p class="rappel-texte">L’énergie ne peut ni être créée ni être détruite : elle se convertit d’une forme en une autre. Un moteur électrique convertit l’énergie électrique en énergie cinétique et en énergie thermique. Ces conversions s’accompagnent de pertes, souvent sous forme de chaleur.</p>
+                    </div>
+                    <div class="rappel">
+                        <p class="rappel-titre">SFC1c — Les fonctions de la batterie et du relais</p>
+                        <p class="rappel-texte">La batterie stocke et fournit de l’énergie électrique. Le relais et l’interrupteur contrôlent le flux de courant électrique dans un circuit.</p>
+                    </div>
+                    </div>
+                    <p class="modale-fiches">Rappel des fiches de connaissances du cycle 4.</p>
+                    <p class="modale-pied"><button type="button" class="bouton-fermer" data-fermer aria-label="Fermer l'indication">Fermer</button></p>
+                </div>
+            </div>
+        </section>
+        <section class="enonce" data-theme="OST32" data-niveau="N4" data-objet="abreuvoir de pâturage" data-competence="OST32" aria-label="Énoncé 4 sur 12" hidden>
+            <div class="enonce-corps">
+                <h2 class="enonce-titre"><span class="enonce-code">OST32</span> <span class="enonce-competence">Choisir un OST et argumenter ce choix en prenant en compte son cycle de vie et les trois piliers du développement durable</span></h2>
+                <p>Un éleveur veut alimenter la pompe d’un abreuvoir, au fond d’un pré où aucune ligne électrique n’arrive. La pompe consomme 60 W et fonctionne 3 h par jour, soit 180 Wh par jour. Trois solutions sont proposées.</p>
+            <table>
+                <caption class="visuellement-cache">Comparatif : abreuvoir de pâturage</caption>
+                <thead><tr><th scope="col">Solution</th><th scope="col">Source d’énergie</th><th scope="col">Installation (€)</th><th scope="col">Fonctionnement (€/an)</th><th scope="col">Autonomie</th><th scope="col">Remarque</th></tr></thead>
+                <tbody><tr><th scope="row">Raccordement au réseau</th><td>électricité du réseau</td><td>4 800</td><td>16</td><td>illimitée</td><td>tranchée de 400 m à creuser dans le pré</td></tr><tr><th scope="row">Panneau solaire et batterie</th><td>Soleil</td><td>550</td><td>0</td><td>3 jours sans soleil</td><td>panneau et batterie à fabriquer, recyclables</td></tr><tr><th scope="row">Groupe électrogène</th><td>essence</td><td>250</td><td>985</td><td>3 jours (réservoir de 5 L)</td><td>bruit, émission de CO₂, plein à refaire</td></tr></tbody>
+            </table>
+                <p class="enonce-tache">Choisis une solution et argumente avec deux valeurs du tableau, un pilier du développement durable et une étape du cycle de vie. Donne ensuite une limite de ton choix.</p>
+            </div>
+            <aside class="correction" id="correction-e4" hidden aria-label="Correction de l'énoncé">
+                <div class="correction-entete">
+                    <h3 class="correction-titre">Correction</h3>
+                    <button type="button" class="bouton-fermer" data-fermer aria-label="Fermer la correction">Fermer</button>
+                </div>
+                <div class="raisonnement">
+                    <p>Le panneau solaire avec batterie est le choix le mieux défendu. Il coûte 550 € à installer contre 4 800 € pour le raccordement, et ne coûte rien à faire fonctionner, quand le groupe électrogène en demande 985 € par an. Sur dix ans, le groupe revient à environ 10 100 € (250 + 9 850), le raccordement à environ 4 960 €, le solaire à environ 550 €. C’est un argument du pilier économique.</p>
+                    <p>Le choix relève aussi du pilier environnemental : le Soleil est une source renouvelable, sans émission de CO₂ ni bruit à l’étape d’utilisation, contrairement au groupe. À l’étape de fabrication, le panneau et la batterie consomment des matières premières ; leur recyclage en fin de vie limite cet impact.</p>
+                    <p>Sa limite est l’autonomie : la batterie de 600 Wh couvre environ trois jours (600 ÷ 180 ≈ 3,3), pas un hiver entier, et en hiver le panneau produit moins. Il faudrait un panneau plus grand ou une surveillance. Le raccordement reste recevable si l’on argumente la durée, mais son coût de 4 800 € et sa tranchée pèsent sur les piliers économique et environnemental.</p>
+                </div>
+            </aside>
+            <div class="modale" id="modale-e4" hidden>
+                <div class="modale-boite" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="modale-titre-e4">
+                    <h3 class="modale-titre" id="modale-titre-e4">Indication — les rappels du cours</h3>
+                    <div class="rappels">
+                    <div class="rappel">
+                        <p class="rappel-titre">OST3d — Les piliers du développement durable et le cycle de vie</p>
+                        <p class="rappel-texte">Le développement durable s’appuie sur l’équilibre entre trois piliers : économique, environnemental et social. Le cycle de vie d’un OST comporte cinq étapes : extraction des matières premières, fabrication, transport, utilisation et fin de vie. Ces étapes doivent respecter le développement durable.</p>
+                    </div>
+                    <div class="rappel">
+                        <p class="rappel-titre">OST3e — Les quatre critères de choix</p>
+                        <p class="rappel-texte">Un objet technique se choisit selon quatre critères : la qualité, l’efficacité énergétique, la durabilité et la recyclabilité. Ces critères s’analysent en fonction des besoins et des priorités du client.</p>
+                    </div>
+                    </div>
+                    <p class="modale-fiches">Rappel des fiches de connaissances du cycle 4.</p>
+                    <p class="modale-pied"><button type="button" class="bouton-fermer" data-fermer aria-label="Fermer l'indication">Fermer</button></p>
+                </div>
+            </div>
+        </section>
+        <section class="enonce" data-theme="SFC12" data-niveau="N3" data-objet="poignée de casserole" data-competence="SFC12" aria-label="Énoncé 5 sur 12" hidden>
+            <div class="enonce-corps">
+                <h2 class="enonce-titre"><span class="enonce-code">SFC12</span> <span class="enonce-competence">Justifier le choix d’un matériau et de son procédé de mise en forme au regard des contraintes techniques et environnementales</span></h2>
+                <p>Un fabricant de casseroles cherche le matériau de la poignée. Elle sera tenue à la main, y compris quand la casserole passe au four. Trois exigences ont été écrites :</p>
+                <p>• une conductivité thermique inférieure à 1 W/m·K, pour ne pas brûler la main ;</p>
+                <p>• une température d’usage d’au moins 180 °C ;</p>
+                <p>• une masse volumique inférieure ou égale à 2 000 kg/m³, pour garder une casserole maniable.</p>
+            <table>
+                <caption class="visuellement-cache">Comparatif : poignée de casserole</caption>
+                <thead><tr><th scope="col">Matériau</th><th scope="col">Conductivité thermique (W/m·K)</th><th scope="col">Température d’usage max. (°C)</th><th scope="col">Masse volumique (kg/m³)</th></tr></thead>
+                <tbody><tr><th scope="row">aluminium</th><td>237</td><td>400</td><td>2 700</td></tr><tr><th scope="row">acier inoxydable</th><td>16</td><td>800</td><td>7 900</td></tr><tr><th scope="row">polypropylène</th><td>0,2</td><td>100</td><td>910</td></tr><tr><th scope="row">résine phénolique (bakélite)</th><td>0,2</td><td>200</td><td>1 300</td></tr><tr><th scope="row">bois de hêtre</th><td>0,16</td><td>120</td><td>700</td></tr></tbody>
+            </table>
+                <p class="enonce-tache">Pour chaque matériau, indique les exigences qu’il ne respecte pas, avec la valeur du tableau (ou « aucune »). Nomme le matériau retenu et sa famille.</p>
+            </div>
+            <aside class="correction" id="correction-e5" hidden aria-label="Correction de l'énoncé">
+                <div class="correction-entete">
+                    <h3 class="correction-titre">Correction</h3>
+                    <button type="button" class="bouton-fermer" data-fermer aria-label="Fermer la correction">Fermer</button>
+                </div>
+                <div class="raisonnement">
+                    <p>Chaque matériau se confronte aux trois exigences, valeur contre seuil. L’aluminium échoue deux fois : 237 W/m·K dépasse largement 1, et 2 700 kg/m³ dépasse 2 000. L’acier inoxydable échoue aussi deux fois : 16 W/m·K et 7 900 kg/m³. Un métal conduit la chaleur jusqu’à la main.</p>
+                    <p>Le polypropylène échoue sur la température : 100 °C est inférieur aux 180 °C du four. Le hêtre échoue aussi sur la température : 120 °C. Son bon comportement thermique (0,16 W/m·K) ne suffit pas, une seule exigence manquée écarte un matériau.</p>
+                    <p>Il ne reste que la résine phénolique : 0,2 W/m·K est inférieur à 1, 200 °C dépasse 180 °C, et 1 300 kg/m³ est sous 2 000. Elle appartient à la famille des matières organiques synthétiques, les plastiques, qui sont légères et souvent isolantes.</p>
+                </div>
+            </aside>
+            <div class="modale" id="modale-e5" hidden>
+                <div class="modale-boite" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="modale-titre-e5">
+                    <h3 class="modale-titre" id="modale-titre-e5">Indication — les rappels du cours</h3>
+                    <div class="rappels">
+                    <div class="rappel">
+                        <p class="rappel-titre">SFC1e — Les caractéristiques des matériaux</p>
+                        <p class="rappel-texte">Les matériaux se classent en grandes familles : métaux, matières organiques synthétiques (plastiques), céramiques et minéraux, matériaux organiques naturels et composites. Chacune a ses propriétés : masse volumique, résistance, dureté, conductivité, flexibilité. Choisir un matériau consiste à comparer ces propriétés avec les besoins de l’objet.</p>
+                    </div>
+                    </div>
+                    <p class="modale-fiches">Rappel des fiches de connaissances du cycle 4.</p>
+                    <p class="modale-pied"><button type="button" class="bouton-fermer" data-fermer aria-label="Fermer l'indication">Fermer</button></p>
+                </div>
+            </div>
+        </section>
+        <section class="enonce" data-theme="SFC14" data-niveau="N4" data-objet="cuve de récupération d’eau de pluie" data-competence="SFC14" aria-label="Énoncé 6 sur 12" hidden>
+            <div class="enonce-corps">
+                <h2 class="enonce-titre"><span class="enonce-code">SFC14</span> <span class="enonce-competence">Décrire un OST en caractérisant sa chaîne d’information et associer des grandeurs analogiques issues d’un OST à des données exploitables</span></h2>
+                <p>Le jardin du collège récupère l’eau de pluie dans une cuve de 1 000 L. On veut afficher son niveau et allumer une LED rouge quand il reste moins de 150 L.</p>
+                <p>Matériel : un capteur de niveau, un microcontrôleur, un afficheur, une LED rouge et un bouton « test ». Le capteur donne une tension proportionnelle au volume : 0 V pour une cuve vide, 3 V pour une cuve pleine.</p>
+            <table>
+                <caption class="visuellement-cache">Comparatif : cuve de récupération d’eau de pluie</caption>
+                <thead><tr><th scope="col">Fonction</th><th scope="col">Constituant</th><th scope="col">Ce qu’il reçoit → ce qu’il émet</th></tr></thead>
+                <tbody><tr><th scope="row">acquérir</th><td></td><td></td></tr><tr><th scope="row">traiter</th><td></td><td></td></tr><tr><th scope="row">informer</th><td></td><td></td></tr></tbody>
+            </table>
+                <p class="enonce-tache">Complète la chaîne d’information. Calcule le volume correspondant à une tension de 1,2 V, puis la tension à partir de laquelle la LED doit s’allumer. Écris la règle que suit le microcontrôleur.</p>
+            </div>
+            <aside class="correction" id="correction-e6" hidden aria-label="Correction de l'énoncé">
+                <div class="correction-entete">
+                    <h3 class="correction-titre">Correction</h3>
+                    <button type="button" class="bouton-fermer" data-fermer aria-label="Fermer la correction">Fermer</button>
+                </div>
+                <div class="raisonnement">
+                    <p>Le capteur de niveau acquiert : il reçoit une grandeur physique, la hauteur d’eau, et émet une tension. Le microcontrôleur traite : il reçoit cette tension, la convertit en litres, la compare au seuil, puis émet une valeur à afficher et un ordre pour la LED. L’afficheur et la LED informent l’utilisateur ; le bouton « test » lui permet de vérifier la LED.</p>
+                    <p>La tension est proportionnelle au volume : 3 V correspondent à 1 000 L. Pour 1,2 V, le volume est 1,2 ÷ 3 × 1 000 = 400 L. Pour 150 L, la tension vaut 150 ÷ 1 000 × 3 = 0,45 V : la LED s’allume dès que la tension est inférieure à 0,45 V.</p>
+                    <p>La règle du microcontrôleur s’écrit : à chaque mesure, convertir la tension en litres ; afficher le volume ; si le volume est inférieur à 150 L, allumer la LED, sinon l’éteindre. La mesure analogique du capteur est ainsi devenue une donnée exploitable : un nombre de litres.</p>
+                </div>
+            </aside>
+            <div class="modale" id="modale-e6" hidden>
+                <div class="modale-boite" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="modale-titre-e6">
+                    <h3 class="modale-titre" id="modale-titre-e6">Indication — les rappels du cours</h3>
+                    <div class="rappels">
+                    <div class="rappel">
+                        <p class="rappel-titre">SFC1i — Capteurs, microcontrôleur et IHM</p>
+                        <p class="rappel-texte">Les capteurs acquièrent des informations sur l’environnement : ils transforment une grandeur physique en un signal électrique. Le microcontrôleur traite ces signaux en fonction de sa programmation et envoie des commandes. Les composants d’une interface homme-machine, boutons et afficheurs, permettent à l’utilisateur d’agir sur l’objet ou de recevoir une information.</p>
+                    </div>
+                    </div>
+                    <p class="modale-fiches">Rappel des fiches de connaissances du cycle 4.</p>
+                    <p class="modale-pied"><button type="button" class="bouton-fermer" data-fermer aria-label="Fermer l'indication">Fermer</button></p>
+                </div>
+            </div>
+        </section>
+        <section class="enonce" data-theme="SFC15" data-niveau="N3" data-objet="enregistreur de température" data-competence="SFC15" aria-label="Énoncé 7 sur 12" hidden>
+            <div class="enonce-corps">
+                <h2 class="enonce-titre"><span class="enonce-code">SFC15</span> <span class="enonce-competence">Représenter sous forme de données les informations de diverses natures utilisées par un OST et identifier leur mise en forme, leur transmission ou leur stockage</span></h2>
+                <p>L’enregistreur d’une chambre froide de cantine écrit ses relevés dans un fichier : un relevé par ligne, une caractéristique par colonne. L’alarme se déclenche quand la température dépasse 8 °C.</p>
+            <table>
+                <caption class="visuellement-cache">Comparatif : enregistreur de température</caption>
+                <thead><tr><th scope="col">Moment</th><th scope="col">Température (°C)</th><th scope="col">Porte ouverte</th><th scope="col">Ouvertures du jour</th><th scope="col">Alarme</th></tr></thead>
+                <tbody><tr><th scope="row">matin</th><td>3</td><td>faux</td><td>3</td><td></td></tr><tr><th scope="row">midi</th><td>5</td><td>vrai</td><td>13</td><td></td></tr><tr><th scope="row">soir</th><td>9</td><td>vrai</td><td>21</td><td></td></tr></tbody>
+            </table>
+                <p class="enonce-tache">Combien le fichier contient-il d’objets, de descripteurs ? Donne le type de chaque descripteur (texte, nombre, booléen). Complète la colonne « Alarme ». Écris en binaire le nombre d’ouvertures de midi et la valeur de « Porte ouverte » du matin.</p>
+            </div>
+            <aside class="correction" id="correction-e7" hidden aria-label="Correction de l'énoncé">
+                <div class="correction-entete">
+                    <h3 class="correction-titre">Correction</h3>
+                    <button type="button" class="bouton-fermer" data-fermer aria-label="Fermer la correction">Fermer</button>
+                </div>
+                <div class="raisonnement">
+                    <p>Chaque ligne décrit un relevé : le fichier contient donc trois objets, regroupés dans une collection de relevés. Chaque colonne est un descripteur : il y en a cinq. « Moment » est un texte, « Température » et « Ouvertures du jour » sont des nombres, « Porte ouverte » est un booléen, comme « Alarme ».</p>
+                    <p>L’alarme est vraie quand la température dépasse 8 °C : elle est fausse le matin (3 °C) et à midi (5 °C), vraie le soir (9 °C). La valeur de la colonne dépend d’une comparaison avec le seuil, pas de la porte.</p>
+                    <p>Le nombre 13 se décompose en 8 + 4 + 1 ; en binaire, il s’écrit 1101. La valeur « faux » de « Porte ouverte » le matin s’écrit sur un seul bit : 0.</p>
+                </div>
+            </aside>
+            <div class="modale" id="modale-e7" hidden>
+                <div class="modale-boite" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="modale-titre-e7">
+                    <h3 class="modale-titre" id="modale-titre-e7">Indication — les rappels du cours</h3>
+                    <div class="rappels">
+                    <div class="rappel">
+                        <p class="rappel-titre">SFC1j — Le vocabulaire des données</p>
+                        <p class="rappel-texte">Les données numériques sont organisées en objets, décrits par des descripteurs. Ces objets peuvent être regroupés en collections et possèdent un type : texte, nombre ou booléen. Les données structurées, organisées en tableaux, facilitent leur traitement : chaque objet occupe une ligne et chaque descripteur une colonne.</p>
+                    </div>
+                    <div class="rappel">
+                        <p class="rappel-titre">SFC1l — La représentation des données</p>
+                        <p class="rappel-texte">Les ordinateurs utilisent le langage binaire. Un booléen (vrai ou faux) se représente par un seul bit : 0 pour faux, 1 pour vrai. Les nombres entiers naturels sont convertis en binaire et inversement : 10 s’écrit 1010.</p>
+                    </div>
+                    </div>
+                    <p class="modale-fiches">Rappel des fiches de connaissances du cycle 4.</p>
+                    <p class="modale-pied"><button type="button" class="bouton-fermer" data-fermer aria-label="Fermer l'indication">Fermer</button></p>
+                </div>
+            </div>
+        </section>
+        <section class="enonce" data-theme="SFC17" data-niveau="N3" data-objet="réseau d’une médiathèque" data-competence="SFC17" aria-label="Énoncé 8 sur 12" hidden>
+            <div class="enonce-corps">
+                <h2 class="enonce-titre"><span class="enonce-code">SFC17</span> <span class="enonce-competence">Identifier et représenter la circulation d’une information dans le réseau Internet, et justifier la nécessité d’un protocole de routage</span></h2>
+                <p>Le réseau de la médiathèque est découpé en deux : les postes publics (adresses 192.168.1.x) et le personnel (adresses 192.168.2.x). Un routeur relie les deux réseaux et la box, qui donne accès à Internet. Les adresses qui commencent par 192.168 sont des adresses privées.</p>
+                <p>Table de routage du routeur :</p>
+            <table>
+                <caption class="visuellement-cache">Comparatif : réseau d’une médiathèque</caption>
+                <thead><tr><th scope="col">Adresse de destination</th><th scope="col">Le routeur envoie vers</th></tr></thead>
+                <tbody><tr><th scope="row">192.168.1.x</th><td>sortie A (postes publics)</td></tr><tr><th scope="row">192.168.2.x</th><td>sortie B (personnel)</td></tr><tr><th scope="row">toute autre adresse</th><td>sortie C (la box, donc Internet)</td></tr></tbody>
+            </table>
+                <p class="enonce-tache">Un message part du poste 192.168.1.20 vers 192.168.2.8 ; un autre part de 192.168.2.8 vers 93.184.216.34. Pour chacun, donne la sortie du routeur et dis si l’adresse de destination est privée ou publique. Un troisième message va de 192.168.1.20 à 192.168.1.35 : passe-t-il par le routeur ? Que se passerait-il si on effaçait la dernière ligne de la table ?</p>
+            </div>
+            <aside class="correction" id="correction-e8" hidden aria-label="Correction de l'énoncé">
+                <div class="correction-entete">
+                    <h3 class="correction-titre">Correction</h3>
+                    <button type="button" class="bouton-fermer" data-fermer aria-label="Fermer la correction">Fermer</button>
+                </div>
+                <div class="raisonnement">
+                    <p>Le routeur lit l’adresse de destination et cherche la ligne de sa table qui lui correspond. Le premier message va vers 192.168.2.8 : l’adresse commence par 192.168.2, donc la sortie B, vers le réseau du personnel. L’adresse est privée. Le deuxième message va vers 93.184.216.34, qui ne correspond à aucune des deux premières lignes : il part par la sortie C, vers la box. Cette adresse est publique, puisqu’elle ne commence pas par 192.168.</p>
+                    <p>Le troisième message reste dans le réseau des postes publics : la source et la destination sont toutes deux en 192.168.1.x. Le commutateur de la salle, qui relie les postes entre eux, suffit : il ne passe pas par le routeur.</p>
+                    <p>Sans la dernière ligne, le routeur ne saurait plus où envoyer les messages dont l’adresse n’est ni en 192.168.1.x ni en 192.168.2.x. Aucun message ne sortirait vers la box : les postes de la médiathèque n’auraient plus accès à Internet. C’est la preuve qu’il faut une table de routage pour faire communiquer plusieurs réseaux.</p>
+                </div>
+            </aside>
+            <div class="modale" id="modale-e8" hidden>
+                <div class="modale-boite" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="modale-titre-e8">
+                    <h3 class="modale-titre" id="modale-titre-e8">Indication — les rappels du cours</h3>
+                    <div class="rappels">
+                    <div class="rappel">
+                        <p class="rappel-titre">SFC1o — Les composants d’un réseau</p>
+                        <p class="rappel-texte">Un réseau informatique est constitué de terminaux, de cartes réseaux, de commutateurs, de serveurs et d’un modem routeur. Ils sont interconnectés avec le commutateur pour partager des informations et des périphériques, par des câbles ou par des ondes Wi-Fi.</p>
+                    </div>
+                    <div class="rappel">
+                        <p class="rappel-titre">SFC1p — Les adresses IP et les tables de routage</p>
+                        <p class="rappel-texte">L’adresse IP est l’identifiant d’un ordinateur dans un réseau. L’adresse IP privée l’identifie dans un réseau local ; l’adresse IP publique lui permet de communiquer sur Internet. Les tables de routage permettent d’acheminer les données jusqu’à l’adresse IP de destination.</p>
+                    </div>
+                    </div>
+                    <p class="modale-fiches">Rappel des fiches de connaissances du cycle 4.</p>
+                    <p class="modale-pied"><button type="button" class="bouton-fermer" data-fermer aria-label="Fermer l'indication">Fermer</button></p>
+                </div>
+            </div>
+        </section>
+        <section class="enonce" data-theme="SFC22" data-niveau="N4" data-objet="lampe frontale rechargeable" data-competence="SFC22" aria-label="Énoncé 9 sur 12" hidden>
+            <div class="enonce-corps">
+                <h2 class="enonce-titre"><span class="enonce-code">SFC22</span> <span class="enonce-competence">Proposer un protocole de dépannage puis de réparation</span></h2>
+                <p>Une lampe frontale rechargeable en USB ne s’allume plus. Elle contient une batterie, un bouton marche-arrêt, une carte avec un connecteur de charge, et une LED.</p>
+                <p>Sa propriétaire affirme qu’elle a été rechargée toute la nuit.</p>
+                <p class="enonce-tache">Formule trois hypothèses différentes. Écris un protocole de dépannage en quatre étapes, qui commence par le test le plus simple et le moins risqué. Donne une règle de sécurité avant d’ouvrir la lampe.</p>
+            </div>
+            <aside class="correction" id="correction-e9" hidden aria-label="Correction de l'énoncé">
+                <div class="correction-entete">
+                    <h3 class="correction-titre">Correction</h3>
+                    <button type="button" class="bouton-fermer" data-fermer aria-label="Fermer la correction">Fermer</button>
+                </div>
+                <div class="raisonnement">
+                    <p>Un protocole de dépannage part d’hypothèses distinctes, chacune pouvant être vérifiée. Trois sont possibles : la batterie est hors d’usage, le câble ou le connecteur de charge est défectueux, la LED ou le contact du bouton est défaillant. La déclaration de la propriétaire ne prouve rien : une charge peut ne pas avoir eu lieu.</p>
+                    <p>On commence par le test le plus simple, sans rien ouvrir : recharger la lampe avec un autre câble et un autre chargeur, puis l’allumer. Si elle reste éteinte, on vérifie le bouton en le manœuvrant plusieurs fois. Troisième étape, après avoir débranché la lampe et pris les précautions ci-dessous : ouvrir le boîtier et mesurer la tension de la batterie avec un multimètre ; proche de 0 V, elle est hors d’usage. Quatrième étape : alimenter la LED avec une autre source pour tester si elle fonctionne.</p>
+                    <p>La règle de sécurité : débrancher la lampe du chargeur avant de l’ouvrir, ne jamais court-circuiter les bornes de la batterie, et n’ouvrir qu’avec l’accord du professeur. Le dépannage va du plus simple au plus risqué pour limiter les dangers et ne pas démonter pour rien.</p>
+                </div>
+            </aside>
+            <div class="modale" id="modale-e9" hidden>
+                <div class="modale-boite" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="modale-titre-e9">
+                    <h3 class="modale-titre" id="modale-titre-e9">Indication — les rappels du cours</h3>
+                    <div class="rappels">
+                    <div class="rappel">
+                        <p class="rappel-titre">SFC2b — La sécurité dans l’atelier</p>
+                        <p class="rappel-texte">Pour garantir la sécurité de tous lors de la mise en œuvre de moyens de réalisation, il faut respecter des règles et des procédures claires : signaler les dangers, respecter les consignes spécifiques à chaque machine ou outil.</p>
+                    </div>
+                    <div class="rappel">
+                        <p class="rappel-titre">SFC2f — Le prototypage électronique</p>
+                        <p class="rappel-texte">Le prototypage permet de tester le fonctionnement d’un circuit, d’identifier et de corriger les erreurs. On a besoin d’outils : plaque d’essai, composants, fils électriques et générateur.</p>
+                    </div>
+                    </div>
+                    <p class="modale-fiches">Rappel des fiches de connaissances du cycle 4.</p>
+                    <p class="modale-pied"><button type="button" class="bouton-fermer" data-fermer aria-label="Fermer l'indication">Fermer</button></p>
+                </div>
+            </div>
+        </section>
+        <section class="enonce" data-theme="SFC24" data-niveau="N4" data-objet="télécommande de portail" data-competence="SFC24" aria-label="Énoncé 10 sur 12" hidden>
+            <div class="enonce-corps">
+                <h2 class="enonce-titre"><span class="enonce-code">SFC24</span> <span class="enonce-competence">Réaliser une pièce sur mesure pour réparer un objet technique</span></h2>
+                <p>Le petit crochet en plastique qui ferme le couvercle des piles d’une télécommande s’est cassé. Il mesure 12 × 4 × 2 mm, sa forme est un crochet, et il fléchit à chaque ouverture du couvercle. Il n’existe pas de pièce de rechange et on n’en veut qu’un exemplaire.</p>
+                <p>Procédés disponibles au laboratoire : l’impression 3D, la découpe laser (matériau plat), le centre d’usinage (enlèvement de matière dans un bloc).</p>
+                <p class="enonce-tache">Écris la démarche en cinq étapes pour réaliser cette pièce, du relevé à l’essai. Choisis un procédé et justifie-le avec la forme et le nombre d’exemplaires. Dis quelle propriété du matériau est la plus importante et pourquoi.</p>
+            </div>
+            <aside class="correction" id="correction-e10" hidden aria-label="Correction de l'énoncé">
+                <div class="correction-entete">
+                    <h3 class="correction-titre">Correction</h3>
+                    <button type="button" class="bouton-fermer" data-fermer aria-label="Fermer la correction">Fermer</button>
+                </div>
+                <div class="raisonnement">
+                    <p>La démarche suit cinq étapes : relever les cotes de l’emplacement et de la pièce cassée au pied à coulisse ; modéliser le crochet sur ordinateur ; choisir le procédé et le matériau ; fabriquer la pièce ; l’essayer en la montant et en ouvrant le couvercle plusieurs fois, puis corriger la cote si elle est trop juste.</p>
+                    <p>L’impression 3D est le bon procédé. La forme est un crochet en trois dimensions, qu’une découpe laser, limitée aux pièces plates, ne sait pas réaliser. Le centre d’usinage le pourrait, mais il perdrait du temps pour un seul exemplaire et une pièce de 12 mm. L’impression ajoute la matière là où il faut, sans moule, ce qui convient pour une pièce unique.</p>
+                    <p>La propriété la plus importante est la flexibilité. Le crochet est sollicité en flexion à chaque ouverture : un matériau cassant, comme le PLA, risque de rompre au bout de quelques essais, alors qu’un PETG ou un nylon plie sans casser. On choisit donc un filament souple et résistant à la fatigue.</p>
+                </div>
+            </aside>
+            <div class="modale" id="modale-e10" hidden>
+                <div class="modale-boite" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="modale-titre-e10">
+                    <h3 class="modale-titre" id="modale-titre-e10">Indication — les rappels du cours</h3>
+                    <div class="rappels">
+                    <div class="rappel">
+                        <p class="rappel-titre">SFC2e — Les moyens de production du laboratoire</p>
+                        <p class="rappel-texte">Le centre d’usinage enlève de la matière dans une pièce brute avec une fraise ; la découpe laser découpe un matériau avec un faisceau concentré ; l’imprimante 3D dépose un filament fondu couche par couche. Le choix dépend de la forme, du matériau et de la taille de la pièce.</p>
+                    </div>
+                    <div class="rappel">
+                        <p class="rappel-titre">SFC2g — Les modes de sollicitation des matériaux</p>
+                        <p class="rappel-texte">Les matériaux subissent des forces qui les déforment : la flexion et la torsion sont les plus courantes. Il faut choisir le matériau adapté à chaque usage et anticiper les points de faiblesse des objets.</p>
+                    </div>
+                    </div>
+                    <p class="modale-fiches">Rappel des fiches de connaissances du cycle 4.</p>
+                    <p class="modale-pied"><button type="button" class="bouton-fermer" data-fermer aria-label="Fermer l'indication">Fermer</button></p>
+                </div>
+            </div>
+        </section>
+        <section class="enonce" data-theme="SFC31" data-niveau="N3" data-objet="porte de poulailler" data-competence="SFC31" aria-label="Énoncé 11 sur 12" hidden>
+            <div class="enonce-corps">
+                <h2 class="enonce-titre"><span class="enonce-code">SFC31</span> <span class="enonce-competence">Déterminer les données utilisées et produites par un programme associé à une fonctionnalité en vue de le modifier</span></h2>
+                <p>Une porte de poulailler s’ouvre et se ferme toute seule. Un capteur de lumière donne la luminosité, un nombre de 0 (nuit) à 100 (plein jour). Un moteur lève ou baisse la porte. Voici le programme :</p>
+                <p>répéter toujours :</p>
+                <p>    lumiere ← valeur du capteur de lumière</p>
+                <p>    si (lumiere &lt; 20) ET (porte_ouverte = vrai) alors : le moteur tourne 5 s dans le sens « fermer » ; porte_ouverte ← faux</p>
+                <p>    si (lumiere &gt; 60) ET (porte_ouverte = faux) alors : le moteur tourne 5 s dans le sens « ouvrir » ; porte_ouverte ← vrai</p>
+                <p>    attendre 60 s</p>
+            <table>
+                <caption class="visuellement-cache">Comparatif : porte de poulailler</caption>
+                <thead><tr><th scope="col">Luminosité</th><th scope="col">Porte au départ</th><th scope="col">Action du moteur</th><th scope="col">Porte ensuite</th></tr></thead>
+                <tbody><tr><th scope="row">10</th><td>ouverte</td><td></td><td></td></tr><tr><th scope="row">10</th><td>fermée</td><td></td><td></td></tr><tr><th scope="row">45</th><td>ouverte</td><td></td><td></td></tr><tr><th scope="row">80</th><td>fermée</td><td></td><td></td></tr></tbody>
+            </table>
+                <p class="enonce-tache">Donne les entrées et les sorties de ce programme, et le type de chacune des deux variables. Complète le tableau pour chaque situation. Explique en une phrase le rôle de la condition « porte_ouverte ».</p>
+            </div>
+            <aside class="correction" id="correction-e11" hidden aria-label="Correction de l'énoncé">
+                <div class="correction-entete">
+                    <h3 class="correction-titre">Correction</h3>
+                    <button type="button" class="bouton-fermer" data-fermer aria-label="Fermer la correction">Fermer</button>
+                </div>
+                <div class="raisonnement">
+                    <p>L’entrée du programme est la valeur du capteur de lumière, lue dans la variable « lumiere » ; ses sorties sont le moteur, qui lève ou baisse la porte, et la variable « porte_ouverte », qui garde l’état de la porte. « lumiere » est un nombre entier de 0 à 100 ; « porte_ouverte » est un booléen, vrai ou faux.</p>
+                    <p>Avec 10 et la porte ouverte, les deux conditions de la première instruction sont vraies : le moteur ferme la porte pendant 5 s et la porte est ensuite fermée. Avec 10 et la porte fermée, « porte_ouverte = vrai » est faux : rien ne se passe. Avec 45, ni « lumiere &lt; 20 » ni « lumiere &gt; 60 » ne sont vraies : rien ne se passe, la porte reste ouverte. Avec 80 et la porte fermée, la seconde instruction s’exécute : le moteur ouvre la porte pendant 5 s et la porte est ensuite ouverte.</p>
+                    <p>La condition « porte_ouverte » évite que le moteur ne refasse le même mouvement toutes les 60 s : sans elle, une porte déjà fermée serait « refermée » à chaque tour, et le moteur forcerait contre la butée.</p>
+                </div>
+            </aside>
+            <div class="modale" id="modale-e11" hidden>
+                <div class="modale-boite" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="modale-titre-e11">
+                    <h3 class="modale-titre" id="modale-titre-e11">Indication — les rappels du cours</h3>
+                    <div class="rappels">
+                    <div class="rappel">
+                        <p class="rappel-titre">SFC3a — Les variables</p>
+                        <p class="rappel-texte">Une variable peut être utilisée pour définir une valeur précise à un actionneur ou contenir une valeur issue d’un capteur. Elle a un nom, une valeur, et un type : entier, réel, chaîne de caractères ou booléen.</p>
+                    </div>
+                    <div class="rappel">
+                        <p class="rappel-titre">SFC3c — L’instruction conditionnelle</p>
+                        <p class="rappel-texte">Les instructions conditionnelles permettent de contrôler le déroulement d’un programme en fonction de conditions, vraies ou fausses : SI la condition est vraie, ALORS l’instruction s’exécute, SINON une autre s’exécute.</p>
+                    </div>
+                    <div class="rappel">
+                        <p class="rappel-titre">SFC3i — Les entrées et les sorties d’un programme</p>
+                        <p class="rappel-texte">Les entrées sont des données provenant de l’utilisateur, de capteurs ou de fichiers. Les sorties permettent des affichages à l’écran, le contrôle d’actionneurs ou l’écriture dans des fichiers.</p>
+                    </div>
+                    </div>
+                    <p class="modale-fiches">Rappel des fiches de connaissances du cycle 4.</p>
+                    <p class="modale-pied"><button type="button" class="bouton-fermer" data-fermer aria-label="Fermer l'indication">Fermer</button></p>
+                </div>
+            </div>
+        </section>
+        <section class="enonce" data-theme="SFC32" data-niveau="N4" data-objet="serre du collège" data-competence="SFC32" aria-label="Énoncé 12 sur 12" hidden>
+            <div class="enonce-corps">
+                <h2 class="enonce-titre"><span class="enonce-code">SFC32</span> <span class="enonce-competence">Programmer un algorithme lié à une nouvelle fonctionnalité</span></h2>
+                <p>La serre du collège a une lucarne ouverte par un servomoteur (0° : fermée, 45° : à moitié ouverte, 90° : grande ouverte). On ajoute une nouvelle fonctionnalité, avec ce cahier des charges :</p>
+                <p>• toutes les 30 secondes, mesurer la température ;</p>
+                <p>• en dessous de 25 °C, la lucarne est fermée ; de 25 °C jusqu’à moins de 30 °C, elle est à 45° ; à partir de 30 °C, elle est à 90° ;</p>
+                <p>• à partir de 35 °C, un buzzer sonne en plus ;</p>
+                <p>• un bouton « aération » ouvre la lucarne à 90° dès qu’on appuie dessus, quelle que soit la température.</p>
+                <p class="enonce-tache">Écris l’algorithme de cette fonctionnalité (en français structuré, avec des variables, des conditions, une répétition et un événement). Teste-le à la main avec 27 °C, puis avec 36 °C, puis avec 22 °C bouton « aération » enfoncé.</p>
+            </div>
+            <aside class="correction" id="correction-e12" hidden aria-label="Correction de l'énoncé">
+                <div class="correction-entete">
+                    <h3 class="correction-titre">Correction</h3>
+                    <button type="button" class="bouton-fermer" data-fermer aria-label="Fermer la correction">Fermer</button>
+                </div>
+                <div class="raisonnement">
+                    <p>Un algorithme possible répète toujours : température ← valeur du capteur ; si le bouton « aération » est appuyé alors lucarne ← 90° ; sinon si température &lt; 25 alors lucarne ← 0° ; sinon si température &lt; 30 alors lucarne ← 45° ; sinon lucarne ← 90° ; puis, si température ≥ 35 alors le buzzer sonne ; enfin attendre 30 secondes. Les conditions s’enchaînent dans un ordre qui couvre toute la plage de températures, sans trou ni recouvrement.</p>
+                    <p>À 27 °C, le bouton n’est pas appuyé, la température n’est pas inférieure à 25 mais est inférieure à 30 : la lucarne va à 45° et le buzzer reste muet. À 36 °C, la lucarne va à 90° et le buzzer sonne, car 36 est supérieur ou égal à 35. À 22 °C avec le bouton enfoncé, la première condition est vraie : la lucarne passe à 90° malgré la température basse.</p>
+                    <p>Plusieurs écritures sont recevables, par exemple avec des conditions imbriquées ou un événement déclenché par le bouton, pourvu que les trois essais donnent ces résultats. Le cahier des charges est entièrement traduit quand chaque ligne trouve sa condition et que l’algorithme reste valable pour toutes les températures.</p>
+                </div>
+            </aside>
+            <div class="modale" id="modale-e12" hidden>
+                <div class="modale-boite" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="modale-titre-e12">
+                    <h3 class="modale-titre" id="modale-titre-e12">Indication — les rappels du cours</h3>
+                    <div class="rappels">
+                    <div class="rappel">
+                        <p class="rappel-titre">SFC3c — L’instruction conditionnelle</p>
+                        <p class="rappel-texte">Les instructions conditionnelles permettent de contrôler le déroulement d’un programme en fonction de conditions, vraies ou fausses : SI la condition est vraie, ALORS l’instruction s’exécute, SINON une autre s’exécute.</p>
+                    </div>
+                    <div class="rappel">
+                        <p class="rappel-titre">SFC3g — Les événements</p>
+                        <p class="rappel-texte">Un événement est un phénomène qui se produit et qui peut déclencher une action dans un programme : événement physique (appui sur un bouton), temporel ou logique.</p>
+                    </div>
+                    <div class="rappel">
+                        <p class="rappel-titre">SFC3f — Les séquences d’instructions</p>
+                        <p class="rappel-texte">Les instructions sont organisées en séquences : séquence simple, séquence conditionnelle, séquence avec boucles qui répète un bloc.</p>
+                    </div>
+                    </div>
+                    <p class="modale-fiches">Rappel des fiches de connaissances du cycle 4.</p>
+                    <p class="modale-pied"><button type="button" class="bouton-fermer" data-fermer aria-label="Fermer l'indication">Fermer</button></p>
+                </div>
+            </div>
+        </section>
+</main>
+<script>
+(function () {
+    var diapos = Array.prototype.slice.call(document.querySelectorAll('.enonce'));
+    if (!diapos.length) { return; }
+    var courant = 0;
+    var boutonIndication = document.getElementById('bouton-indication');
+    var boutonCorrection = document.getElementById('bouton-correction');
+    var etat = { indication: false, correction: false };
+    var dernierFocus = null;
+
+    // Chaque énoncé est ajusté à la hauteur disponible : la taille de départ est
+    // généreuse (lisible du fond de la classe), puis on réduit si besoin. On
+    // mesure le corps de l'énoncé, pas la section : avec la correction ouverte,
+    // la section est aussi haute que le plus long des deux volets.
+    function ajuster(diapo) {
+        var scene = document.getElementById('scene');
+        var style = window.getComputedStyle(scene);
+        // La hauteur utile se mesure sur la FENÊTRE : la scène grandit avec son
+        // contenu, elle ne peut donc pas servir de référence.
+        var dispo = scene.clientHeight
+            - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - 6;
+        var corps = diapo.querySelector('.enonce-corps') || diapo;
+        diapo.style.setProperty('--hauteur-volet', Math.max(200, dispo - 6) + 'px');
+        diapo.style.setProperty('--facteur', '1');
+        var facteur = 1;
+        var tours = 0;
+        while (corps.getBoundingClientRect().height > dispo && facteur > 0.55 && tours < 40) {
+            facteur -= 0.03;
+            diapo.style.setProperty('--facteur', facteur.toFixed(2));
+            tours += 1;
+        }
+    }
+
+    // La mesure dépend de la mise en page finale (en-tête, pied de page,
+    // colonnes) : on la rejoue à la frame suivante, sinon le premier écran
+    // garde la taille calculée avant que le flex n'ait réparti les hauteurs.
+    function ajusterPlusTard(diapo) {
+        ajuster(diapo);
+        if (window.requestAnimationFrame) {
+            requestAnimationFrame(function () { ajuster(diapo); });
+        }
+    }
+
+    function volet(nom) {
+        return diapos[courant].querySelector(nom === 'indication' ? '.modale' : '.correction');
+    }
+
+    // Applique un état : une seule commande ouverte à la fois, et le volet
+    // affiché est celui de l'énoncé courant (les volets des autres énoncés sont
+    // dans des sections masquées, mais on les referme quand même).
+    function appliquer(nouvelEtat) {
+        var section = diapos[courant];
+        var modale = section.querySelector('.modale');
+        var correction = section.querySelector('.correction');
+        var indicationOuverte = !!(nouvelEtat.indication && modale);
+        var correctionOuverte = !!(nouvelEtat.correction && correction);
+
+        diapos.forEach(function (diapo) {
+            var m = diapo.querySelector('.modale');
+            var c = diapo.querySelector('.correction');
+            if (m) { m.hidden = true; }
+            if (c) { c.hidden = true; }
+        });
+        if (modale) { modale.hidden = !indicationOuverte; }
+        if (correction) { correction.hidden = !correctionOuverte; }
+        document.body.classList.toggle('correction-ouverte', correctionOuverte);
+
+        etat.indication = indicationOuverte;
+        etat.correction = correctionOuverte;
+        if (boutonIndication) {
+            boutonIndication.setAttribute('aria-pressed', indicationOuverte ? 'true' : 'false');
+            boutonIndication.hidden = !modale;
+            if (modale) { boutonIndication.setAttribute('aria-controls', modale.id); }
+        }
+        if (boutonCorrection) {
+            boutonCorrection.setAttribute('aria-pressed', correctionOuverte ? 'true' : 'false');
+            boutonCorrection.hidden = !correction;
+            if (correction) { boutonCorrection.setAttribute('aria-controls', correction.id); }
+        }
+        ajusterPlusTard(section);
+    }
+
+    function rendreFocus() {
+        if (dernierFocus && dernierFocus.focus) { dernierFocus.focus(); }
+        dernierFocus = null;
+    }
+
+    function basculer(nom) {
+        var cible = volet(nom);
+        if (!cible) { return; }
+        var ouverture = !etat[nom];
+        var suivant = { indication: false, correction: false };
+        suivant[nom] = ouverture;
+        if (ouverture) { dernierFocus = document.activeElement; }
+        appliquer(suivant);
+        // La modale reçoit le focus (elle est modale : la classe ne doit plus
+        // pouvoir agir derrière). Le volet de correction, lui, n'en prend pas :
+        // le focus reste sur la commande, et le bouton ne s'entoure pas d'un
+        // anneau qui se verrait à la projection.
+        if (ouverture && nom === 'indication') {
+            var boite = cible.querySelector('.modale-boite');
+            if (boite) { boite.focus(); }
+        } else if (ouverture) {
+            dernierFocus = null;
+        } else {
+            rendreFocus();
+        }
+    }
+
+    function afficher(rang) {
+        courant = Math.max(0, Math.min(diapos.length - 1, rang));
+        diapos.forEach(function (diapo, index) {
+            if (index === courant) {
+                diapo.hidden = false;
+                diapo.removeAttribute('hidden');
+            } else {
+                diapo.hidden = true;
+            }
+        });
+        document.body.setAttribute('data-ecran', String(courant + 1));
+        appliquer({ indication: false, correction: false });
+    }
+
+    if (/[?&]proj=1/.test(window.location.search)) {
+        document.body.classList.add('projection');
+    }
+
+    window.addEventListener('resize', function () { ajuster(diapos[courant]); });
+    window.addEventListener('load', function () { ajusterPlusTard(diapos[courant]); });
+
+    var demande = /[?&]c=(\d+)/.exec(window.location.search) ||
+                  /#(\d+)$/.exec(window.location.hash);
+    if (demande) { afficher(parseInt(demande[1], 10) - 1); }
+    afficher(courant);
+
+    if (boutonIndication) {
+        boutonIndication.addEventListener('click', function () { basculer('indication'); });
+    }
+    if (boutonCorrection) {
+        boutonCorrection.addEventListener('click', function () { basculer('correction'); });
+    }
+
+    // Fermeture : le bouton « Fermer », le fond de la modale, ou Échap.
+    document.addEventListener('click', function (evenement) {
+        var cible = evenement.target;
+        if (!cible || !cible.closest) { return; }
+        if (cible.closest('[data-fermer]') ||
+            (cible.classList && cible.classList.contains('modale'))) {
+            appliquer({ indication: false, correction: false });
+            rendreFocus();
+        }
+    });
+
+    document.addEventListener('keydown', function (evenement) {
+        var touche = evenement.key;
+        var cible = evenement.target;
+        var surBouton = cible && cible.closest && cible.closest('button');
+        if (touche === 'Escape') {
+            appliquer({ indication: false, correction: false });
+            rendreFocus();
+            evenement.preventDefault();
+            return;
+        }
+        // Sur un bouton, Espace et Entrée activent le bouton : on ne navigue pas.
+        if (surBouton && (touche === ' ' || touche === 'Enter')) { return; }
+        if (touche === 'i' || touche === 'I') {
+            basculer('indication');
+            evenement.preventDefault();
+        } else if (touche === 'c' || touche === 'C') {
+            basculer('correction');
+            evenement.preventDefault();
+        } else if (touche === 'ArrowRight' || touche === 'ArrowDown' ||
+            touche === ' ' || touche === 'PageDown' || touche === 'Enter') {
+            afficher(courant + 1);
+            evenement.preventDefault();
+        } else if (touche === 'ArrowLeft' || touche === 'ArrowUp' ||
+                   touche === 'PageUp' || touche === 'Backspace') {
+            afficher(courant - 1);
+            evenement.preventDefault();
+        } else if (touche === 'Home') {
+            afficher(0);
+            evenement.preventDefault();
+        } else if (touche === 'End') {
+            afficher(diapos.length - 1);
+            evenement.preventDefault();
+        }
+    });
+
+    // Au clic : le cinquième gauche recule, le reste avance (tablette, téléviseur).
+    // Un clic sur une commande, la modale ou le volet de correction ne navigue pas.
+    document.addEventListener('click', function (evenement) {
+        var cible = evenement.target;
+        if (cible.closest && cible.closest('a, button, .modale, .correction')) { return; }
+        var largeur = window.innerWidth || 1;
+        afficher(courant + (evenement.clientX < largeur * 0.2 ? -1 : 1));
+    });
+})();
+</script>
+<!-- RGPD : mention informative pour les élèves -->
+<footer class="mention-rgpd">🔒 Aucune donnée personnelle : cette page ne demande ni nom, ni adresse, ni compte, ne conserve rien et n'envoie rien sur Internet. Tu peux refaire l'exercice autant de fois que tu veux.</footer>
+</body>
+</html>
