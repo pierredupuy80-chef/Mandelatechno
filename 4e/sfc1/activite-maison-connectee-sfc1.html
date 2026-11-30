@@ -6331,7 +6331,7 @@
             <section id="contenu-n1-quiz" class="contenu-onglet" role="tabpanel" aria-labelledby="onglet-n1-quiz">
                 <div class="carte-contenu">
                     <h2>Niveau 1 : Vérification des connaissances</h2>
-                    <p>Répondez aux questions suivantes pour valider ce niveau. Vous devez obtenir toutes les bonnes réponses pour continuer.</p>
+                    <!-- QUIZ-SCORE-SEUL:CONSIGNE --><p>Réponds aux questions, puis clique sur « Valider » : tu vois seulement ton score, sans savoir quelles réponses sont bonnes. Avec au moins 4 bonnes réponses, tu peux continuer. Sinon, retourne dans l'onglet « N1 - Introduction », puis change tes réponses et valide à nouveau.</p>
 
                     <form id="quiz-n1" class="quiz-conteneur">
 
@@ -6425,7 +6425,7 @@
                         </button>
                         
                         <div id="resultat-quiz-n1" class="marge-haut" style="display: none;">
-                            <p id="message-resultat-n1"></p>
+                            <p id="message-resultat-n1" role="status" aria-live="polite"></p>
                             <button type="button" class="bouton-action succes cache" id="bouton-suite-n1" onclick="debloquerNiveauSuivant('n1')">
                                 Continuer vers N2 →
                             </button>
@@ -7068,6 +7068,10 @@
             option.setAttribute('aria-checked', 'true');
         }
 
+        // QUIZ-SCORE-SEUL:DEBUT — le quiz ne donne AUCUN retour par question.
+        // L'élève voit son score à la fin, rien d'autre : pas de couleur sur les
+        // propositions, pas de « correct / faux », pas d'explication.
+        const SEUIL_QUIZ = 4;
         function validerQuiz(niveau) {
             const formulaire = document.getElementById(`quiz-${niveau}`);
             const questions = formulaire.querySelectorAll('.question-quiz');
@@ -7075,36 +7079,23 @@
             let toutesRepondues = true;
 
             questions.forEach((question, index) => {
-                const numeroQuestion = index + 1;
                 const optionChoisie = question.querySelector('.option-reponse.selectionnee');
+                // Aucun marquage résiduel : ni verdict ni explication.
+                question.querySelectorAll('.option-reponse').forEach(option => {
+                    option.classList.remove('correcte', 'incorrecte');
+                });
                 const feedback = question.querySelector('.feedback-reponse');
-
+                if (feedback) {
+                    feedback.innerHTML = '';
+                    feedback.className = 'feedback-reponse';
+                }
                 if (!optionChoisie) {
                     toutesRepondues = false;
                     return;
                 }
-
-                const valeurReponse = optionChoisie.getAttribute('data-value');
-                const bonneReponse = bonnesReponses[niveau][`q${numeroQuestion}`];
-
-                // Réinitialiser les classes
-                question.querySelectorAll('.option-reponse').forEach(option => {
-                    option.classList.remove('correcte', 'incorrecte');
-                });
-
-                if (valeurReponse === bonneReponse) {
+                const bonneReponse = bonnesReponses[niveau][`q${index + 1}`];
+                if (optionChoisie.getAttribute('data-value') === bonneReponse) {
                     score++;
-                    optionChoisie.classList.add('correcte');
-                    feedback.innerHTML = construireFeedback(question, '\u2705 Correct ! Bien jou\u00e9.');
-                    feedback.className = 'feedback-reponse visible correct';
-                } else {
-                    // On ne montre QUE la mauvaise réponse : la proposition de
-                    // l'élève est marquée, la bonne ne l'est pas. Il cherche ce
-                    // qui cloche, corrige, et revérifie — c'est là qu'il
-                    // apprend. L'explication reste offerte, jamais imposée.
-                    optionChoisie.classList.add('incorrecte');
-                    feedback.innerHTML = construireFeedback(question, '\u274c R\u00e9ponse fausse. Ta proposition est surlign\u00e9e en rouge : cherche pourquoi elle ne convient pas, puis corrige ta r\u00e9ponse.');
-                    feedback.className = 'feedback-reponse visible incorrect';
                 }
             });
 
@@ -7113,23 +7104,22 @@
                 return;
             }
 
-            // Afficher le résultat
             const resultatDiv = document.getElementById(`resultat-quiz-${niveau}`);
             const messageResultat = document.getElementById(`message-resultat-${niveau}`);
             const boutonSuite = document.getElementById(`bouton-suite-${niveau}`);
-            
+            const seuil = Math.min(SEUIL_QUIZ, questions.length);
+
             resultatDiv.style.display = 'block';
-            
-            if (score === questions.length) {
-                messageResultat.innerHTML = `<strong>🎉 Parfait !</strong> Vous avez obtenu ${score}/${questions.length}. Vous maîtrisez ce niveau !`;
-                messageResultat.style.color = 'var(--couleur-succes)';
+            messageResultat.style.color = '';
+            if (score >= seuil) {
+                messageResultat.innerHTML = `<strong><span aria-hidden="true">📊</span> Score : ${score} / ${questions.length}.</strong> Tu peux passer au niveau suivant.`;
                 boutonSuite.classList.remove('cache');
             } else {
-                messageResultat.innerHTML = `<strong>📊 Score :</strong> ${score}/${questions.length}. Les réponses fausses sont marquées en rouge : corrige-les, puis vérifie à nouveau.`;
-                messageResultat.style.color = 'var(--couleur-alerte)';
+                messageResultat.innerHTML = `<strong><span aria-hidden="true">📊</span> Score : ${score} / ${questions.length}.</strong> Il faut au moins ${seuil} bonnes réponses pour continuer : reprends l'onglet « N1 - Introduction », puis change tes réponses et valide à nouveau.`;
                 boutonSuite.classList.add('cache');
             }
         }
+        // QUIZ-SCORE-SEUL:FIN
 
         // ============================================
         // ÉLÉMENTS INTERACTIFS N2
@@ -16652,36 +16642,28 @@
                         option.setAttribute('aria-checked', 'true');
                     }
                 }
-                if (etatQuestion.correcte) {
-                    var bonne = question.querySelector(
-                        '.option-reponse[data-value="' + etatQuestion.correcte + '"]');
-                    if (bonne) bonne.classList.add('correcte');
-                }
-                if (etatQuestion.incorrecte) {
-                    var fausse = question.querySelector(
-                        '.option-reponse[data-value="' + etatQuestion.incorrecte + '"]');
-                    if (fausse) fausse.classList.add('incorrecte');
-                }
+                // QUIZ-SCORE-SEUL:RESTAURATION — un fichier de progression peut
+                // contenir d'anciens verdicts (« correcte », « incorrecte »,
+                // explication) : on ne les rejoue jamais. Seule la réponse
+                // cochée est restaurée, puis le score est recalculé.
+                question.querySelectorAll('.option-reponse').forEach(function (o) {
+                    o.classList.remove('correcte', 'incorrecte');
+                });
                 var feedback = question.querySelector('.feedback-reponse');
                 if (feedback) {
-                    if (etatQuestion.feedback) {
-                        feedback.innerHTML = etatQuestion.feedback.html;
-                        feedback.className = etatQuestion.feedback.classe;
-                    } else {
-                        feedback.innerHTML = '';
-                        feedback.className = 'feedback-reponse';
-                    }
+                    feedback.innerHTML = '';
+                    feedback.className = 'feedback-reponse';
                 }
             });
+            // Le score n'est jamais relu dans le fichier : il est recalculé à
+            // partir des réponses cochées, avec le seuil en vigueur.
             var resultatDiv = document.getElementById('resultat-quiz-' + niveau);
-            var message = document.getElementById('message-resultat-' + niveau);
             var boutonSuite = document.getElementById('bouton-suite-' + niveau);
-            if (resultatDiv) resultatDiv.style.display = bloc.resultatVisible ? 'block' : 'none';
-            if (message && bloc.message) {
-                message.innerHTML = bloc.message.html;
-                message.style.color = bloc.message.couleur || '';
+            if (resultatDiv) resultatDiv.style.display = 'none';
+            if (boutonSuite) boutonSuite.classList.add('cache');
+            if (bloc.resultatVisible) {
+                try { validerQuiz(niveau); } catch (erreur) { /* page sans quiz */ }
             }
-            if (boutonSuite) boutonSuite.classList.toggle('cache', !bloc.suiteVisible);
         });
     }
 
