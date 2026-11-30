@@ -1,0 +1,1426 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier micro:bit — programmer la maison</title>
+<meta name="description" content="Atelier interactif de programmation par blocs pour le micro:bit de la maison connectée : capteurs, boutons, conditions, boucles, radio et servomoteur.">
+<style>
+/* Atelier micro:bit — feuille de style autonome.
+   Aucune ressource externe : l'atelier doit fonctionner hors ligne, dans une
+   iframe comme en plein écran. */
+
+* { box-sizing: border-box; }
+
+:root {
+  --fond: #eef3f9;
+  --carte: #ffffff;
+  --texte: #17233a;
+  --muted: #5b6b82;
+  --bord: #d7e0ec;
+  --bleu: #2563eb;
+  --bleu-clair: #eff6ff;
+  --vert: #15803d;
+  --vert-clair: #f0fdf4;
+  --rouge: #b91c1c;
+  --rouge-clair: #fef2f2;
+  --orange: #b45309;
+  --jaune: #f9c74f;
+  --violet: #7c3aed;
+  --encre: #10243a;
+  --ombre: 0 1px 2px rgba(15, 36, 58, .06), 0 8px 24px rgba(15, 36, 58, .06);
+}
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--fond);
+  color: var(--texte);
+  line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+}
+
+button, input, select { font: inherit; }
+
+button { cursor: pointer; }
+
+:focus-visible { outline: 3px solid var(--bleu); outline-offset: 2px; }
+
+.app {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 14px;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 320px minmax(0, 1fr) 340px;
+  grid-template-areas:
+    "entete entete entete"
+    "device programme missions";
+  align-items: start;
+}
+
+.entete { grid-area: entete; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between; }
+.surtitre { margin: 0; font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--bleu); }
+.entete h1 { margin: 2px 0 4px; font-size: clamp(1.25rem, 2.4vw, 1.7rem); line-height: 1.15; }
+.intro { margin: 0; max-width: 78ch; color: var(--muted); font-size: .92rem; }
+
+.actions-execution { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+.bouton {
+  border: 1px solid var(--bord);
+  background: var(--carte);
+  color: var(--texte);
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-weight: 700;
+  font-size: .86rem;
+  min-height: 44px;
+  transition: background .15s, border-color .15s;
+}
+.bouton:hover { background: #f1f5fb; border-color: #b9c8dc; }
+.bouton-principal { background: var(--bleu); border-color: var(--bleu); color: #fff; }
+.bouton-principal:hover { background: #1d4ed8; border-color: #1d4ed8; }
+.bouton-danger { color: var(--rouge); border-color: #f3c6c6; }
+.bouton-danger:hover { background: var(--rouge-clair); }
+.bouton:disabled { opacity: .5; cursor: not-allowed; }
+
+#etat-execution { font-size: .8rem; font-weight: 700; color: var(--muted); min-width: 9ch; }
+
+.carte {
+  background: var(--carte);
+  border: 1px solid var(--bord);
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: var(--ombre);
+  min-width: 0;
+}
+.carte h2 { margin: 0 0 4px; font-size: 1rem; }
+.carte .aide { margin: 0 0 10px; color: var(--muted); font-size: .8rem; }
+
+.device { grid-area: device; position: sticky; top: 10px; }
+.programme { grid-area: programme; }
+.missions { grid-area: missions; position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow: auto; }
+
+/* ── La carte micro:bit ─────────────────────────────────────────────────── */
+.microbit {
+  background: linear-gradient(160deg, #122b44, #0b1a2b);
+  border-radius: 18px;
+  padding: 14px;
+  color: #e5eef8;
+  display: grid;
+  gap: 12px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
+}
+.mb-haut { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #8fb3d4; }
+.mb-connecteur { width: 46px; height: 8px; background: #d7c27a; border-radius: 2px; }
+.mb-leds {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  background: #050c15;
+  border-radius: 10px;
+  padding: 9px;
+  width: fit-content;
+  margin: 0 auto;
+  box-shadow: inset 0 0 18px rgba(0,0,0,.7);
+}
+.mb-leds span {
+  width: 17px;
+  height: 17px;
+  border-radius: 3px;
+  background: #17324a;
+  transition: background .08s, box-shadow .08s;
+}
+.mb-leds span.on { background: #ff4d5e; box-shadow: 0 0 8px rgba(255,77,94,.9); }
+.mb-boutons { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.mb-boutons button {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2px solid #55708c;
+  background: #1d3a55;
+  color: #fff;
+  font-weight: 900;
+  font-size: 1.1rem;
+}
+.mb-boutons button:active, .mb-boutons button.presse { background: #f9c74f; color: #10243a; border-color: #f9c74f; }
+.mb-logo { font-size: .64rem; color: #8fb3d4; text-align: center; }
+.mb-pins { display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; font-size: .62rem; color: #8fb3d4; }
+.mb-pins span { border: 1px solid #2c4a66; border-radius: 4px; padding: 1px 4px; }
+
+.sorties { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.sortie { border: 1px solid var(--bord); border-radius: 10px; padding: 9px; display: flex; align-items: center; gap: 8px; font-size: .78rem; font-weight: 700; }
+.temoin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #94a3b8; background: #e2e8f0; }
+.temoin.allume { background: #ef4444; border-color: #b91c1c; box-shadow: 0 0 8px rgba(239,68,68,.8); }
+.servo { width: 46px; height: 46px; border-radius: 50%; border: 2px solid #94a3b8; position: relative; flex: 0 0 auto; }
+.servo i { position: absolute; left: 50%; bottom: 50%; width: 3px; height: 19px; background: #2563eb; border-radius: 2px; transform-origin: 50% 100%; transform: translateX(-50%) rotate(0deg); transition: transform .2s; }
+.servo-valeur { margin-left: auto; font-variant-numeric: tabular-nums; }
+
+.capteurs { margin-top: 12px; display: grid; gap: 10px; }
+.capteurs label { display: grid; gap: 2px; font-size: .78rem; font-weight: 700; }
+.capteurs .ligne { display: flex; justify-content: space-between; gap: 8px; }
+.capteurs output { color: var(--bleu); font-weight: 800; font-variant-numeric: tabular-nums; }
+.capteurs input[type="range"] { width: 100%; accent-color: var(--bleu); min-height: 28px; }
+
+.telecommande { margin-top: 12px; border-top: 1px solid var(--bord); padding-top: 10px; }
+.telecommande h3 { margin: 0 0 6px; font-size: .82rem; }
+.telecommande .boutons-radio { display: grid; gap: 6px; }
+.telecommande .bouton { width: 100%; min-height: 44px; font-size: .78rem; }
+#radio-journal { margin: 8px 0 0; font-size: .74rem; color: var(--muted); min-height: 2.6em; }
+
+/* ── Palette et programme ───────────────────────────────────────────────── */
+.programme-corps { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: start; }
+.palette { display: grid; grid-template-columns: repeat(auto-fit, minmax(178px, 1fr)); gap: 10px; max-height: none; padding-right: 2px; }
+.palette h3 { margin: 0 0 4px; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.palette .groupe { display: grid; gap: 4px; }
+.palette button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--bord);
+  border-radius: 7px;
+  background: #fbfdff;
+  padding: 7px 8px;
+  font-size: .76rem;
+  font-weight: 650;
+  min-height: 44px;
+  line-height: 1.25;
+}
+.palette button:hover { background: var(--bleu-clair); border-color: #bfdbfe; }
+.pastille { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+.pastille.event { background: var(--jaune); }
+.pastille.affichage { background: var(--violet); }
+.pastille.controle { background: #f59e0b; }
+.pastille.action { background: #16a34a; }
+.pastille.radio { background: #db2777; }
+
+.programme-zone {
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  padding: 10px;
+  min-height: 340px;
+}
+.vide { color: var(--muted); font-size: .85rem; font-style: italic; margin: 6px 0; }
+
+.script { border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 10px; background: #fff; overflow: hidden; }
+.script-entete {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 7px 9px;
+  background: var(--jaune);
+  color: #3b2a00;
+  font-weight: 800;
+  font-size: .82rem;
+}
+.script-entete.radio { background: #fbcfe8; color: #500724; }
+.script-entete select { border: 1px solid rgba(0,0,0,.2); border-radius: 6px; padding: 2px 4px; font-size: .78rem; background: #fff; color: #17233a; }
+.script-suppr { margin-left: auto; border: 0; background: transparent; color: inherit; font-weight: 900; min-width: 32px; min-height: 32px; border-radius: 6px; }
+.script-suppr:hover { background: rgba(0,0,0,.12); }
+.script-corps { padding: 8px; border-left: 4px solid var(--jaune); }
+
+.bloc { border-radius: 8px; margin: 5px 0; padding: 6px 8px; font-size: .82rem; font-weight: 650; }
+.bloc-ligne { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.bloc-outils { margin-left: auto; display: flex; gap: 1px; opacity: .55; }
+.bloc:hover .bloc-outils, .bloc:focus-within .bloc-outils { opacity: 1; }
+.bloc-outils button { border: 0; background: rgba(255,255,255,.6); border-radius: 5px; min-width: 28px; min-height: 28px; font-weight: 900; line-height: 1; color: inherit; }
+.bloc-outils button:hover { background: #fff; }
+.bloc select, .bloc input[type="number"], .bloc input[type="text"] {
+  border: 1px solid rgba(0,0,0,.18);
+  border-radius: 6px;
+  padding: 2px 4px;
+  font-size: .78rem;
+  background: #fff;
+  color: #17233a;
+  max-width: 136px;
+}
+.bloc input[type="number"] { width: 66px; }
+.bloc input[type="text"] { width: 48px; text-transform: uppercase; text-align: center; }
+
+.bloc-evenement { background: var(--jaune); color: #3b2a00; }
+.bloc-affichage { background: #ede9fe; color: #3b0764; border-left: 4px solid var(--violet); }
+.bloc-controle { background: #ffedd5; color: #431407; border-left: 4px solid #f59e0b; }
+.bloc-action { background: #dcfce7; color: #052e16; border-left: 4px solid #16a34a; }
+.bloc-radio { background: #fce7f3; color: #500724; border-left: 4px solid #db2777; }
+
+.bloc-corps { margin: 5px 0 3px 13px; padding-left: 8px; border-left: 3px dashed rgba(120, 80, 10, .35); }
+.bloc-corps.zone-active { background: rgba(37, 99, 235, .07); outline: 2px solid var(--bleu); outline-offset: 1px; border-radius: 6px; }
+.bloc-separateur { margin: 5px 0 0 13px; font-size: .74rem; font-weight: 800; color: #7c2d12; }
+.zone-ajout {
+  width: 100%;
+  border: 1px dashed #94a3b8;
+  background: rgba(255,255,255,.55);
+  color: #475569;
+  border-radius: 6px;
+  min-height: 36px;
+  padding: 4px 6px;
+  font-size: .74rem;
+  font-weight: 700;
+  margin-top: 3px;
+}
+.zone-ajout:hover { background: #eff6ff; border-color: var(--bleu); color: var(--bleu); }
+.zone-active > .zone-ajout { border-color: var(--bleu); color: var(--bleu); background: #fff; }
+
+.barre-programme { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.barre-programme .bouton { min-height: 40px; font-size: .8rem; }
+
+/* ── Missions ───────────────────────────────────────────────────────────── */
+.missions ol { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 5px; }
+.mission-item {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--bord);
+  border-radius: 8px;
+  background: #fbfdff;
+  padding: 7px 8px;
+  font-size: .78rem;
+  font-weight: 700;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  min-height: 44px;
+}
+.mission-item .num { width: 20px; height: 20px; border-radius: 50%; background: #e2e8f0; display: grid; place-items: center; font-size: .7rem; flex: 0 0 auto; }
+.mission-item.done { background: var(--vert-clair); border-color: #86efac; }
+.mission-item.done .num { background: #16a34a; color: #fff; }
+.mission-item.current { border-color: var(--bleu); box-shadow: 0 0 0 2px #bfdbfe inset; }
+.mission-item:disabled { opacity: .55; cursor: not-allowed; }
+
+.mission-detail { border-top: 1px solid var(--bord); padding-top: 10px; }
+.mission-detail h3 { margin: 0 0 4px; font-size: .92rem; }
+.mission-detail p { margin: 4px 0; font-size: .82rem; }
+.mission-detail details { margin: 6px 0; font-size: .8rem; }
+.mission-detail summary { cursor: pointer; font-weight: 700; color: var(--bleu); }
+.mission-detail .resultats { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 5px; }
+.mission-detail .resultats li { border-radius: 7px; padding: 6px 8px; font-size: .78rem; font-weight: 650; }
+.mission-detail .resultats .ok { background: var(--vert-clair); color: #14532d; border: 1px solid #86efac; }
+.mission-detail .resultats .ko { background: var(--rouge-clair); color: #7f1d1d; border: 1px solid #fecaca; }
+.message-atelier { font-size: .8rem; font-weight: 700; margin: 8px 0 0; min-height: 1.3em; }
+.message-atelier.ok { color: var(--vert); }
+.message-atelier.ko { color: var(--rouge); }
+.badge { display: inline-block; font-size: .66rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 2px 6px; border-radius: 99px; background: #e0e7ff; color: #3730a3; }
+
+/* ── Adaptation ─────────────────────────────────────────────────────────── */
+@media (max-width: 1180px) {
+  .app {
+    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-areas:
+      "entete entete"
+      "device programme"
+      "missions missions";
+  }
+  .missions { position: static; max-height: none; }
+  .device { position: static; }
+}
+
+@media (max-width: 900px) {
+  .palette { max-height: 320px; overflow: auto; grid-template-columns: 1fr 1fr; }
+  .palette .groupe { min-width: 0; }
+}
+
+@media (max-width: 760px) {
+  .app { grid-template-columns: 1fr; grid-template-areas: "entete" "device" "programme" "missions"; padding: 9px; }
+  .palette { grid-template-columns: 1fr; max-height: none; overflow: visible; }
+  .mb-leds span { width: 18px; height: 18px; }
+  .bloc-outils { opacity: 1; }
+  .bloc-outils button, .script-suppr { min-width: 44px; min-height: 44px; }
+  .zone-ajout { min-height: 44px; }
+  .script-entete select { min-height: 44px; }
+  .sorties { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 360px) {
+  .mb-leds span { width: 15px; height: 15px; }
+  .bloc { font-size: .78rem; }
+  .bloc select, .bloc input { max-width: 104px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="entete">
+    <div>
+      <p class="surtitre">Atelier de programmation · Technologie 4e</p>
+      <h1>Programmer le micro:bit de la maison</h1>
+      <p class="intro">Assemble des blocs, règle les capteurs, exécute le programme et relève les cinq missions. Tu peux tout essayer : rien n'est enregistré, et tu peux recommencer autant de fois que tu veux.</p>
+    </div>
+    <div class="actions-execution">
+      <button type="button" class="bouton bouton-principal" id="btn-executer">▶ Exécuter</button>
+      <button type="button" class="bouton" id="btn-arreter">⏹ Arrêter</button>
+      <button type="button" class="bouton bouton-danger" id="btn-effacer">↺ Effacer le programme</button>
+      <span id="etat-execution" role="status" aria-live="polite">à l'arrêt</span>
+    </div>
+  </header>
+
+  <section class="carte device" aria-labelledby="titre-carte">
+    <h2 id="titre-carte">La carte micro:bit</h2>
+    <p class="aide">Appuie sur A ou B, règle la lumière et la température, puis envoie un message radio.</p>
+
+    <div class="microbit">
+      <div class="mb-haut"><span>micro:bit</span><span class="mb-connecteur" aria-hidden="true"></span></div>
+      <div class="mb-leds" id="matrice" role="img" aria-label="Matrice de 25 LED, éteinte"></div>
+      <div class="mb-boutons">
+        <button type="button" id="btn-a" aria-label="Appuyer sur le bouton A">A</button>
+        <span class="mb-logo" aria-hidden="true">● ● ●</span>
+        <button type="button" id="btn-b" aria-label="Appuyer sur le bouton B">B</button>
+      </div>
+      <div class="mb-pins" aria-hidden="true"><span>P0 PIR</span><span>P1 lumière</span><span>P2 LED</span><span>P8 servo</span></div>
+    </div>
+
+    <div class="sorties">
+      <div class="sortie"><span class="temoin" id="temoin-led" aria-hidden="true"></span><span>LED P2</span></div>
+      <div class="sortie"><span class="servo" aria-hidden="true"><i id="servo-aiguille"></i></span><span>Servo P8</span><b class="servo-valeur" id="servo-valeur">0°</b></div>
+    </div>
+
+    <div class="capteurs">
+      <label for="curseur-lumiere">
+        <span class="ligne"><span>Lumière (P1)</span><output id="valeur-lumiere" for="curseur-lumiere">60</output></span>
+        <input type="range" id="curseur-lumiere" min="0" max="100" step="1" value="60" aria-describedby="aide-lumiere">
+      </label>
+      <p class="aide" id="aide-lumiere" style="margin:-4px 0 0;">0 = nuit noire, 100 = plein soleil.</p>
+      <label for="curseur-temperature">
+        <span class="ligne"><span>Température</span><output id="valeur-temperature" for="curseur-temperature">21 °C</output></span>
+        <input type="range" id="curseur-temperature" min="5" max="40" step="1" value="21">
+      </label>
+    </div>
+
+    <div class="telecommande">
+      <h3>Télécommande radio</h3>
+      <div class="boutons-radio">
+        <button type="button" class="bouton" data-radio="OUVRE">📶 Envoyer « OUVRE »</button>
+        <button type="button" class="bouton" data-radio="FERME">📶 Envoyer « FERME »</button>
+        <button type="button" class="bouton" data-radio="ALERTE">📶 Envoyer « ALERTE »</button>
+      </div>
+      <p id="radio-journal">Aucun message radio pour l'instant.</p>
+    </div>
+  </section>
+
+  <section class="carte programme" aria-labelledby="titre-programme">
+    <h2 id="titre-programme">Le programme</h2>
+    <p class="aide">Choisis un bloc dans la palette : il s'ajoute au point bleu « ici ». Clique une zone pour changer l'endroit d'ajout.</p>
+    <div class="programme-corps">
+      <div class="palette" id="palette" aria-label="Palette de blocs"></div>
+      <div class="programme-zone" id="programme" aria-label="Programme en cours"></div>
+    </div>
+  </section>
+
+  <section class="carte missions" aria-labelledby="titre-missions">
+    <h2 id="titre-missions">Les cinq missions</h2>
+    <p class="aide">Une mission s'ouvre quand la précédente est réussie. À toi de programmer.</p>
+    <ol id="liste-missions"></ol>
+    <div class="mission-detail" id="mission-detail"></div>
+  </section>
+</main>
+
+<script>
+/* Atelier micro:bit — moteur de programmation par blocs.
+   Tout est autonome : aucun réseau, aucun compte, aucune donnée personnelle.
+   Le programme de l'élève vit en mémoire ; rien n'est enregistré. */
+
+'use strict';
+
+/* ── Motifs de la matrice 5 × 5 ─────────────────────────────────────────── */
+const ICONES = {
+  heart:     ['01110', '11111', '11111', '01110', '00100'],
+  moon:      ['00110', '01100', '11000', '11000', '01100'],
+  sun:       ['10101', '01110', '11111', '01110', '10101'],
+  smile:     ['01010', '01010', '00000', '10001', '01110'],
+  sad:       ['01010', '01010', '00000', '01110', '10001'],
+  yes:       ['00001', '00010', '10100', '01000', '00000'],
+  no:        ['10001', '01010', '00100', '01010', '10001'],
+  square:    ['11111', '10001', '10001', '10001', '11111'],
+  diamond:   ['00100', '01110', '11111', '01110', '00100'],
+  arrowUp:   ['00100', '01110', '10101', '00100', '00100'],
+  arrowDown: ['00100', '00100', '10101', '01110', '00100']
+};
+
+const NOMS_ICONES = {
+  heart: 'un cœur', moon: 'la lune', sun: 'le soleil', smile: 'un visage content',
+  sad: 'un visage triste', yes: 'une coche', no: 'une croix', square: 'un carré',
+  diamond: 'un losange', arrowUp: 'une flèche vers le haut', arrowDown: 'une flèche vers le bas'
+};
+
+/* Police 3 × 5 pour afficher une lettre ou un chiffre. */
+const POLICE = {
+  A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '101', '110'],
+  C: ['011', '100', '100', '100', '011'], D: ['110', '101', '101', '101', '110'],
+  E: ['111', '100', '110', '100', '111'], F: ['111', '100', '110', '100', '100'],
+  G: ['011', '100', '101', '101', '011'], H: ['101', '101', '111', '101', '101'],
+  I: ['111', '010', '010', '010', '111'], J: ['001', '001', '001', '101', '010'],
+  K: ['101', '101', '110', '101', '101'], L: ['100', '100', '100', '100', '111'],
+  M: ['101', '111', '111', '101', '101'], N: ['101', '111', '111', '111', '101'],
+  O: ['010', '101', '101', '101', '010'], P: ['110', '101', '110', '100', '100'],
+  Q: ['010', '101', '101', '110', '011'], R: ['110', '101', '110', '101', '101'],
+  S: ['011', '100', '010', '001', '110'], T: ['111', '010', '010', '010', '010'],
+  U: ['101', '101', '101', '101', '111'], V: ['101', '101', '101', '101', '010'],
+  W: ['101', '101', '111', '111', '101'], X: ['101', '101', '010', '101', '101'],
+  Y: ['101', '101', '010', '010', '010'], Z: ['111', '001', '010', '100', '111'],
+  0: ['111', '101', '101', '101', '111'], 1: ['010', '110', '010', '010', '111'],
+  2: ['111', '001', '111', '100', '111'], 3: ['111', '001', '111', '001', '111'],
+  4: ['101', '101', '111', '001', '001'], 5: ['111', '100', '111', '001', '111'],
+  6: ['111', '100', '111', '101', '111'], 7: ['111', '001', '010', '010', '010'],
+  8: ['111', '101', '111', '101', '111'], 9: ['111', '101', '111', '001', '111'],
+  '?': ['111', '001', '010', '000', '010']
+};
+
+function motifTexte(texte) {
+  const c = String(texte || '?').toUpperCase().charAt(0);
+  const lignes = POLICE[c] || POLICE['?'];
+  return lignes.map(l => '0' + l + '0');
+}
+
+/* ── État ───────────────────────────────────────────────────────────────── */
+const state = {
+  scripts: [],
+  active: null,
+  light: 60,
+  temp: 21,
+  buttonA: false,
+  buttonB: false,
+  matrix: new Array(25).fill(0),
+  matrixLabel: 'Matrice de 25 LED, éteinte',
+  led: false,
+  servo: 0,
+  radioLast: '',
+  radioSent: [],
+  running: false,
+  token: 0,
+  missionIndex: 0,
+  missionsDone: [false, false, false, false, false],
+  resultatsMission: {},
+  testEnCours: false
+};
+
+let uid = 1;
+let zoneSeq = 0;
+let zoneMap = new Map();
+
+const $ = sel => document.querySelector(sel);
+
+function esc(valeur) {
+  return String(valeur).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+/* ── Construction des blocs ─────────────────────────────────────────────── */
+function nouveaubloc(type) {
+  const b = { id: 'b' + (uid++), type };
+  switch (type) {
+    case 'icon': b.icon = 'heart'; break;
+    case 'text': b.text = 'A'; break;
+    case 'wait': b.ms = 500; break;
+    case 'if': b.cond = { kind: 'light', op: '<', value: 50 }; b.body = []; b.elseBody = []; break;
+    case 'repeat': b.times = 4; b.body = []; break;
+    case 'forever': b.body = []; break;
+    case 'led': b.on = true; break;
+    case 'servo': b.angle = 90; break;
+    case 'radioSend': b.message = 'OUVRE'; break;
+  }
+  return b;
+}
+
+function nouveauScript(hat, message) {
+  return {
+    id: 's' + (uid++),
+    hat: hat,
+    message: message || (hat === 'radio' ? 'OUVRE' : ''),
+    blocks: []
+  };
+}
+
+const PALETTE = [
+  {
+    titre: 'Événements', classe: 'event', items: [
+      { hat: 'start', label: 'quand la carte démarre', icone: '▶️' },
+      { hat: 'buttonA', label: 'quand le bouton A est pressé', icone: '🅰️' },
+      { hat: 'buttonB', label: 'quand le bouton B est pressé', icone: '🅱️' },
+      { hat: 'shake', label: 'quand la carte est secouée', icone: '📳' },
+      { hat: 'radio', label: 'quand je reçois un message radio', icone: '📶' }
+    ]
+  },
+  {
+    titre: 'Afficher', classe: 'affichage', items: [
+      { type: 'icon', label: 'afficher une icône', icone: '🖼️' },
+      { type: 'text', label: 'afficher une lettre', icone: '🔤' },
+      { type: 'clear', label: "effacer l'écran", icone: '⬛' }
+    ]
+  },
+  {
+    titre: 'Attendre, répéter, décider', classe: 'controle', items: [
+      { type: 'wait', label: 'attendre', icone: '⏱️' },
+      { type: 'repeat', label: 'répéter … fois', icone: '🔁' },
+      { type: 'forever', label: 'répéter indéfiniment', icone: '♾️' },
+      { type: 'if', label: 'si … alors … sinon', icone: '🔀' }
+    ]
+  },
+  {
+    titre: 'Agir', classe: 'action', items: [
+      { type: 'led', label: 'allumer / éteindre la LED P2', icone: '🔴' },
+      { type: 'servo', label: 'mettre le servo P8 à …', icone: '⚙️' }
+    ]
+  },
+  {
+    titre: 'Radio', classe: 'radio', items: [
+      { type: 'radioSend', label: 'envoyer un message radio', icone: '📶' }
+    ]
+  }
+];
+
+/* ── Rendu de la palette ────────────────────────────────────────────────── */
+function rendrePalette() {
+  const cible = $('#palette');
+  cible.innerHTML = PALETTE.map(groupe => `
+    <div class="groupe">
+      <h3>${groupe.titre}</h3>
+      ${groupe.items.map(item => {
+        const action = item.hat ? `ajouterScript('${item.hat}')` : `ajouterBloc('${item.type}')`;
+        const classe = item.hat ? 'event' : groupe.classe;
+        return `<button type="button" onclick="${action}">
+          <span class="pastille ${classe}" aria-hidden="true"></span>
+          <span aria-hidden="true">${item.icone}</span>
+          <span>${item.label}</span>
+        </button>`;
+      }).join('')}
+    </div>`).join('');
+}
+
+/* ── Rendu du programme ─────────────────────────────────────────────────── */
+function nouvelleZone(scriptId, path) {
+  const cle = 'z' + (zoneSeq++);
+  zoneMap.set(cle, { scriptId: scriptId, path: path.slice() });
+  return cle;
+}
+
+function estActive(scriptId, path) {
+  return state.active && state.active.scriptId === scriptId &&
+    state.active.path.length === path.length &&
+    state.active.path.every((v, i) => v === path[i]);
+}
+
+function boutonZone(cle) {
+  return `<button type="button" class="zone-ajout" onclick="event.stopPropagation();activerZone('${cle}')" aria-label="Ajouter une instruction ici">＋ ici</button>`;
+}
+
+function outilsBloc(b) {
+  return `<span class="bloc-outils">
+    <button type="button" onclick="event.stopPropagation();deplacerBloc('${b.id}',-1)" aria-label="Monter ce bloc">↑</button>
+    <button type="button" onclick="event.stopPropagation();deplacerBloc('${b.id}',1)" aria-label="Descendre ce bloc">↓</button>
+    <button type="button" onclick="event.stopPropagation();supprimerBloc('${b.id}')" aria-label="Supprimer ce bloc">✕</button>
+  </span>`;
+}
+
+function optionsSelect(valeurs, courante) {
+  return valeurs.map(([valeur, libelle]) =>
+    `<option value="${esc(valeur)}"${String(valeur) === String(courante) ? ' selected' : ''}>${esc(libelle)}</option>`
+  ).join('');
+}
+
+function htmlBloc(b, script, path) {
+  switch (b.type) {
+    case 'icon':
+      return `<div class="bloc bloc-affichage">
+        <div class="bloc-ligne"><span aria-hidden="true">🖼️</span> afficher
+          <select onchange="majBloc('${b.id}','icon',this.value)" aria-label="Icône à afficher">
+            ${optionsSelect([['heart', '❤️ un cœur'], ['moon', '🌙 la lune'], ['sun', '☀️ le soleil'], ['smile', '🙂 un visage content'], ['sad', '🙁 un visage triste'], ['yes', '✅ une coche'], ['no', '❌ une croix'], ['square', '⬛ un carré'], ['diamond', '🔷 un losange'], ['arrowUp', '⬆️ une flèche haute'], ['arrowDown', '⬇️ une flèche basse']], b.icon)}
+          </select>${outilsBloc(b)}</div>
+      </div>`;
+
+    case 'text':
+      return `<div class="bloc bloc-affichage">
+        <div class="bloc-ligne"><span aria-hidden="true">🔤</span> afficher
+          <input type="text" maxlength="1" value="${esc(b.text)}" onchange="majBloc('${b.id}','text',this.value.toUpperCase())" aria-label="Lettre ou chiffre à afficher">
+          ${outilsBloc(b)}</div>
+      </div>`;
+
+    case 'clear':
+      return `<div class="bloc bloc-affichage">
+        <div class="bloc-ligne"><span aria-hidden="true">⬛</span> effacer l'écran${outilsBloc(b)}</div>
+      </div>`;
+
+    case 'wait':
+      return `<div class="bloc bloc-controle">
+        <div class="bloc-ligne"><span aria-hidden="true">⏱️</span> attendre
+          <input type="number" min="100" max="5000" step="100" value="${Number(b.ms)}" onchange="majBloc('${b.id}','ms',this.value)" aria-label="Durée en millisecondes"> ms
+          ${outilsBloc(b)}</div>
+      </div>`;
+
+    case 'led':
+      return `<div class="bloc bloc-action">
+        <div class="bloc-ligne"><span aria-hidden="true">🔴</span> LED P2
+          <select onchange="majBloc('${b.id}','on',this.value)" aria-label="État de la LED">
+            ${optionsSelect([['true', 'allumée'], ['false', 'éteinte']], String(!!b.on))}
+          </select>${outilsBloc(b)}</div>
+      </div>`;
+
+    case 'servo':
+      return `<div class="bloc bloc-action">
+        <div class="bloc-ligne"><span aria-hidden="true">⚙️</span> servo P8 à
+          <select onchange="majBloc('${b.id}','angle',this.value)" aria-label="Angle du servomoteur">
+            ${optionsSelect([['0', '0°'], ['45', '45°'], ['90', '90°'], ['135', '135°'], ['180', '180°']], String(b.angle))}
+          </select>${outilsBloc(b)}</div>
+      </div>`;
+
+    case 'radioSend':
+      return `<div class="bloc bloc-radio">
+        <div class="bloc-ligne"><span aria-hidden="true">📶</span> envoyer radio
+          <select onchange="majBloc('${b.id}','message',this.value)" aria-label="Message radio à envoyer">
+            ${optionsSelect([['OUVRE', '« OUVRE »'], ['FERME', '« FERME »'], ['ALERTE', '« ALERTE »']], b.message)}
+          </select>${outilsBloc(b)}</div>
+      </div>`;
+
+    case 'if': {
+      const zoneAlors = nouvelleZone(script.id, [...path, b.id, 'then']);
+      const zoneSinon = nouvelleZone(script.id, [...path, b.id, 'else']);
+      const activeAlors = estActive(script.id, [...path, b.id, 'then']);
+      const activeSinon = estActive(script.id, [...path, b.id, 'else']);
+      return `<div class="bloc bloc-controle">
+        <div class="bloc-ligne"><span aria-hidden="true">🔀</span> si
+          <select onchange="majBloc('${b.id}','condKind',this.value)" aria-label="Grandeur mesurée">
+            ${optionsSelect([['light', 'la lumière'], ['temp', 'la température']], b.cond.kind)}
+          </select>
+          <select onchange="majBloc('${b.id}','condOp',this.value)" aria-label="Comparaison">
+            ${optionsSelect([['<', 'est inférieure à'], ['>', 'est supérieure à']], b.cond.op)}
+          </select>
+          <input type="number" min="0" max="100" step="1" value="${Number(b.cond.value)}" onchange="majBloc('${b.id}','condValue',this.value)" aria-label="Valeur de comparaison">
+          alors${outilsBloc(b)}</div>
+        <div class="bloc-corps${activeAlors ? ' zone-active' : ''}" onclick="event.stopPropagation();activerZone('${zoneAlors}')">
+          ${htmlBlocs(b.body, script, [...path, b.id, 'then'])}${boutonZone(zoneAlors)}
+        </div>
+        <div class="bloc-separateur">sinon</div>
+        <div class="bloc-corps${activeSinon ? ' zone-active' : ''}" onclick="event.stopPropagation();activerZone('${zoneSinon}')">
+          ${htmlBlocs(b.elseBody, script, [...path, b.id, 'else'])}${boutonZone(zoneSinon)}
+        </div>
+      </div>`;
+    }
+
+    case 'repeat': {
+      const zone = nouvelleZone(script.id, [...path, b.id, 'then']);
+      const active = estActive(script.id, [...path, b.id, 'then']);
+      return `<div class="bloc bloc-controle">
+        <div class="bloc-ligne"><span aria-hidden="true">🔁</span> répéter
+          <input type="number" min="1" max="20" step="1" value="${Number(b.times)}" onchange="majBloc('${b.id}','times',this.value)" aria-label="Nombre de répétitions"> fois${outilsBloc(b)}</div>
+        <div class="bloc-corps${active ? ' zone-active' : ''}" onclick="event.stopPropagation();activerZone('${zone}')">
+          ${htmlBlocs(b.body, script, [...path, b.id, 'then'])}${boutonZone(zone)}
+        </div>
+      </div>`;
+    }
+
+    case 'forever': {
+      const zone = nouvelleZone(script.id, [...path, b.id, 'then']);
+      const active = estActive(script.id, [...path, b.id, 'then']);
+      return `<div class="bloc bloc-controle">
+        <div class="bloc-ligne"><span aria-hidden="true">♾️</span> répéter indéfiniment${outilsBloc(b)}</div>
+        <div class="bloc-corps${active ? ' zone-active' : ''}" onclick="event.stopPropagation();activerZone('${zone}')">
+          ${htmlBlocs(b.body, script, [...path, b.id, 'then'])}${boutonZone(zone)}
+        </div>
+      </div>`;
+    }
+
+    default:
+      return '';
+  }
+}
+
+function htmlBlocs(blocs, script, path) {
+  return blocs.map(b => htmlBloc(b, script, path)).join('');
+}
+
+function libelleHat(script) {
+  switch (script.hat) {
+    case 'start': return 'quand la carte démarre';
+    case 'buttonA': return 'quand le bouton A est pressé';
+    case 'buttonB': return 'quand le bouton B est pressé';
+    case 'shake': return 'quand la carte est secouée';
+    case 'radio': return 'quand je reçois radio';
+    default: return 'script';
+  }
+}
+
+function htmlScript(script) {
+  const zone = nouvelleZone(script.id, []);
+  const active = estActive(script.id, []);
+  const radio = script.hat === 'radio' ? `
+    <select onchange="majScript('${script.id}',this.value)" aria-label="Message radio reçu">
+      ${optionsSelect([['OUVRE', '« OUVRE »'], ['FERME', '« FERME »'], ['ALERTE', '« ALERTE »']], script.message)}
+    </select>` : '';
+  return `<div class="script" data-script="${script.id}">
+    <div class="script-entete${script.hat === 'radio' ? ' radio' : ''}">
+      <span>${libelleHat(script)}</span>${radio}
+      <button type="button" class="script-suppr" onclick="event.stopPropagation();supprimerScript('${script.id}')" aria-label="Supprimer ce script">✕</button>
+    </div>
+    <div class="script-corps${active ? ' zone-active' : ''}" onclick="event.stopPropagation();activerZone('${zone}')">
+      ${htmlBlocs(script.blocks, script, [])}${boutonZone(zone)}
+    </div>
+  </div>`;
+}
+
+function rendreProgramme() {
+  zoneSeq = 0;
+  zoneMap = new Map();
+  const cible = $('#programme');
+  if (!state.scripts.length) {
+    cible.innerHTML = '<p class="vide">Aucun script pour l\'instant. Choisis un événement dans la palette : « quand la carte démarre », par exemple.</p>';
+    return;
+  }
+  cible.innerHTML = state.scripts.map(htmlScript).join('');
+}
+
+/* ── Mutations du programme ─────────────────────────────────────────────── */
+function ajouterScript(hat) {
+  if (hat !== 'radio' && state.scripts.some(s => s.hat === hat)) {
+    const deja = state.scripts.find(s => s.hat === hat);
+    state.active = { scriptId: deja.id, path: [] };
+    rendreProgramme();
+    return;
+  }
+  const script = nouveauScript(hat);
+  state.scripts.push(script);
+  state.active = { scriptId: script.id, path: [] };
+  stopRun();
+  rendreProgramme();
+}
+
+function ajouterBloc(type) {
+  if (!state.scripts.length) ajouterScript('start');
+  let script = state.scripts.find(s => state.active && s.id === state.active.scriptId) || state.scripts[0];
+  if (!state.active || state.active.scriptId !== script.id) state.active = { scriptId: script.id, path: [] };
+  const conteneur = conteneurDe(script, state.active.path) || script.blocks;
+  const bloc = nouveaubloc(type);
+  conteneur.push(bloc);
+  if (type === 'if' || type === 'repeat' || type === 'forever') {
+    state.active = { scriptId: script.id, path: [...state.active.path, bloc.id, 'then'] };
+  }
+  stopRun();
+  rendreProgramme();
+}
+
+function conteneurDe(script, path) {
+  let liste = script.blocks;
+  for (let i = 0; i < path.length; i += 2) {
+    const bloc = trouverBlocDans(liste, path[i]);
+    if (!bloc) return null;
+    liste = path[i + 1] === 'else' ? bloc.elseBody : bloc.body;
+  }
+  return liste;
+}
+
+function trouverBlocDans(blocs, id) {
+  for (const bloc of blocs) {
+    if (bloc.id === id) return bloc;
+    const dansCorps = trouverBlocDans(bloc.body || [], id) || trouverBlocDans(bloc.elseBody || [], id);
+    if (dansCorps) return dansCorps;
+  }
+  return null;
+}
+
+function trouverParent(blocs, id) {
+  for (let i = 0; i < blocs.length; i++) {
+    if (blocs[i].id === id) return { parent: blocs, index: i, bloc: blocs[i] };
+    const dansCorps = trouverParent(blocs[i].body || [], id) || trouverParent(blocs[i].elseBody || [], id);
+    if (dansCorps) return dansCorps;
+  }
+  return null;
+}
+
+function activerZone(cle) {
+  const zone = zoneMap.get(cle);
+  if (!zone) return;
+  state.active = { scriptId: zone.scriptId, path: zone.path.slice() };
+  rendreProgramme();
+}
+
+function majBloc(id, propriete, valeur) {
+  const trouve = state.scripts.map(s => trouverParent(s.blocks, id)).find(Boolean);
+  if (!trouve) return;
+  const bloc = trouve.bloc;
+  if (propriete === 'icon' || propriete === 'text' || propriete === 'message') bloc[propriete] = valeur;
+  else if (propriete === 'on') bloc.on = (valeur === 'true');
+  else if (propriete === 'condKind') bloc.cond.kind = valeur;
+  else if (propriete === 'condOp') bloc.cond.op = valeur;
+  else if (propriete === 'condValue') bloc.cond.value = Number(valeur);
+  else if (propriete === 'ms') bloc.ms = Math.max(100, Math.min(5000, Number(valeur) || 500));
+  else if (propriete === 'times') bloc.times = Math.max(1, Math.min(20, Number(valeur) || 1));
+  else if (propriete === 'angle') bloc.angle = Number(valeur);
+  stopRun();
+  rendreProgramme();
+}
+
+function majScript(id, message) {
+  const script = state.scripts.find(s => s.id === id);
+  if (script) script.message = message;
+  stopRun();
+}
+
+function deplacerBloc(id, delta) {
+  const trouve = state.scripts.map(s => trouverParent(s.blocks, id)).find(Boolean);
+  if (!trouve) return;
+  const { parent, index } = trouve;
+  const cible = index + delta;
+  if (cible < 0 || cible >= parent.length) return;
+  const [bloc] = parent.splice(index, 1);
+  parent.splice(cible, 0, bloc);
+  stopRun();
+  rendreProgramme();
+}
+
+function supprimerBloc(id) {
+  const trouve = state.scripts.map(s => trouverParent(s.blocks, id)).find(Boolean);
+  if (!trouve) return;
+  trouve.parent.splice(trouve.index, 1);
+  if (state.active && state.active.path.includes(id)) {
+    const script = state.scripts.find(s => s.id === state.active.scriptId);
+    state.active = script ? { scriptId: script.id, path: [] } : null;
+  }
+  stopRun();
+  rendreProgramme();
+}
+
+function supprimerScript(id) {
+  state.scripts = state.scripts.filter(s => s.id !== id);
+  if (state.active && state.active.scriptId === id) {
+    state.active = state.scripts.length ? { scriptId: state.scripts[0].id, path: [] } : null;
+  }
+  stopRun();
+  rendreProgramme();
+}
+
+/* ── Matrice, capteurs, sorties ─────────────────────────────────────────── */
+function afficherMotif(motif, libelle) {
+  state.matrix = motif.join('').split('').map(Number);
+  state.matrixLabel = libelle;
+  rendreMatrice();
+}
+
+function effacerMatrice() {
+  state.matrix = new Array(25).fill(0);
+  state.matrixLabel = 'Matrice de 25 LED, éteinte';
+  rendreMatrice();
+}
+
+function rendreMatrice() {
+  const matrice = $('#matrice');
+  if (!matrice) return;
+  if (!matrice.children.length) {
+    for (let i = 0; i < 25; i++) matrice.appendChild(document.createElement('span'));
+  }
+  Array.from(matrice.children).forEach((cellule, i) => cellule.classList.toggle('on', !!state.matrix[i]));
+  matrice.setAttribute('aria-label', state.matrixLabel);
+}
+
+function rendreSorties() {
+  const temoin = $('#temoin-led');
+  if (temoin) temoin.classList.toggle('allume', !!state.led);
+  const aiguille = $('#servo-aiguille');
+  if (aiguille) aiguille.style.transform = `translateX(-50%) rotate(${Number(state.servo) - 90}deg)`;
+  const valeur = $('#servo-valeur');
+  if (valeur) valeur.textContent = Number(state.servo) + '°';
+}
+
+function rendreBoutons() {
+  const a = $('#btn-a');
+  const b = $('#btn-b');
+  if (a) a.classList.toggle('presse', !!state.buttonA);
+  if (b) b.classList.toggle('presse', !!state.buttonB);
+}
+
+function rendreCapteurs() {
+  const lumiere = $('#curseur-lumiere');
+  const temp = $('#curseur-temperature');
+  if (lumiere) lumiere.value = state.light;
+  if (temp) temp.value = state.temp;
+  const vl = $('#valeur-lumiere');
+  const vt = $('#valeur-temperature');
+  if (vl) vl.textContent = state.light;
+  if (vt) vt.textContent = state.temp + ' °C';
+}
+
+function rendreRadio() {
+  const journal = $('#radio-journal');
+  if (!journal) return;
+  const morceaux = [];
+  if (state.radioLast) morceaux.push('Dernier message reçu : « ' + state.radioLast + ' ».');
+  if (state.radioSent.length) morceaux.push('Messages envoyés : ' + state.radioSent.slice(-3).map(m => '« ' + m + ' »').join(', ') + '.');
+  journal.textContent = morceaux.length ? morceaux.join(' ') : "Aucun message radio pour l'instant.";
+}
+
+function rendreDevice() {
+  rendreMatrice();
+  rendreSorties();
+  rendreBoutons();
+  rendreRadio();
+}
+
+function resetSorties() {
+  state.matrix = new Array(25).fill(0);
+  state.matrixLabel = 'Matrice de 25 LED, éteinte';
+  state.led = false;
+  state.servo = 0;
+  state.radioLast = '';
+  state.radioSent = [];
+  rendreDevice();
+}
+
+/* ── Exécution ──────────────────────────────────────────────────────────── */
+function pause(ms) {
+  return new Promise(resoudre => setTimeout(resoudre, Math.max(0, Math.min(5000, ms))));
+}
+
+function majEtat(texte) {
+  const el = $('#etat-execution');
+  if (el) el.textContent = texte || (state.running ? 'en cours' : "à l'arrêt");
+}
+
+function stopRun() {
+  state.running = false;
+  state.token++;
+  majEtat();
+}
+
+function demarrer() {
+  stopRun();
+  resetSorties();
+  state.running = true;
+  state.token++;
+  const jeton = state.token;
+  majEtat('en cours');
+  state.scripts.filter(s => s.hat === 'start').forEach(s => lancerScript(s, jeton));
+}
+
+function lancerScript(script, jeton) {
+  executerBlocs(script.blocks, jeton).catch(erreur => {
+    console.error(erreur);
+    stopRun();
+  });
+}
+
+function trigger(hat, message) {
+  if (!state.running) demarrer();
+  if (hat === 'radio') {
+    state.radioLast = message;
+    rendreRadio();
+  }
+  const jeton = state.token;
+  state.scripts
+    .filter(s => s.hat === hat && (hat !== 'radio' || s.message === message))
+    .forEach(s => lancerScript(s, jeton));
+  majEtat('en cours');
+}
+
+async function executerBlocs(blocs, jeton) {
+  for (const bloc of blocs) {
+    if (!state.running || jeton !== state.token) return;
+    await executerBloc(bloc, jeton);
+  }
+}
+
+async function executerBloc(bloc, jeton) {
+  if (!state.running || jeton !== state.token) return;
+  switch (bloc.type) {
+    case 'icon':
+      afficherMotif(ICONES[bloc.icon] || ICONES.heart, 'La matrice affiche ' + (NOMS_ICONES[bloc.icon] || 'une icône'));
+      await pause(150);
+      break;
+    case 'text':
+      afficherMotif(motifTexte(bloc.text), 'La matrice affiche « ' + bloc.text + ' »');
+      await pause(150);
+      break;
+    case 'clear':
+      effacerMatrice();
+      await pause(80);
+      break;
+    case 'wait':
+      await pause(bloc.ms);
+      break;
+    case 'led':
+      state.led = !!bloc.on;
+      rendreSorties();
+      await pause(80);
+      break;
+    case 'servo':
+      state.servo = Number(bloc.angle);
+      rendreSorties();
+      await pause(220);
+      break;
+    case 'radioSend':
+      state.radioSent.push(bloc.message);
+      rendreRadio();
+      await pause(60);
+      break;
+    case 'if':
+      if (evaluerCondition(bloc.cond)) await executerBlocs(bloc.body, jeton);
+      else await executerBlocs(bloc.elseBody, jeton);
+      break;
+    case 'repeat': {
+      const fois = Math.max(1, Math.min(20, Number(bloc.times) || 1));
+      for (let i = 0; i < fois; i++) {
+        if (!state.running || jeton !== state.token) return;
+        await executerBlocs(bloc.body, jeton);
+      }
+      break;
+    }
+    case 'forever':
+      while (state.running && jeton === state.token) {
+        await executerBlocs(bloc.body, jeton);
+        await pause(30);
+      }
+      break;
+  }
+}
+
+function evaluerCondition(cond) {
+  const valeur = cond.kind === 'temp' ? state.temp : state.light;
+  const seuil = Number(cond.value);
+  return cond.op === '<' ? valeur < seuil : valeur > seuil;
+}
+
+function presserBouton(nom) {
+  const cle = 'button' + nom;
+  state[cle] = true;
+  rendreBoutons();
+  trigger('button' + nom);
+  setTimeout(() => {
+    state[cle] = false;
+    rendreBoutons();
+  }, 180);
+}
+
+function envoyerRadio(message) {
+  trigger('radio', message);
+}
+
+/* ── Missions ───────────────────────────────────────────────────────────── */
+function motifEgale(motif) {
+  return state.matrix.join('') === motif.join('');
+}
+
+function matriceVide() {
+  return state.matrix.every(v => !v);
+}
+
+const MISSIONS = [
+  {
+    titre: 'Un cœur au démarrage',
+    consigne: "Quand la carte démarre, elle doit afficher un cœur sur sa matrice de LED. C'est le programme le plus simple : un événement, une instruction.",
+    indice: "Commence par le script « quand la carte démarre », puis ajoute le bloc « afficher une icône » et choisis le cœur.",
+    async tester() {
+      demarrer();
+      await pause(450);
+      const ok = motifEgale(ICONES.heart);
+      return [{
+        ok: ok,
+        texte: ok
+          ? "La matrice affiche bien un cœur au démarrage."
+          : "Au démarrage, la matrice n'affiche pas de cœur. Vérifie que le bloc « afficher ❤️ » est bien dans le script « quand la carte démarre »."
+      }];
+    }
+  },
+  {
+    titre: 'Deux boutons, deux réponses',
+    consigne: "Quand on appuie sur A, la carte affiche la lettre A. Quand on appuie sur B, elle affiche la lettre B. Deux événements, deux réponses différentes.",
+    indice: "Crée deux scripts : « quand le bouton A est pressé » et « quand le bouton B est pressé ». Ajoute dans chacun le bloc « afficher une lettre » avec la bonne lettre.",
+    async tester() {
+      demarrer();
+      await pause(120);
+      presserBouton('A');
+      await pause(350);
+      const a = motifEgale(motifTexte('A'));
+      presserBouton('B');
+      await pause(350);
+      const b = motifEgale(motifTexte('B'));
+      return [
+        { ok: a, texte: a ? "Le bouton A affiche bien la lettre A." : "Le bouton A n'affiche pas la lettre A. Vérifie le script et la lettre choisie." },
+        { ok: b, texte: b ? "Le bouton B affiche bien la lettre B." : "Le bouton B n'affiche pas la lettre B. Chaque bouton doit avoir son propre script." }
+      ];
+    }
+  },
+  {
+    titre: 'La veilleuse',
+    consigne: "La matrice affiche la lune quand la lumière est faible (moins de 50) et s'éteint quand il fait jour. Le programme doit surveiller la lumière en continu.",
+    indice: "Utilise « répéter indéfiniment » avec un bloc « si la lumière est inférieure à 50, alors afficher la lune, sinon effacer l'écran ». Le test change la lumière après le démarrage : il faut donc une boucle.",
+    async tester() {
+      demarrer();
+      state.light = 80;
+      rendreCapteurs();
+      await pause(650);
+      const jour = matriceVide();
+      state.light = 20;
+      rendreCapteurs();
+      await pause(900);
+      const nuit = motifEgale(ICONES.moon);
+      return [
+        { ok: jour, texte: jour ? "En plein jour, la matrice reste bien éteinte." : "En plein jour, la matrice devrait rester éteinte : la condition est peut-être inversée." },
+        { ok: nuit, texte: nuit ? "Dans le noir, la lune s'affiche bien." : "Dans le noir, la matrice devrait afficher la lune. Vérifie la boucle « répéter indéfiniment » et la condition." }
+      ];
+    }
+  },
+  {
+    titre: "L'alarme de la chaufferie",
+    consigne: "Quand la température dépasse 26 °C, la carte affiche un visage triste et envoie « ALERTE » par radio. Sinon, elle affiche un visage content. La surveillance est continue.",
+    indice: "Une boucle « répéter indéfiniment » contient un « si la température est supérieure à 26, alors afficher 🙂 triste + envoyer radio ALERTE, sinon afficher 🙂 content ».",
+    async tester() {
+      demarrer();
+      state.temp = 30;
+      rendreCapteurs();
+      await pause(800);
+      const chaud = motifEgale(ICONES.sad) && state.radioSent.includes('ALERTE');
+      state.temp = 20;
+      rendreCapteurs();
+      await pause(800);
+      const froid = motifEgale(ICONES.smile);
+      return [
+        { ok: chaud, texte: chaud ? "À 30 °C, le visage triste et le message ALERTE sont bien produits." : "À 30 °C, il faut à la fois le visage triste et l'envoi radio « ALERTE »." },
+        { ok: froid, texte: froid ? "À 20 °C, le visage content s'affiche bien." : "À 20 °C, la matrice devrait afficher un visage content : vérifie le « sinon »." }
+      ];
+    }
+  },
+  {
+    titre: 'La télécommande du volet',
+    consigne: "Quand la carte reçoit « OUVRE », le servo P8 tourne à 90° et la LED P2 s'allume. Quand elle reçoit « FERME », le servo revient à 0° et la LED s'éteint.",
+    indice: "Crée deux scripts « quand je reçois radio », l'un sur OUVRE, l'autre sur FERME. Ajoute les blocs servo et LED dans le bon ordre.",
+    async tester() {
+      demarrer();
+      envoyerRadio('OUVRE');
+      await pause(650);
+      const ouvert = Number(state.servo) === 90 && state.led === true;
+      envoyerRadio('FERME');
+      await pause(650);
+      const ferme = Number(state.servo) === 0 && state.led === false;
+      return [
+        { ok: ouvert, texte: ouvert ? "Sur « OUVRE », le servo va à 90° et la LED s'allume." : "Sur « OUVRE », le servo doit aller à 90° et la LED doit s'allumer." },
+        { ok: ferme, texte: ferme ? "Sur « FERME », le servo revient à 0° et la LED s'éteint." : "Sur « FERME », le servo doit revenir à 0° et la LED doit s'éteindre." }
+      ];
+    }
+  }
+];
+
+function missionDebloquee(index) {
+  return index === 0 || state.missionsDone[index - 1] || state.missionsDone[index];
+}
+
+function rendreMissions() {
+  const liste = $('#liste-missions');
+  if (!liste) return;
+  liste.innerHTML = MISSIONS.map((mission, i) => {
+    const debloquee = missionDebloquee(i);
+    const classes = ['mission-item'];
+    if (state.missionsDone[i]) classes.push('done');
+    if (i === state.missionIndex) classes.push('current');
+    return `<li><button type="button" class="${classes.join(' ')}" onclick="selectionnerMission(${i})"${debloquee ? '' : ' disabled'} aria-current="${i === state.missionIndex ? 'step' : 'false'}">
+      <span class="num" aria-hidden="true">${state.missionsDone[i] ? '✓' : i + 1}</span>
+      <span>${mission.titre}</span>
+    </button></li>`;
+  }).join('');
+}
+
+function rendreMissionDetail() {
+  const cible = $('#mission-detail');
+  if (!cible) return;
+  const index = state.missionIndex;
+  const mission = MISSIONS[index];
+  const resultats = state.resultatsMission[index] || [];
+  const succes = state.missionsDone[index];
+  const boutonSuivante = succes && index < MISSIONS.length - 1
+    ? `<button type="button" class="bouton bouton-principal marge-haut" onclick="selectionnerMission(${index + 1})">Mission suivante →</button>`
+    : '';
+  const boutonFin = succes && index === MISSIONS.length - 1
+    ? '<p class="message-atelier ok">🎉 Les cinq missions sont réussies : tu sais programmer les entrées, les sorties, les conditions et la radio du micro:bit.</p>'
+    : '';
+  cible.innerHTML = `
+    <h3>Mission ${index + 1} — ${mission.titre}</h3>
+    <p>${mission.consigne}</p>
+    <details><summary>💡 Indice</summary><p>${mission.indice}</p></details>
+    <button type="button" class="bouton bouton-principal" id="btn-verifier" onclick="verifierMission(${index})"${state.testEnCours ? ' disabled' : ''}>Vérifier ma mission</button>
+    <p class="message-atelier ${succes ? 'ok' : ''}" role="status" aria-live="polite">${state.testEnCours ? 'Vérification en cours…' : (succes ? '✅ Mission réussie.' : '')}</p>
+    ${resultats.length ? `<ul class="resultats">${resultats.map(r => `<li class="${r.ok ? 'ok' : 'ko'}">${r.ok ? '✅' : '❌'} ${r.texte}</li>`).join('')}</ul>` : ''}
+    ${boutonSuivante}${boutonFin}
+  `;
+}
+
+function selectionnerMission(index) {
+  if (!missionDebloquee(index)) return;
+  state.missionIndex = index;
+  rendreMissions();
+  rendreMissionDetail();
+}
+
+async function verifierMission(index) {
+  if (state.testEnCours) return { ok: false, etapes: [], message: 'Vérification déjà en cours.' };
+  state.testEnCours = true;
+  state.missionIndex = index;
+  stopRun();
+  resetSorties();
+  state.light = 60;
+  state.temp = 21;
+  rendreCapteurs();
+  rendreMissions();
+  rendreMissionDetail();
+  let etapes = [];
+  try {
+    etapes = await MISSIONS[index].tester();
+  } catch (erreur) {
+    console.error(erreur);
+    etapes = [{ ok: false, texte: "Le programme n'a pas pu être exécuté : vérifie qu'il ne contient pas de bloc vide." }];
+  }
+  stopRun();
+  state.testEnCours = false;
+  state.resultatsMission[index] = etapes;
+  const ok = etapes.length > 0 && etapes.every(e => e.ok);
+  if (ok) state.missionsDone[index] = true;
+  rendreMissions();
+  rendreMissionDetail();
+  return { ok: ok, etapes: etapes };
+}
+
+/* ── Exemples (API de vérification et dépannage professeur) ─────────────── */
+const EXEMPLES = [
+  [{ hat: 'start', blocks: [{ type: 'icon', icon: 'heart' }] }],
+  [
+    { hat: 'buttonA', blocks: [{ type: 'text', text: 'A' }] },
+    { hat: 'buttonB', blocks: [{ type: 'text', text: 'B' }] }
+  ],
+  [{ hat: 'start', blocks: [{ type: 'forever', body: [{ type: 'if', cond: { kind: 'light', op: '<', value: 50 }, body: [{ type: 'icon', icon: 'moon' }], elseBody: [{ type: 'clear' }] }] }] }],
+  [{ hat: 'start', blocks: [{ type: 'forever', body: [{ type: 'if', cond: { kind: 'temp', op: '>', value: 26 }, body: [{ type: 'icon', icon: 'sad' }, { type: 'radioSend', message: 'ALERTE' }], elseBody: [{ type: 'icon', icon: 'smile' }] }] }] }],
+  [
+    { hat: 'radio', message: 'OUVRE', blocks: [{ type: 'servo', angle: 90 }, { type: 'led', on: true }] },
+    { hat: 'radio', message: 'FERME', blocks: [{ type: 'servo', angle: 0 }, { type: 'led', on: false }] }
+  ]
+];
+
+function construireBloc(brut) {
+  const bloc = nouveaubloc(brut.type);
+  bloc.icon = brut.icon || bloc.icon;
+  bloc.text = brut.text || bloc.text;
+  bloc.ms = brut.ms !== undefined ? brut.ms : bloc.ms;
+  bloc.on = brut.on !== undefined ? brut.on : bloc.on;
+  bloc.angle = brut.angle !== undefined ? brut.angle : bloc.angle;
+  bloc.message = brut.message || bloc.message;
+  bloc.times = brut.times !== undefined ? brut.times : bloc.times;
+  if (brut.cond) bloc.cond = { kind: brut.cond.kind, op: brut.cond.op, value: Number(brut.cond.value) };
+  bloc.body = (brut.body || []).map(construireBloc);
+  bloc.elseBody = (brut.elseBody || []).map(construireBloc);
+  return bloc;
+}
+
+function chargerProgramme(brut) {
+  stopRun();
+  state.scripts = (brut || []).map(s => {
+    const script = nouveauScript(s.hat, s.message);
+    script.blocks = (s.blocks || []).map(construireBloc);
+    return script;
+  });
+  state.active = state.scripts.length ? { scriptId: state.scripts[0].id, path: [] } : null;
+  rendreProgramme();
+  resetSorties();
+}
+
+function reinitialiser() {
+  stopRun();
+  state.scripts = [];
+  state.active = null;
+  state.missionIndex = 0;
+  state.missionsDone = [false, false, false, false, false];
+  state.resultatsMission = {};
+  state.light = 60;
+  state.temp = 21;
+  state.testEnCours = false;
+  ajouterScript('start');
+  resetSorties();
+  rendreCapteurs();
+  rendreMissions();
+  rendreMissionDetail();
+}
+
+/* ── Branchements ───────────────────────────────────────────────────────── */
+function brancher() {
+  rendrePalette();
+  rendreMatrice();
+  rendreCapteurs();
+  rendreDevice();
+  ajouterScript('start');
+  rendreMissions();
+  rendreMissionDetail();
+
+  $('#btn-executer').addEventListener('click', () => demarrer());
+  $('#btn-arreter').addEventListener('click', () => stopRun());
+  $('#btn-effacer').addEventListener('click', () => {
+    if (state.scripts.length || state.missionsDone.some(Boolean)) reinitialiser();
+    else reinitialiser();
+  });
+
+  $('#btn-a').addEventListener('click', () => presserBouton('A'));
+  $('#btn-b').addEventListener('click', () => presserBouton('B'));
+
+  $('#curseur-lumiere').addEventListener('input', evenement => {
+    state.light = Number(evenement.target.value);
+    rendreCapteurs();
+  });
+  $('#curseur-temperature').addEventListener('input', evenement => {
+    state.temp = Number(evenement.target.value);
+    rendreCapteurs();
+  });
+
+  document.querySelectorAll('[data-radio]').forEach(bouton => {
+    bouton.addEventListener('click', () => envoyerRadio(bouton.dataset.radio));
+  });
+
+  document.addEventListener('keydown', evenement => {
+    if (evenement.key === 'Escape') stopRun();
+  });
+}
+
+/* API minimale, utilisée par le vérificateur et le professeur. */
+window.ATELIER = {
+  etat: () => ({
+    scripts: JSON.parse(JSON.stringify(state.scripts)),
+    mission: state.missionIndex,
+    done: state.missionsDone.slice(),
+    matrix: state.matrix.join(''),
+    led: state.led,
+    servo: state.servo,
+    radio: state.radioSent.slice()
+  }),
+  charger: chargerProgramme,
+  exemple: index => JSON.parse(JSON.stringify(EXEMPLES[index])),
+  verifier: index => verifierMission(index),
+  missions: MISSIONS.map(m => m.titre),
+  reinitialiser: reinitialiser
+};
+
+/* Dans une iframe, l'atelier annonce sa hauteur pour éviter un double
+   défilement : la page hôte ajuste le cadre, l'élève ne fait défiler qu'un
+   document. */
+function signalerHauteur() {
+  if (window.parent === window) return;
+  const hauteur = Math.max(
+    document.body.scrollHeight,
+    document.documentElement.scrollHeight
+  );
+  window.parent.postMessage({ type: 'atelier-microbit-hauteur', hauteur: hauteur }, '*');
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => {
+    brancher();
+    signalerHauteur();
+  });
+} else {
+  brancher();
+  signalerHauteur();
+}
+window.addEventListener('load', signalerHauteur);
+if (typeof ResizeObserver !== 'undefined') {
+  new ResizeObserver(signalerHauteur).observe(document.body);
+}
+</script>
+</body>
+</html>
