@@ -177,6 +177,8 @@ button{font:inherit}
 .couverture{position:absolute;border:1px dashed var(--c,var(--term));border-radius:50%;transform:translate(-50%,-50%);
   opacity:.2;pointer-events:none;z-index:1}
 .couverture.selection{opacity:.55;border-style:solid}
+.couverture.cone{border:0;background:conic-gradient(from calc(270deg - var(--fov) / 2) at 50% 50%, var(--c) 0deg var(--fov), transparent var(--fov) 360deg);clip-path:circle(50%);opacity:.16}
+.couverture.cone.selection{opacity:.4}
 .slot{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;padding:0;border-radius:50%;
   border:1px solid var(--term-dim);background:#08160b;color:var(--term);font-family:inherit;font-size:9px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;cursor:pointer;
@@ -350,7 +352,7 @@ body.console-ouverte #view-controls{visibility:hidden}
             <div id="map-couvertures"></div>
             <div id="map-slots"></div>
           </div>
-          <p class="map-legende">Cercles = portée. Une arme ne vise que les zombies <b>détectés</b> par au moins un capteur.</p>
+          <p class="map-legende">Zones = portée. Une arme ne vise que les zombies <b>détectés</b> par au moins un capteur.</p>
         </div>
 
         <div class="console-side">
@@ -2032,7 +2034,11 @@ function renderCouvertures() {
     d.style.width = (def.range * 2 / GRID * 100) + '%';
     d.style.height = (def.range * 2 / GRID * 100) + '%';
     d.style.setProperty('--c', hexCss(def.couleur));
-    d.title = def.nom + ' · portée ' + def.range.toFixed(1).replace('.', ',');
+    if (def.kind === 'sensor' && def.fov < 360) {
+      d.classList.add('cone');
+      d.style.setProperty('--fov', def.fov + 'deg');
+    }
+    d.title = def.nom + ' · portée ' + def.range.toFixed(1).replace('.', ',') + (def.fov < 360 ? ' · cône ' + def.fov + '°' : '');
     mapCouvertures.appendChild(d);
   }
 }
