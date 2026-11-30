@@ -161,15 +161,19 @@ button{font:inherit}
     linear-gradient(90deg,rgba(141,255,106,.06) 1px,transparent 1px) 0 0/6.6667% 100%,
     radial-gradient(ellipse at 20% 50%,rgba(80,220,90,.06),transparent 55%),
     #050d07}
-.map-house{position:absolute;right:2%;top:27%;width:19%;height:40%;border:2px solid var(--term-dim);
-  background:rgba(141,255,106,.06);z-index:2;display:grid;place-items:center;text-align:center;
-  font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--term);line-height:1.3;box-shadow:inset 0 0 22px rgba(141,255,106,.06)}
+.map-house{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:18%;height:26%;
+  border:2px solid var(--term-dim);background:rgba(141,255,106,.08);z-index:2;display:grid;place-items:center;
+  text-align:center;font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--term);line-height:1.3;
+  box-shadow:inset 0 0 22px rgba(141,255,106,.08)}
 .map-house small{display:block;font-size:8px;color:var(--term-dim);letter-spacing:0;font-weight:400}
-.map-house::after{content:"";position:absolute;left:-4px;top:40%;width:6px;height:20%;background:var(--term-amber);box-shadow:0 0 8px var(--term-amber)}
-.map-spawn{position:absolute;left:1%;top:19%;width:4%;height:62%;border-left:2px dashed var(--term-red);z-index:2;
-  display:flex;align-items:center;justify-content:center;color:var(--term-red);font-size:9px;font-weight:800;
-  letter-spacing:.1em;writing-mode:vertical-rl;transform:rotate(180deg);text-orientation:mixed;opacity:.9}
-.map-spawn::before{content:"☠";position:absolute;top:-16px;left:-7px;font-size:13px;writing-mode:horizontal-tb}
+.map-house::after{content:"";position:absolute;left:-5px;top:40%;width:7px;height:20%;background:var(--term-amber);box-shadow:0 0 8px var(--term-amber)}
+.map-spawn{position:absolute;z-index:2;color:var(--term-red);font-size:9px;font-weight:800;letter-spacing:.1em;
+  opacity:.95;text-align:center;line-height:1.1}
+.map-spawn::before{content:"☠";display:block;font-size:13px;margin-bottom:1px}
+.map-spawn.nord{left:50%;top:1%;transform:translateX(-50%)}
+.map-spawn.sud{left:50%;bottom:1%;transform:translateX(-50%)}
+.map-spawn.est{right:1%;top:50%;transform:translateY(-50%)}
+.map-spawn.ouest{left:1%;top:50%;transform:translateY(-50%)}
 .map-legende{margin:0;font-size:10px;line-height:1.4;color:var(--term-dim);min-height:28px}
 .map-legende b{color:var(--term)}
 #map-slots,#map-couvertures{position:absolute;inset:0;z-index:3;pointer-events:none}
@@ -177,9 +181,17 @@ button{font:inherit}
 .couverture{position:absolute;border:1px dashed var(--c,var(--term));border-radius:50%;transform:translate(-50%,-50%);
   opacity:.2;pointer-events:none;z-index:1}
 .couverture.selection{opacity:.55;border-style:solid}
-.couverture.cone{border:0;background:conic-gradient(from calc(270deg - var(--fov) / 2) at 50% 50%, var(--c) 0deg var(--fov), transparent var(--fov) 360deg);clip-path:circle(50%);opacity:.16}
+.couverture.cone{border:0;background:conic-gradient(from calc(0deg - var(--fov) / 2 + var(--orientation, 0deg)) at 50% 50%, var(--c) 0deg var(--fov), transparent var(--fov) 360deg);clip-path:circle(50%);opacity:.16}
 .couverture.cone.selection{opacity:.4}
-.slot{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;padding:0;border-radius:50%;
+.couverture[data-sensor]{pointer-events:auto;cursor:grab;z-index:3;touch-action:none}
+.couverture[data-sensor]:active{cursor:grabbing}
+.couverture[data-sensor]::after{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:50%;
+  transform:translate(-50%,-50%);background:var(--c);box-shadow:0 0 6px var(--c)}
+.couverture.ligne{border:0;background:none;clip-path:none;opacity:.9}
+.couverture.ligne::before{content:"";position:absolute;left:50%;top:50%;width:2px;height:50%;background:var(--c);
+  transform-origin:top center;transform:translate(-50%,0) rotate(var(--orientation, 0deg));box-shadow:0 0 5px var(--c)}
+.couverture.ligne.selection{opacity:1}
+.slot{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;padding:0;border-radius:50%;touch-action:none;
   border:1px solid var(--term-dim);background:#08160b;color:var(--term);font-family:inherit;font-size:9px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;cursor:pointer;
   z-index:4;pointer-events:auto;transition:border-color .1s ease,box-shadow .1s ease,background .1s ease}
@@ -292,12 +304,45 @@ body.console-ouverte #view-controls{visibility:hidden}
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
 }
+
+/* ── Chaîne d'énergie d'une tourelle ─────────────────────────────────── */
+.puzzle-panel{max-width:760px}
+.puzzle-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 10px}
+.puzzle-slot{min-height:76px;border:2px dashed #5b7a48;border-radius:9px;background:rgba(0,0,0,.18);
+  color:#d7e8c8;font-family:inherit;font-size:12px;padding:8px;text-align:left;cursor:pointer}
+.puzzle-slot small{display:block;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#9db98b;margin-bottom:4px}
+.puzzle-slot b{display:block;font-size:13px;color:#ffe38a;line-height:1.25}
+.puzzle-slot.actif{border-color:#ffe38a;box-shadow:0 0 0 2px rgba(255,227,138,.25) inset}
+.puzzle-slot.faux{border-color:#ff5a4f;background:rgba(120,20,20,.25)}
+.puzzle-slot.juste{border-color:#8ed34a;background:rgba(40,90,20,.25)}
+.puzzle-banque{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.puzzle-tuile{border:1px solid #4f6a3f;border-radius:7px;background:rgba(0,0,0,.2);color:#e6f6d5;
+  font-family:inherit;font-size:11.5px;padding:7px;text-align:left;cursor:pointer;min-height:44px;line-height:1.25}
+.puzzle-tuile:hover{border-color:#8ed34a;background:rgba(40,80,25,.35)}
+.puzzle-tuile:disabled{opacity:.35;cursor:not-allowed}
+.puzzle-tuile b{display:block;font-size:11px;color:#ffe38a}
+.puzzle-message{min-height:2.6em;margin:8px 0 0;font-size:12px;color:#ffd08a;line-height:1.4}
+.puzzle-message.ok{color:#b8f08a}
+.puzzle-message.erreur{color:#ff8a7a}
+.puzzle-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.puzzle-actions .btn{min-height:42px}
+@media (max-width:640px){
+  .puzzle-slots,.puzzle-banque{grid-template-columns:1fr 1fr}
+  .puzzle-panel{max-height:90vh;overflow:auto}
+}
+
+.orientation-controle{margin-top:8px;padding:7px;border:1px solid var(--term-line);border-radius:5px;background:rgba(0,0,0,.15)}
+.orientation-controle label{display:block;font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--term-dim);margin-bottom:4px}
+.orientation-controle output{color:var(--term-amber);font-size:12px}
+.orientation-controle input[type="range"]{width:100%;accent-color:var(--term-amber);min-height:28px}
+.alim-ok{margin:8px 0 4px;font-size:11px;font-weight:800;color:#8dff6a}
+.alim-ko{margin:8px 0 4px;font-size:11px;font-weight:800;color:var(--term-red)}
 </style>
 </head>
 <body>
 <div id="app">
   <div class="sky" aria-hidden="true"></div>
-  <canvas id="scene" tabindex="0" aria-label="Terrain 3D : la maison au fond, l'allée devant. Des zombies arrivent par la gauche ; les capteurs les détectent et les armes tirent."></canvas>
+  <canvas id="scene" tabindex="0" aria-label="Terrain 3D : la maison au centre, entourée de quatre chemins. Des zombies arrivent des quatre côtés ; les capteurs orientables les détectent et les tourelles tirent."></canvas>
   <div class="vignette" id="vignette" aria-hidden="true"></div>
 
   <header id="hud" aria-label="État de la partie">
@@ -324,7 +369,7 @@ body.console-ouverte #view-controls{visibility:hidden}
 
   <div id="console-dock">
     <button id="btn-console" type="button">🖥 CONSOLE <kbd>C</kbd></button>
-    <p id="hint">Ouvre la console du microcontrôleur pour organiser ta base.</p>
+    <p id="hint">Ouvrez la console du microcontrôleur pour organiser votre base.</p>
   </div>
 
   <div id="toast" role="status" aria-live="polite"></div>
@@ -346,13 +391,16 @@ body.console-ouverte #view-controls{visibility:hidden}
 
       <div class="console-body">
         <div class="console-map-wrap">
-          <div id="console-map" class="console-map" aria-label="Plan de la base : maison à droite, zombies à gauche">
-            <div class="map-house">MAISON<small>porte</small></div>
-            <div class="map-spawn">ZOMBIES</div>
+          <div id="console-map" class="console-map" aria-label="Plan de la base : la maison au centre, les quatre côtés d’attaque">
+            <div class="map-house">MAISON<small>4 façades</small></div>
+            <div class="map-spawn nord">N</div>
+            <div class="map-spawn est">E</div>
+            <div class="map-spawn sud">S</div>
+            <div class="map-spawn ouest">O</div>
             <div id="map-couvertures"></div>
             <div id="map-slots"></div>
           </div>
-          <p class="map-legende">Zones = portée. Une arme ne vise que les zombies <b>détectés</b> par au moins un capteur.</p>
+          <p class="map-legende">Les zombies arrivent des <b>quatre côtés</b>. Glisse un cône ou une ligne de capteur pour l’orienter. Une tourelle ne vise que les zombies <b>détectés</b>.</p>
         </div>
 
         <div class="console-side">
@@ -362,7 +410,7 @@ body.console-ouverte #view-controls{visibility:hidden}
             <button class="tab-console" type="button" data-tab="zombies" role="tab">ZOMBIES</button>
           </div>
           <div id="catalog" class="catalog"></div>
-          <div id="slot-info" class="slot-info">Sélectionne un emplacement sur le plan.</div>
+          <div id="slot-info" class="slot-info">Sélectionnez un emplacement sur le plan.</div>
         </div>
       </div>
 
@@ -383,21 +431,38 @@ body.console-ouverte #view-controls{visibility:hidden}
     </div>
   </div>
 
+  <!-- ================= CHAÎNE D'ÉNERGIE D'UNE TOURELLE ================= -->
+  <div id="puzzle" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="puzzle-title">
+    <div class="panel puzzle-panel">
+      <p class="kicker">Chaîne d’énergie</p>
+      <h2 id="puzzle-title">Alimenter la tourelle</h2>
+      <p class="lead" id="puzzle-intro"></p>
+      <div class="puzzle-slots" id="puzzle-slots"></div>
+      <div class="puzzle-banque" id="puzzle-banque"></div>
+      <p class="puzzle-message" id="puzzle-message" role="status" aria-live="polite"></p>
+      <div class="puzzle-actions">
+        <button id="puzzle-verifier" class="btn primary" type="button">Vérifier la chaîne</button>
+        <button id="puzzle-reset" class="btn" type="button">Recommencer</button>
+        <button id="puzzle-close" class="btn" type="button">Plus tard</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= INTRO ================= -->
   <div id="intro" class="overlay">
     <div class="panel">
       <p class="kicker">Défi 3D · la maison connectée</p>
       <h1>La maison assiégée</h1>
-      <p class="lead">Les zombies arrivent <b>par l’avant de la maison</b>, sans chemin tracé. Tes armes ne peuvent pas les viser tant qu’un <b>capteur</b> ne les a pas détectés. Ouvre la console du microcontrôleur, installe capteurs et armes, puis défends la maison pendant <b>5 vagues</b>.</p>
-      <div class="chaine" aria-label="Chaîne d'information : capteur, microcontrôleur, arme">
-        <span>📡 CAPTEUR</span><b>→</b><span>🖥 MICROCONTRÔLEUR</span><b>→</b><span>⚙️ ARME</span>
+      <p class="lead">Les zombies arrivent <b>des quatre côtés</b> de la maison, sans chemin tracé. Vos armes ne peuvent pas les viser tant qu’un <b>capteur</b> ne les a pas détectés. Ouvrez la console du microcontrôleur : orientez les capteurs, alimentez chaque tourelle par une <b>chaîne d’énergie</b>, puis défendez la maison pendant <b>5 vagues</b>.</p>
+      <div class="chaine" aria-label="Chaîne d'information et chaîne d'énergie : capteur, microcontrôleur, chaîne d'énergie, tourelle">
+        <span>📡 CAPTEUR</span><b>→</b><span>🖥 MICROCONTRÔLEUR</span><b>→</b><span>🔋 CHAÎNE D’ÉNERGIE</span><b>→</b><span>⚙️ TOURELLE</span>
       </div>
       <div class="intro-grid">
-        <div><b>1. Détecte</b><span>Place des capteurs pour couvrir l’allée. Sans détection, aucune arme ne tire.</span></div>
-        <div><b>2. Organise</b><span>La console du microcontrôleur est le seul endroit pour installer, vendre et lancer les vagues.</span></div>
-        <div><b>3. Défends</b><span>Cinq armes typées par énergie : potentielle, électrique, thermique, lumineuse, cinétique.</span></div>
+        <div><b>1. Détectez et orientez</b><span>Les capteurs voient sur une ligne ou dans un cône. Sur le plan, glissez leur zone pour les tourner vers les quatre côtés.</span></div>
+        <div><b>2. Alimentez</b><span>Une tourelle installée est hors tension : composez sa chaîne d’énergie (source → distribuer → convertir) pour la mettre en marche.</span></div>
+        <div><b>3. Défendez</b><span>Cinq tourelles typées par énergie : potentielle, électrique, thermique, lumineuse, cinétique.</span></div>
       </div>
-      <div class="sensor-note">📡 <b>Le lien avec le cours :</b> le capteur <b>acquiert</b>, le microcontrôleur <b>traite</b> et décide, l’arme <b>agit</b>. Chaque arme convertit une énergie : le vérin une énergie potentielle, la bobine l’électricité, le radiateur la chaleur, la LED la lumière, les hélices le mouvement.</div>
+      <div class="sensor-note">📡 <b>Le lien avec le cours :</b> le capteur <b>acquiert</b>, le microcontrôleur <b>traite</b> et décide, la chaîne d’énergie <b>alimente</b>, la tourelle <b>agit</b>. Sans énergie, même une tourelle bien placée ne tire pas.</div>
       <button id="start-game" class="btn primary big" type="button">Ouvrir la console →</button>
       <p class="tiny">Touches : C = console · Échap = fermer · P = pause.</p>
     </div>
@@ -409,19 +474,22 @@ body.console-ouverte #view-controls{visibility:hidden}
       <p class="kicker">Aide</p>
       <h2>Comment jouer</h2>
       <ul class="help-list">
-        <li><b>La console est le centre de commande.</b> Ouvre-la avec le bouton ou la touche <b>C</b>. Elle met le jeu en pause.</li>
-        <li><b>Sélectionne un emplacement</b> sur le plan, puis clique un capteur ou une arme dans le catalogue. Vends un module (70 %) pour le remplacer.</li>
-        <li><b>Les armes ne tirent que sur les zombies détectés.</b> Le marqueur <b>!</b> indique un zombie détecté ; <b>?</b> indique un zombie invisible pour les armes.</li>
-        <li><b>Lance la vague depuis la console.</b> À la fin de chaque vague, la console se rouvre pour réorganiser la base.</li>
-        <li>La maison a <b>100 points de vie</b>. Chaque zombie qui atteint la porte en retire.</li>
+        <li><b>La console est le centre de commande.</b> Ouvrez-la avec le bouton ou la touche <b>C</b>. Elle met le jeu en pause.</li>
+        <li><b>Sélectionnez un emplacement</b> sur le plan, puis cliquez un capteur ou une arme dans le catalogue. Vendez un module (70 %) pour le remplacer.</li>
+        <li><b>Les tourelles ne tirent que sur les zombies détectés.</b> Le marqueur <b>!</b> indique un zombie détecté ; <b>?</b> indique un zombie invisible pour les armes.</li>
+        <li><b>Lancez la vague depuis la console.</b> À la fin de chaque vague, la console se rouvre pour réorganiser la base.</li>
+        <li>La maison a <b>150 points de vie</b>. Chaque zombie qui atteint la porte en retire.</li>
       </ul>
       <h3>Les capteurs</h3>
       <div class="help-grid">
-        <div><b>👁️ Capteur de présence (PIR)</b><span class="badge" style="--c:#ff6b57">360°</span><br>Détecte les zombies qui bougent, sauf les spectres. Bon marché, courte portée.</div>
-        <div><b>📡 Capteur à ultrasons</b><span class="badge" style="--c:#49b9ff">cône 55°</span><br>Longue portée, détecte les spectres. À orienter vers l’allée.</div>
-        <div><b>🌡️ Caméra thermique</b><span class="badge" style="--c:#ffb347">360°</span><br>Vue à 360°, détecte les spectres. Plus chère.</div>
+        <div><b>👁️ Capteur de présence (PIR)</b><span class="badge" style="--c:#ff6b57">LIGNE 14°</span><br>Détecte sur une ligne étroite et longue, sauf les spectres. Puissant si l’orientation est juste.</div>
+        <div><b>📡 Capteur à ultrasons</b><span class="badge" style="--c:#49b9ff">CÔNE 55°</span><br>Cône large, longue portée, détecte les spectres. Le plus polyvalent.</div>
+        <div><b>🌡️ Caméra thermique</b><span class="badge" style="--c:#ffb347">CÔNE 110°</span><br>Cône très large mais portée plus courte : couvre un côté entier, spectres compris.</div>
       </div>
-      <h3>Les cinq armes, une par énergie</h3>
+      <p class="tiny">Pour orienter un capteur : ouvrez la console, puis <b>glissez sa zone</b> sur le plan. Un capteur mal orienté ne voit rien, même si les zombies passent à côté.</p>
+      <h3>Alimenter une tourelle</h3>
+      <p class="lead" style="font-size:12.5px">Une tourelle installée reste <b>hors tension</b>. Cliquez sur « Alimenter » dans sa fiche, puis composez sa chaîne d’énergie : une <b>source</b>, un organe qui <b>distribue</b>, un <b>convertisseur</b>. La tourelle ne tire qu’une fois la chaîne validée.</p>
+      <h3>Les cinq tourelles, une par énergie</h3>
       <div class="help-grid">
         <div><b>🛢️ Vérin à projectiles</b><span class="badge" style="--c:#d9a441">potentielle</span><br>Longue portée, dégâts de zone : projette un piston sur le groupe.</div>
         <div><b>⚡ Bobine Tesla</b><span class="badge" style="--c:#ffe14a">électrique</span><br>Gros dégâts sur une cible unique détectée.</div>
@@ -439,7 +507,7 @@ body.console-ouverte #view-controls{visibility:hidden}
         <div><b>👑 Boss</b><br>Énorme, lent, presque insensible au ralentissement.</div>
       </div>
       <h3>Commandes</h3>
-      <p class="lead" style="font-size:12.5px">C : console · Échap : fermer · P : pause · Espace : pause · molette : zoom · boutons de rotation/zoom.</p>
+      <p class="lead" style="font-size:12.5px">C : console · Échap : fermer · P : pause · Espace : pause · molette : zoom · glisser une zone de capteur : l’orienter.</p>
       <button id="help-close" class="btn primary" type="button">Reprendre</button>
     </div>
   </div>
@@ -449,7 +517,7 @@ body.console-ouverte #view-controls{visibility:hidden}
     <div class="panel" style="max-width:430px;text-align:center">
       <p class="kicker">Pause</p>
       <h2>La maison reprend son souffle</h2>
-      <p class="lead">Les zombies sont figés. Ouvre la console pour réorganiser la base ou reprends la partie.</p>
+      <p class="lead">Les zombies sont figés. Ouvrez la console pour réorganiser la base ou reprenez la partie.</p>
       <button id="pause-resume" class="btn primary" type="button">Reprendre la partie</button>
     </div>
   </div>
@@ -535,43 +603,46 @@ const footNote = $('c-vague');
 const TILE = 1;
 const GRID = 15;
 const HALF = 7;
-const START_COINS = 300;
-const HOUSE_HP = 100;
-const SPAWN_X = -8.6;
+const START_COINS = 450;
+const HOUSE_HP = 150;
+const SPAWN_DISTANCE = 8.6;
+const HOUSE_CENTRE = new THREE.Vector3(0, 0, 0);
+const HOUSE_HALF_X = 1.8;
+const HOUSE_HALF_Z = 2.3;
 const MAX_WAVE = 5;
 
 const MODULES = {
   pir: {
-    kind: 'sensor', nom: 'Capteur de présence', icon: '👁️', cost: 40,
-    range: 4.4, fov: 360, couleur: 0xff6b57, badge: 'PIR',
+    kind: 'sensor', nom: 'Capteur de présence', icon: '👁️', cost: 35,
+    range: 6.8, fov: 14, mode: 'ligne', couleur: 0xff6b57, badge: 'LIGNE',
     detects: ['walker', 'runner', 'brute', 'blinde', 'hurleur', 'boss'],
-    desc: 'Détecte les zombies qui bougent, sauf les spectres. Bon marché, courte portée.'
+    desc: 'Détecte sur une ligne étroite (14°) : longue portée, mais il faut l’orienter précisément. Aveugle aux spectres.'
   },
   ultrason: {
     kind: 'sensor', nom: 'Capteur à ultrasons', icon: '📡', cost: 55,
-    range: 7.0, fov: 55, couleur: 0x49b9ff, badge: 'ULTRASON',
+    range: 8.0, fov: 55, mode: 'cone', couleur: 0x49b9ff, badge: 'CÔNE 55°',
     detects: ['walker', 'runner', 'brute', 'blinde', 'spectre', 'hurleur', 'boss'],
-    desc: 'Longue portée en cône (55°), dédiée à l’allée. Détecte les spectres.'
+    desc: 'Cône large de 55° et longue portée : le capteur polyvalent. Détecte les spectres.'
   },
   thermique: {
-    kind: 'sensor', nom: 'Caméra thermique', icon: '🌡️', cost: 75,
-    range: 5.6, fov: 360, couleur: 0xffb347, badge: 'THERMIQUE',
+    kind: 'sensor', nom: 'Caméra thermique', icon: '🌡️', cost: 70,
+    range: 5.8, fov: 110, mode: 'cone', couleur: 0xffb347, badge: 'CÔNE 110°',
     detects: ['walker', 'runner', 'brute', 'blinde', 'spectre', 'hurleur', 'boss'],
-    desc: 'Vue à 360°, détecte les spectres. Plus chère, mais couvre large.'
+    desc: 'Cône très large de 110° : couvre un côté entier, mais portée plus courte. Détecte les spectres.'
   },
   verin: {
     kind: 'weapon', energie: 'potentielle', nom: 'Vérin à projectiles', icon: '🛢️', cost: 85,
-    range: 6.2, damage: 32, cooldown: 1.45, splash: 1.45, vitesse: 14,
+    range: 6.2, damage: 48, cooldown: 1.35, splash: 1.6, vitesse: 14,
     couleur: 0xd9a441, desc: 'Longue portée, dégâts de zone : projette un piston sur le groupe.'
   },
   tesla: {
     kind: 'weapon', energie: 'électrique', nom: 'Bobine Tesla', icon: '⚡', cost: 105,
-    range: 3.8, damage: 92, cooldown: 1.1,
+    range: 3.8, damage: 130, cooldown: 1.0,
     couleur: 0xffe14a, desc: 'Décharge puissante sur une cible unique détectée.'
   },
   radiateur: {
     kind: 'weapon', energie: 'thermique', nom: 'Radiateur surpuissant', icon: '🔥', cost: 95,
-    range: 4.4, damage: 12, cooldown: 1.6, brulure: 12, dureeBrulure: 3.2,
+    range: 4.4, damage: 18, cooldown: 1.5, brulure: 16, dureeBrulure: 3.2,
     couleur: 0xff6b3d, desc: 'Souffle chaud : enflamme les zombies survivants (brûlure).'
   },
   led: {
@@ -581,7 +652,7 @@ const MODULES = {
   },
   helices: {
     kind: 'weapon', energie: 'cinétique', nom: 'Moteur à hélices', icon: '🌀', cost: 90,
-    range: 2.0, dps: 26,
+    range: 2.0, dps: 38,
     couleur: 0xb8c4d0, desc: 'Hélices tournantes : dégâts continus au contact, très courte portée.'
   }
 };
@@ -593,6 +664,55 @@ const ENERGIES = {
   lumineuse: { couleur: '#d9f7ff', label: 'LUMINEUSE' },
   cinétique: { couleur: '#b8c4d0', label: 'CINÉTIQUE' }
 };
+
+/* Chaîne d'énergie des tourelles : chaque arme doit être alimentée avant de
+   tirer. L'élève choisit une source, un organe de distribution et un
+   convertisseur ; la tourelle ne s'allume que si la chaîne est cohérente. */
+const TUILES_ENERGIE = {
+  reseau: { nom: 'Réseau électrique 230 V', icone: '🔌', categorie: 'source' },
+  reservoir: { nom: 'Réservoir sous pression', icone: '🛢️', categorie: 'source' },
+  gaz: { nom: 'Bouteille de gaz', icone: '🔥', categorie: 'source' },
+  relais: { nom: 'Relais électrique', icone: '🎛️', categorie: 'distribuer' },
+  vanne: { nom: 'Vanne hydraulique', icone: '🚰', categorie: 'distribuer' },
+  contacteur: { nom: 'Contacteur', icone: '🔘', categorie: 'distribuer' },
+  moteur: { nom: 'Moteur électrique', icone: '⚙️', categorie: 'convertir' },
+  radiateur: { nom: 'Radiateur', icone: '♨️', categorie: 'convertir' },
+  lampe: { nom: 'Lampe', icone: '💡', categorie: 'convertir' },
+  verin: { nom: 'Vérin', icone: '🛠️', categorie: 'convertir' },
+  bobine: { nom: 'Bobine Tesla', icone: '⚡', categorie: 'convertir' }
+};
+
+const CHAINES_TOURELLES = {
+  verin: {
+    source: 'reservoir', distributeur: 'vanne', convertisseur: 'verin',
+    explication: 'Le réservoir fournit l’énergie hydraulique, la vanne la distribue, le vérin la convertit en mouvement : la tourelle peut tirer.'
+  },
+  tesla: {
+    source: 'reseau', distributeur: 'relais', convertisseur: 'bobine',
+    explication: 'Le réseau fournit l’électricité, le relais la distribue, la bobine la convertit en décharge : la tourelle peut tirer.'
+  },
+  radiateur: {
+    source: 'reseau', distributeur: 'relais', convertisseur: 'radiateur',
+    explication: 'Le réseau fournit l’électricité, le relais la distribue, le radiateur la convertit en chaleur : la tourelle peut tirer.'
+  },
+  led: {
+    source: 'reseau', distributeur: 'relais', convertisseur: 'lampe',
+    explication: 'Le réseau fournit l’électricité, le relais la distribue, la lampe la convertit en lumière : la tourelle peut tirer.'
+  },
+  helices: {
+    source: 'reseau', distributeur: 'relais', convertisseur: 'moteur',
+    explication: 'Le réseau fournit l’électricité, le relais la distribue, le moteur la convertit en rotation : la tourelle peut tirer.'
+  }
+};
+
+function banquePuzzle(type) {
+  const chaine = CHAINES_TOURELLES[type];
+  const sources = ['reseau', 'reservoir', 'gaz'];
+  const distributeurs = ['relais', 'vanne', 'contacteur'];
+  const convertisseurs = [chaine.convertisseur,
+    ...Object.keys(TUILES_ENERGIE).filter((c) => TUILES_ENERGIE[c].categorie === 'convertir' && c !== chaine.convertisseur).slice(0, 2)];
+  return [...sources, ...distributeurs, ...convertisseurs];
+}
 
 const ZOMBIES = {
   walker: {
@@ -629,7 +749,7 @@ const ZOMBIES = {
     desc: 'Brouille les capteurs autour de lui pendant 2,5 s.'
   },
   boss: {
-    nom: 'Boss', icon: '👑', hp: 1200, hpVague: 0, speed: 0.3, damage: 45, reward: 180, scale: 1.8,
+    nom: 'Boss', icon: '👑', hp: 700, hpVague: 0, speed: 0.3, damage: 35, reward: 180, scale: 1.8,
     skin: 0x3f6a2a, shirt: 0x2f3f5f, pants: 0x241a33,
     boss: true, slowResist: true,
     desc: 'Le seigneur de la horde : énorme, lent, presque insensible au ralentissement.'
@@ -637,18 +757,19 @@ const ZOMBIES = {
 };
 
 const WAVES = [
-  { label: 'Vague 1', reward: 40, groups: [['walker', 6, 1.2]] },
-  { label: 'Vague 2', reward: 55, groups: [['walker', 8, 1.0], ['runner', 3, 0.8]] },
-  { label: 'Vague 3', reward: 70, groups: [['walker', 10, 0.9], ['runner', 4, 0.7], ['brute', 1, 1.5]] },
-  { label: 'Vague 4', reward: 85, groups: [['walker', 12, 0.8], ['runner', 6, 0.6], ['brute', 1, 1.4], ['spectre', 2, 1.2], ['blinde', 1, 1.5]] },
-  { label: 'Vague 5', reward: 0, groups: [['walker', 14, 0.7], ['runner', 8, 0.55], ['brute', 2, 1.2], ['spectre', 3, 1.0], ['blinde', 2, 1.3], ['hurleur', 1, 2.0], ['boss', 1, 2.5]] }
+  { label: 'Vague 1', reward: 60, groups: [['walker', 4, 1.5]] },
+  { label: 'Vague 2', reward: 80, groups: [['walker', 4, 1.3], ['runner', 2, 1.1]] },
+  { label: 'Vague 3', reward: 100, groups: [['walker', 5, 1.1], ['runner', 2, 0.9], ['brute', 1, 1.7]] },
+  { label: 'Vague 4', reward: 120, groups: [['walker', 6, 1.0], ['runner', 2, 0.8], ['brute', 1, 1.6], ['spectre', 1, 1.4], ['blinde', 1, 1.7]] },
+  { label: 'Vague 5', reward: 0, groups: [['walker', 5, 1.0], ['runner', 2, 0.8], ['brute', 1, 1.6], ['spectre', 1, 1.4], ['blinde', 1, 1.7], ['hurleur', 1, 2.0], ['boss', 1, 2.5]] }
 ];
 
 const SLOTS = [
-  { id: 'A1', gx: 1, gz: 3 }, { id: 'A2', gx: 1, gz: 7 }, { id: 'A3', gx: 1, gz: 11 },
-  { id: 'B1', gx: 4, gz: 2 }, { id: 'B2', gx: 4, gz: 6 }, { id: 'B3', gx: 4, gz: 10 }, { id: 'B4', gx: 4, gz: 13 },
-  { id: 'C1', gx: 7, gz: 4 }, { id: 'C2', gx: 7, gz: 9 }, { id: 'C3', gx: 7, gz: 13 },
-  { id: 'D1', gx: 10, gz: 3 }, { id: 'D2', gx: 10, gz: 11 }
+  { id: 'O1', gx: 2, gz: 4 }, { id: 'O2', gx: 2, gz: 7 }, { id: 'O3', gx: 2, gz: 10 },
+  { id: 'N1', gx: 4, gz: 2 }, { id: 'N2', gx: 7, gz: 2 }, { id: 'N3', gx: 10, gz: 2 },
+  { id: 'E1', gx: 12, gz: 4 }, { id: 'E2', gx: 12, gz: 7 }, { id: 'E3', gx: 12, gz: 10 },
+  { id: 'S1', gx: 10, gz: 12 }, { id: 'S2', gx: 7, gz: 12 }, { id: 'S3', gx: 4, gz: 12 },
+  { id: 'C1', gx: 4, gz: 4 }, { id: 'C2', gx: 10, gz: 4 }, { id: 'C3', gx: 10, gz: 10 }, { id: 'C4', gx: 4, gz: 10 }
 ];
 
 const DECOR_CELLS = new Set([
@@ -663,6 +784,8 @@ const state = {
   started: false,
   phase: 'intro',          // intro | build | wave | won | lost
   consoleOpen: false,
+  puzzleOpen: false,
+  puzzle: null,
   manualPaused: false,
   ended: false,
   coins: START_COINS,
@@ -678,6 +801,7 @@ const state = {
   kills: 0,
   leaks: 0,
   detectedCount: 0,
+  spawnSides: [],
   selectedSlot: null,
   tab: 'capteurs',
   log: [],
@@ -696,7 +820,7 @@ let slots = [];
 let slotById = {};
 
 function isPaused() {
-  return state.consoleOpen || state.manualPaused || state.ended;
+  return state.consoleOpen || state.puzzleOpen || state.manualPaused || state.ended;
 }
 
 // ==========================================================================
@@ -723,7 +847,7 @@ const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xd98b64, 38, 85);
 
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 110);
-const cameraTarget = new THREE.Vector3(0.6, 0.55, 0.55);
+const cameraTarget = new THREE.Vector3(0, 0.6, 0);
 
 const hemi = new THREE.HemisphereLight(0xbcd7ff, 0x3a4a2a, 1.15);
 scene.add(hemi);
@@ -874,27 +998,41 @@ function construireTerrain() {
     }
   }
 
-  // Terre devant la porte et bande d'arrivée des zombies.
-  const apron = box(2.6, 0.05, 2.4, MAT.dirt, 4.9, 0.02, -1);
-  apron.castShadow = false;
-  scene.add(apron);
-  const bande = box(1.25, 0.05, 14.2, MAT.dirt, -8.45, 0.02, 0);
-  bande.castShadow = false;
-  scene.add(bande);
+  // Quatre chemins de terre convergent vers la maison : les zombies peuvent
+  // arriver par les quatre côtés.
+  for (const [x, z, w, d] of [[0, -5.6, 3.2, 5.6], [0, 5.6, 3.2, 5.6],
+    [-5.6, 0, 5.6, 3.2], [5.6, 0, 5.6, 3.2]]) {
+    const chemin = box(w, 0.05, d, MAT.dirt, x, 0.02, z);
+    chemin.castShadow = false;
+    scene.add(chemin);
+  }
 
-  // Clôture d'enceinte, avec une brèche au milieu.
+  // Clôture d'enceinte : quatre côtés, avec une large ouverture au milieu de
+  // chaque côté (les portes d'invasion).
   const cote = new THREE.MeshStandardMaterial({ color: 0x6b4a2a, roughness: 0.95 });
-  // Clôture seulement sur les côtés : le centre est la brèche par laquelle
-  // les zombies entrent dans le jardin.
-  for (let z = -7; z <= -4.2; z += 1.3) scene.add(box(0.12, 1.0, 0.12, cote, -8.15, 0.5, z));
-  for (let z = 4.2; z <= 7; z += 1.3) scene.add(box(0.12, 1.0, 0.12, cote, -8.15, 0.5, z));
-  for (const z of [-6.2, -4.9, 4.9, 6.2]) scene.add(box(0.1, 0.1, 1.3, cote, -8.15, 0.75, z));
-  // Panneau d'avertissement.
-  const panneau = box(0.12, 0.7, 0.9, new THREE.MeshStandardMaterial({ color: 0x8b2f25, roughness: 0.8 }), -8.12, 1.55, -1.9);
-  scene.add(panneau);
+  const segments = [
+    // ouest et est : segments en z
+    [-8.15, -5.0, 0.12, 1.0, 3.4], [-8.15, 5.0, 0.12, 1.0, 3.4],
+    [8.15, -5.0, 0.12, 1.0, 3.4], [8.15, 5.0, 0.12, 1.0, 3.4],
+    // nord et sud : segments en x
+    [-5.0, -8.15, 3.4, 1.0, 0.12], [5.0, -8.15, 3.4, 1.0, 0.12],
+    [-5.0, 8.15, 3.4, 1.0, 0.12], [5.0, 8.15, 3.4, 1.0, 0.12]
+  ];
+  for (const [x, z, w, h, d] of segments) scene.add(box(w, h, d, cote, x, 0.5, z));
+  for (const [x, z] of [[-8.15, -7.1], [-8.15, 7.1], [8.15, -7.1], [8.15, 7.1],
+    [-7.1, -8.15], [7.1, -8.15], [-7.1, 8.15], [7.1, 8.15]]) {
+    scene.add(box(0.28, 1.2, 0.28, cote, x, 0.6, z));
+  }
+  // Quatre panneaux d'avertissement, un par entrée.
+  const panneauMat = new THREE.MeshStandardMaterial({ color: 0x8b2f25, roughness: 0.8 });
+  for (const [x, z, rot] of [[0, -8.05, 0], [0, 8.05, Math.PI], [-8.05, 0, Math.PI / 2], [8.05, 0, -Math.PI / 2]]) {
+    const panneau = box(1.0, 0.62, 0.1, panneauMat, x, 1.35, z);
+    panneau.rotation.y = rot;
+    scene.add(panneau);
+  }
 
-  // Quelques tombes pour l'ambiance.
-  for (const [x, z] of [[-7.1, -5.2], [-7.0, 5.4], [-6.3, 4.1]]) {
+  // Quelques tombes pour l'ambiance, dans les coins.
+  for (const [x, z] of [[-5.8, -5.4], [-5.4, 5.6], [5.8, 5.2], [5.5, -5.7]]) {
     const g = new THREE.Group();
     g.add(box(0.55, 0.8, 0.2, MAT.stone, 0, 0.4, 0));
     g.add(box(0.16, 0.5, 0.08, MAT.darkStone, 0, 0.55, 0.13));
@@ -907,7 +1045,7 @@ function construireTerrain() {
 
 function construireMaison() {
   const g = new THREE.Group();
-  g.position.set(6.8, 0, -1);
+  g.position.set(0, 0, 0);
 
   const murMat = new THREE.MeshStandardMaterial({ color: 0xd9c39a, roughness: 0.92 });
   const poutreMat = new THREE.MeshStandardMaterial({ color: 0x6b4427, roughness: 0.9 });
@@ -964,6 +1102,25 @@ function construireMaison() {
   lumiere.position.set(-2.0, 2.0, 0.72);
   g.add(lumiere);
 
+  // Équipements de la maison domotisée : panneau solaire, antenne radio et
+  // boîtier du microcontrôleur, pour rappeler le décor de l'activité.
+  const panneauSolaire = new THREE.Mesh(
+    new THREE.BoxGeometry(1.7, 0.08, 1.15),
+    new THREE.MeshStandardMaterial({ color: 0x2a4a7a, roughness: 0.35, metalness: 0.55 })
+  );
+  panneauSolaire.position.set(0.8, 3.05, 0.55);
+  panneauSolaire.rotation.x = -0.34;
+  panneauSolaire.rotation.y = 0.38;
+  panneauSolaire.castShadow = true;
+  g.add(panneauSolaire);
+  const antenne = cyl(0.025, 0.025, 1.5, MAT.metal, -0.9, 3.05, -1.25, 6);
+  g.add(antenne);
+  g.add(sphere(0.08, new THREE.MeshBasicMaterial({ color: 0xff5a4f }), -0.9, 3.82, -1.25, 8));
+  g.add(box(0.42, 0.28, 0.16, new THREE.MeshStandardMaterial({
+    color: 0xe8e2d4, roughness: 0.7
+  }), -1.64, 1.05, -1.55));
+  g.add(box(0.05, 0.05, 0.05, new THREE.MeshBasicMaterial({ color: 0x7dff6a }), -1.73, 1.1, -1.55));
+
   scene.add(g);
 }
 
@@ -1002,11 +1159,11 @@ function ajouterRocher(gx, gz, echelle = 1) {
 }
 
 function construireDecor() {
-  const arbres = [[0, 1, 1.15], [1, 1, 0.9], [0, 13, 1.05], [1, 13, 0.85],
-    [8, 0, 1.0], [9, 0, 0.8], [13, 13, 1.1], [14, 0, 0.95],
-    [11, 1, 0.9], [13, 2, 0.85], [0, 5, 0.95], [8, 13, 0.85]];
+  const arbres = [[0, 0, 1.15], [1, 0, 0.9], [0, 1, 0.95], [14, 0, 1.0],
+    [13, 0, 0.8], [14, 1, 0.9], [0, 14, 1.05], [1, 14, 0.85],
+    [0, 13, 0.9], [14, 14, 1.1], [13, 14, 0.85], [14, 13, 0.95]];
   for (const [x, z, e] of arbres) ajouterArbre(x, z, e);
-  for (const [x, z, e] of [[0, 9, 1], [14, 6, 1.05], [6, 1, 0.8], [6, 13, 0.8]]) ajouterRocher(x, z, e);
+  for (const [x, z, e] of [[0, 7, 0.9], [14, 7, 0.95], [7, 0, 0.85], [7, 14, 0.8]]) ajouterRocher(x, z, e);
 }
 
 function construirePads() {
@@ -1211,13 +1368,24 @@ class Sensor {
     this.def = MODULES[type];
     this.disabledUntil = 0;
     this.time = Math.random() * 10;
+    /* Par défaut, le capteur regarde la maison : l'élève le fait ensuite
+       pivoter depuis le plan de la console. */
+    this.orientation = Math.atan2(-slot.z, -slot.x);
     this.group = new THREE.Group();
     slot.group.add(this.group);
     this.buildModel();
+    this.group.rotation.y = Math.PI - this.orientation;
     this.rangeGroup = creerPortee(this.def, this.def.couleur, this.def.fov);
+    this.rangeGroup.rotation.y = Math.PI - this.orientation;
     slot.group.add(this.rangeGroup);
     this.line = creerLigneDetection();
     scene.add(this.line);
+  }
+
+  setOrientation(angle) {
+    this.orientation = Math.atan2(Math.sin(angle), Math.cos(angle));
+    this.group.rotation.y = Math.PI - this.orientation;
+    this.rangeGroup.rotation.y = Math.PI - this.orientation;
   }
 
   buildModel() {
@@ -1244,7 +1412,6 @@ class Sensor {
     } else if (this.type === 'ultrason') {
       this.head = new THREE.Group();
       this.head.position.y = 0.66;
-      this.head.rotation.y = -Math.PI / 2;
       this.group.add(this.head);
       this.head.add(box(0.36, 0.26, 0.3, matSombre, 0, 0, 0));
       for (const z of [-0.08, 0.08]) {
@@ -1257,7 +1424,6 @@ class Sensor {
     } else {
       this.head = new THREE.Group();
       this.head.position.y = 0.68;
-      this.head.rotation.y = -Math.PI / 2;
       this.group.add(this.head);
       this.head.add(box(0.32, 0.24, 0.26, matSombre, 0, 0, 0));
       const lentille = cyl(0.07, 0.09, 0.1, matCapteur, 0.18, 0, 0, 10);
@@ -1276,12 +1442,10 @@ class Sensor {
     const dz = z - this.slot.z;
     const dist = Math.hypot(dx, dz);
     if (dist > this.def.range) return false;
-    if (this.def.fov < 360) {
-      const angle = Math.atan2(dz, dx);
-      let delta = Math.abs(angle - Math.PI);
-      if (delta > Math.PI) delta = 2 * Math.PI - delta;
-      if (delta > (this.def.fov / 2) * Math.PI / 180) return false;
-    }
+    const angle = Math.atan2(dz, dx);
+    let delta = angle - this.orientation;
+    delta = Math.atan2(Math.sin(delta), Math.cos(delta));
+    if (Math.abs(delta) > (this.def.fov / 2) * Math.PI / 180) return false;
     return true;
   }
 
@@ -1299,14 +1463,9 @@ class Sensor {
     }
     if (this.scan) {
       this.scan.visible = actif;
-      this.scan.rotation.y += dt * 1.4;
     }
-    if (this.head && this.type === 'ultrason') {
-      this.head.rotation.y = -Math.PI / 2 + Math.sin(this.time * 0.7) * 0.45;
-    }
-    if (this.type === 'thermique' && this.head) {
-      this.head.rotation.y = -Math.PI / 2 + Math.sin(this.time * 0.4) * 0.25;
-    }
+    this.group.rotation.y = Math.PI - this.orientation;
+    this.rangeGroup.rotation.y = Math.PI - this.orientation;
   }
 
   updateLine() {
@@ -1347,6 +1506,7 @@ class Weapon {
     this.recoil = 0;
     this.tick = 0;
     this.target = null;
+    this.powered = false;
     this.group = new THREE.Group();
     slot.group.add(this.group);
     this.buildModel();
@@ -1430,8 +1590,15 @@ class Weapon {
     return zombies.filter((z) => z.alive && z.detected && distance2D(z.group.position, this.slot) <= r);
   }
 
+  setPowered(valeur) {
+    this.powered = !!valeur;
+    if (!this.powered) this.rangeGroup.visible = false;
+    else if (state.phase === 'build' && !state.consoleOpen) this.rangeGroup.visible = true;
+  }
+
   update(dt) {
     this.time += dt;
+    if (!this.powered) return;
     this.recoil = Math.max(0, this.recoil - dt * 6);
     if (this.rod) this.rod.position.x = -0.38 + this.recoil * 0.1;
     if (this.type === 'tesla' && this.coilMat) {
@@ -1588,10 +1755,31 @@ class ProjectileVerin {
 // ==========================================================================
 // 12. Zombies
 // ==========================================================================
-const DOOR = new THREE.Vector3(5.0, 0, -1);
+const SIDES = ['N', 'E', 'S', 'W'];
+
+/* Point d'apparition sur le bord du terrain, et point de la façade visé. Les
+   quatre côtés sont traités de la même façon : la maison est au centre. */
+function pointEntree(side) {
+  const j = (Math.random() - 0.5) * 9.5;
+  switch (side) {
+    case 'N': return new THREE.Vector3(j, 0.05, -SPAWN_DISTANCE - Math.random() * 0.5);
+    case 'S': return new THREE.Vector3(j, 0.05, SPAWN_DISTANCE + Math.random() * 0.5);
+    case 'E': return new THREE.Vector3(SPAWN_DISTANCE + Math.random() * 0.5, 0.05, j);
+    default: return new THREE.Vector3(-SPAWN_DISTANCE - Math.random() * 0.5, 0.05, j);
+  }
+}
+
+function pointCible(side) {
+  switch (side) {
+    case 'N': return new THREE.Vector3((Math.random() - 0.5) * 2.2, 0, -HOUSE_HALF_Z);
+    case 'S': return new THREE.Vector3((Math.random() - 0.5) * 2.2, 0, HOUSE_HALF_Z);
+    case 'E': return new THREE.Vector3(HOUSE_HALF_X, 0, (Math.random() - 0.5) * 2.6);
+    default: return new THREE.Vector3(-HOUSE_HALF_X, 0, (Math.random() - 0.5) * 2.6);
+  }
+}
 
 class Zombie {
-  constructor(type, vague) {
+  constructor(type, vague, side = 'W') {
     this.type = type;
     this.def = ZOMBIES[type];
     this.maxHp = Math.round(this.def.hp + this.def.hpVague * vague);
@@ -1613,11 +1801,13 @@ class Zombie {
     this.hitFlash = 0;
     this.walkTime = Math.random() * 6;
     this.abilityTimer = this.def.hurleur ? 4.5 : 0;
-    this.targetOffset = (Math.random() - 0.5) * 3.0;
+    this.side = side;
+    this.cible = pointCible(side);
     this.distanceToDoor = 99;
 
     this.group = new THREE.Group();
-    this.group.position.set(SPAWN_X - Math.random() * 0.8, 0.05, -6 + Math.random() * 12);
+    const entree = pointEntree(side);
+    this.group.position.set(entree.x, entree.y, entree.z);
     this.group.scale.setScalar(this.scale);
     scene.add(this.group);
     this.buildModel();
@@ -1758,12 +1948,11 @@ class Zombie {
       }
     }
 
-    const cible = new THREE.Vector3(DOOR.x, 0, DOOR.z + this.targetOffset);
-    let dx = cible.x - this.group.position.x;
-    let dz = cible.z - this.group.position.z;
+    let dx = this.cible.x - this.group.position.x;
+    let dz = this.cible.z - this.group.position.z;
     let dist = Math.hypot(dx, dz);
-    this.distanceToDoor = dist;
-    if (dist < 0.9) { this.atteindreMaison(); return; }
+    this.distanceToDoor = Math.max(0, distance2D(this.group.position, HOUSE_CENTRE) - 2.2);
+    if (dist < 0.75) { this.atteindreMaison(); return; }
     let nx = dx / dist;
     let nz = dz / dist;
 
@@ -1792,8 +1981,8 @@ class Zombie {
 
     const vx = (nx + sx * 0.9) * this.speed;
     const vz = (nz + sz * 0.9) * this.speed;
-    this.group.position.x = Math.max(-8.8, Math.min(5.1, this.group.position.x + vx * dt));
-    this.group.position.z = Math.max(-7, Math.min(7, this.group.position.z + vz * dt));
+    this.group.position.x = Math.max(-8.8, Math.min(8.8, this.group.position.x + vx * dt));
+    this.group.position.z = Math.max(-8.8, Math.min(8.8, this.group.position.z + vz * dt));
     this.group.rotation.y = angleLerp(this.group.rotation.y, Math.atan2(nx, nz), dt * 7);
 
     this.walkTime += dt * this.speed * 5.5;
@@ -1886,7 +2075,7 @@ class Zombie {
     scene.remove(this.bar);
     scene.remove(this.marker);
     state.leaks++;
-    burst(new THREE.Vector3(DOOR.x + 0.2, 0.9, DOOR.z), 0xff3b2f, 10, 2.4);
+    burst(new THREE.Vector3(this.cible.x, 0.9, this.cible.z), 0xff3b2f, 10, 2.4);
     degatsMaison(this.def.damage);
   }
 
@@ -1963,8 +2152,8 @@ function messageConsole(texte) {
 
 function couvertureSensors() {
   let total = 0, couverts = 0;
-  for (let x = -7.5; x <= 5; x += 1.0) {
-    for (let z = -7; z <= 7; z += 1.0) {
+  for (let x = -7.5; x <= 7.5; x += 1.0) {
+    for (let z = -7.5; z <= 7.5; z += 1.0) {
       total++;
       for (const s of sensors) {
         if (s.canSeePoint(x, z)) { couverts++; break; }
@@ -2034,14 +2223,103 @@ function renderCouvertures() {
     d.style.width = (def.range * 2 / GRID * 100) + '%';
     d.style.height = (def.range * 2 / GRID * 100) + '%';
     d.style.setProperty('--c', hexCss(def.couleur));
-    if (def.kind === 'sensor' && def.fov < 360) {
-      d.classList.add('cone');
+    if (def.kind === 'sensor') {
+      d.dataset.sensor = m.slot.id;
       d.style.setProperty('--fov', def.fov + 'deg');
+      d.style.setProperty('--orientation', bearingDepuisMonde(m.orientation * 180 / Math.PI).toFixed(1) + 'deg');
+      d.classList.add(def.mode === 'ligne' ? 'ligne' : 'cone');
+      d.title = def.nom + ' · ' + (def.mode === 'ligne' ? 'ligne ' + def.fov + '°' : 'cône ' + def.fov + '°') +
+        ' · portée ' + def.range.toFixed(1).replace('.', ',') + ' · glisser pour orienter';
+      d.setAttribute('role', 'slider');
+      d.setAttribute('aria-label', 'Orientation du ' + def.nom + ' sur ' + m.slot.id + ' : glisser pour tourner');
+      d.setAttribute('aria-valuemin', '0');
+      d.setAttribute('aria-valuemax', '345');
+      d.setAttribute('aria-valuenow', String(Math.round(bearingDepuisMonde(m.orientation * 180 / Math.PI) / 15) * 15));
+    } else {
+      d.title = def.nom + ' · portée ' + def.range.toFixed(1).replace('.', ',');
     }
-    d.title = def.nom + ' · portée ' + def.range.toFixed(1).replace('.', ',') + (def.fov < 360 ? ' · cône ' + def.fov + '°' : '');
     mapCouvertures.appendChild(d);
   }
 }
+
+const DIRECTIONS_BOUSSOLE = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
+function directionBoussole(degres) {
+  const normalise = ((Number(degres) % 360) + 360) % 360;
+  return DIRECTIONS_BOUSSOLE[Math.round(normalise / 45) % 8];
+}
+/* Le plan est orienté comme une boussole : 0° = nord, 90° = est.
+   En coordonnées du monde, 0° = +x (est) et 90° = +z (sud). */
+function bearingDepuisMonde(degres) {
+  return ((Number(degres) + 90) % 360 + 360) % 360;
+}
+function mondeDepuisBearing(degres) {
+  return ((Number(degres) - 90) % 360 + 360) % 360;
+}
+
+let capteurGlisse = null;
+
+function angleSurPlan(clientX, clientY, slot) {
+  const cadre = $('console-map').getBoundingClientRect();
+  const x = ((clientX - cadre.left) / cadre.width) * GRID - HALF;
+  const z = ((clientY - cadre.top) / cadre.height) * GRID - HALF;
+  return Math.atan2(z - slot.z, x - slot.x);
+}
+
+function orienterCapteur(slotId, bearing) {
+  const capteur = sensors.find((s) => s.slot.id === slotId);
+  if (!capteur) return;
+  const normalise = ((Number(bearing) % 360) + 360) % 360;
+  capteur.setOrientation((mondeDepuisBearing(normalise) * Math.PI) / 180);
+  const sortie = document.querySelector('[data-orientation-valeur="' + slotId + '"]');
+  if (sortie) sortie.textContent = directionBoussole(normalise) + ' (' + Math.round(normalise) + '°)';
+  const eleve = document.querySelector('.couverture[data-sensor="' + slotId + '"]');
+  if (eleve) {
+    eleve.style.setProperty('--orientation', normalise + 'deg');
+    eleve.setAttribute('aria-valuenow', String(Math.round(normalise / 15) * 15));
+  }
+  state.selectedSlot = slotId;
+}
+
+function commencerGlissementCapteur(evenement, slotId) {
+  if (state.phase !== 'build') return;
+  const slot = slotById[slotId];
+  const capteur = sensors.find((s) => s.slot.id === slotId);
+  if (!slot || !capteur) return;
+  evenement.preventDefault();
+  capteurGlisse = { slot, capteur, cible: evenement.currentTarget };
+  state.selectedSlot = slot.id;
+  try { evenement.currentTarget.setPointerCapture(evenement.pointerId); } catch (e) { /* navigateur ancien */ }
+  renderSlotInfo();
+}
+
+mapCouvertures.addEventListener('pointerdown', (evenement) => {
+  const zone = evenement.target.closest('.couverture[data-sensor]');
+  if (!zone) return;
+  commencerGlissementCapteur(evenement, zone.dataset.sensor);
+});
+
+mapSlots.addEventListener('pointerdown', (evenement) => {
+  const bouton = evenement.target.closest('.slot');
+  if (!bouton) return;
+  const slot = slotById[bouton.dataset.slot];
+  if (!slot || !slot.module || slot.module.def.kind !== 'sensor') return;
+  commencerGlissementCapteur(evenement, slot.id);
+});
+
+document.addEventListener('pointermove', (evenement) => {
+  if (!capteurGlisse) return;
+  evenement.preventDefault();
+  const angleMonde = angleSurPlan(evenement.clientX, evenement.clientY, capteurGlisse.slot) * 180 / Math.PI;
+  orienterCapteur(capteurGlisse.slot.id, bearingDepuisMonde(angleMonde));
+});
+
+function terminerGlissement() {
+  if (!capteurGlisse) return;
+  capteurGlisse = null;
+  renderConsole();
+}
+document.addEventListener('pointerup', terminerGlissement);
+document.addEventListener('pointercancel', terminerGlissement);
 
 function carteModule(def, type) {
   const b = document.createElement('button');
@@ -2055,7 +2333,8 @@ function carteModule(def, type) {
     : '<span class="badge" style="--c:' + hexCss(def.couleur) + '">' + def.badge + '</span>';
   let stats;
   if (def.kind === 'sensor') {
-    stats = 'Portée ' + def.range.toFixed(1).replace('.', ',') + ' · ' + (def.fov < 360 ? 'cône ' + def.fov + '°' : '360°');
+    stats = 'Portée ' + def.range.toFixed(1).replace('.', ',') + ' · ' +
+      (def.mode === 'ligne' ? 'ligne ' : 'cône ') + def.fov + '° · à orienter';
   } else if (def.type === 'helices') {
     stats = 'Portée ' + def.range.toFixed(1).replace('.', ',') + ' · ' + def.dps + ' dégâts/s';
   } else {
@@ -2094,47 +2373,67 @@ function renderCatalog() {
 
 function renderSlotInfo() {
   if (!state.selectedSlot) {
-    slotInfoEl.innerHTML = 'Sélectionne un emplacement sur le plan, puis choisis un <b>capteur</b> ou une <b>arme</b> dans le catalogue.';
+    slotInfoEl.innerHTML = 'Sélectionnez un emplacement sur le plan, puis choisissez un <b>capteur</b> ou une <b>arme</b> dans le catalogue.';
     return;
   }
   const slot = slotById[state.selectedSlot];
   if (!slot) return;
   if (!slot.module) {
-    slotInfoEl.innerHTML = '<b>Emplacement ' + slot.id + ' libre.</b><br>Choisis un capteur (onglet CAPTEURS) ou une arme (onglet ARMES) pour l’installer.';
+    slotInfoEl.innerHTML = '<b>Emplacement ' + slot.id + ' libre.</b><br>Choisissez un capteur (onglet CAPTEURS) ou une arme (onglet ARMES) pour l’installer.';
     return;
   }
   const def = MODULES[slot.module.type];
   const prixRevente = Math.floor(def.cost * 0.7);
   let stats;
   if (def.kind === 'sensor') {
-    stats = 'Portée ' + def.range.toFixed(1).replace('.', ',') + ' · ' + (def.fov < 360 ? 'cône ' + def.fov + '°' : '360°');
+    stats = 'Portée ' + def.range.toFixed(1).replace('.', ',') + ' · ' +
+      (def.mode === 'ligne' ? 'ligne ' : 'cône ') + def.fov + '°';
   } else if (def.type === 'helices') {
     stats = 'Dégâts continus ' + def.dps + '/s · portée ' + def.range.toFixed(1).replace('.', ',');
   } else {
     stats = def.damage + ' dégâts · portée ' + def.range.toFixed(1).replace('.', ',');
   }
   const interdiction = state.phase === 'wave' ? ' <span style="color:#ff5a4f">(construction verrouillée)</span>' : '';
+
+  let complement = '';
+  if (def.kind === 'sensor') {
+    const degres = Math.round(bearingDepuisMonde(slot.module.orientation * 180 / Math.PI) / 15) * 15;
+    complement =
+      '<div class="orientation-controle">' +
+        '<label for="orientation-' + slot.id + '">Orientation : <output data-orientation-valeur="' + slot.id + '">' + directionBoussole(degres) + ' (' + degres + '°)</output></label>' +
+        '<input id="orientation-' + slot.id + '" type="range" min="0" max="345" step="15" value="' + degres + '" data-orientation="' + slot.id + '" aria-label="Orientation du capteur ' + slot.id + ' (0 degré = nord)">' +
+        '<p class="tiny">Glissez aussi la zone du capteur sur le plan pour l’orienter.</p>' +
+      '</div>';
+  } else {
+    complement = slot.module.powered
+      ? '<p class="alim-ok">✅ Alimentée : la chaîne d’énergie est validée.</p>'
+      : '<p class="alim-ko">⚠ Hors tension : la tourelle ne tire pas.</p>' +
+        '<button class="btn-term" type="button" data-power="' + slot.id + '" ' + (state.phase === 'wave' ? 'disabled' : '') + '>ALIMENTER (chaîne d’énergie)</button>';
+  }
+
   slotInfoEl.innerHTML =
     '<b>' + def.icon + ' ' + def.nom + '</b> — ' + slot.id + '<br>' +
-    stats + '<br>' + def.desc + interdiction +
+    stats + '<br>' + def.desc + interdiction + complement +
     '<br><button class="btn-term" type="button" data-sell="' + slot.id + '" ' + (state.phase === 'wave' ? 'disabled' : '') + '>VENDRE (+' + prixRevente + ' 🪙)</button>';
 }
 
 function renderDiag() {
   const nS = sensors.length;
   const nA = weapons.length;
+  const nAlim = weapons.filter((w) => w.powered).length;
   const couv = couvertureSensors();
   const messageActif = state.consoleMessage && Date.now() < state.consoleMessageUntil;
   diagLignes.innerHTML =
     '<span>CAPTEURS <b>' + nS + '</b></span>' +
-    '<span>ARMES <b>' + nA + '</b></span>' +
+    '<span>TOURELLES <b>' + nAlim + '/' + nA + '</b></span>' +
     '<span>COUVERTURE <b>' + couv + ' %</b></span>' +
     '<span>DÉTECTÉS <b>' + state.detectedCount + '</b></span>' +
     '<span>ZOMBIES <b>' + zombies.filter((z) => z.alive).length + '</b></span>';
 
   const alertes = [];
-  if (nS === 0) alertes.push('⚠ Aucun capteur : les armes ne peuvent rien viser.');
-  if (nA === 0) alertes.push('⚠ Aucune arme installée.');
+  if (nS === 0) alertes.push('⚠ Aucun capteur : les tourelles ne peuvent rien viser.');
+  if (nA === 0) alertes.push('⚠ Aucune tourelle installée.');
+  if (nA > 0 && nAlim < nA) alertes.push('⚠ ' + (nA - nAlim) + ' tourelle(s) hors tension : composez leur chaîne d’énergie.');
   if (nS > 0 && couv < 40) alertes.push('⚠ Couverture faible : des zombies peuvent approcher sans être détectés.');
   if (state.phase === 'wave') {
     const brouilles = sensors.filter((s) => state.gameTime < s.disabledUntil);
@@ -2156,9 +2455,140 @@ function renderConsole() {
   renderDiag();
 }
 
+function melangerTableau(liste) {
+  const copie = liste.slice();
+  for (let i = copie.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copie[i], copie[j]] = [copie[j], copie[i]];
+  }
+  return copie;
+}
+
+function ouvrirPuzzle(slotId) {
+  const slot = slotById[slotId];
+  if (!slot || !slot.module || slot.module.def.kind !== 'weapon') return;
+  if (state.phase === 'wave') { messageConsole('Construction verrouillée pendant la vague.'); return; }
+  state.puzzle = {
+    slotId,
+    type: slot.module.type,
+    choix: [null, null, null],
+    actif: 0,
+    banque: melangerTableau(banquePuzzle(slot.module.type)),
+    faux: [],
+    message: '',
+    messageClasse: ''
+  };
+  state.puzzleOpen = true;
+  $('puzzle').classList.remove('hidden');
+  renderPuzzle();
+  const premier = $('puzzle').querySelector('button');
+  if (premier) premier.focus();
+}
+
+function fermerPuzzle() {
+  state.puzzleOpen = false;
+  state.puzzle = null;
+  $('puzzle').classList.add('hidden');
+  if (state.consoleOpen) renderConsole();
+  updateRangeVisibility();
+  canvas.focus();
+}
+
+function renderPuzzle() {
+  const p = state.puzzle;
+  if (!p) return;
+  const def = MODULES[p.type];
+  const chaine = CHAINES_TOURELLES[p.type];
+  $('puzzle-title').textContent = 'Alimenter : ' + def.nom;
+  $('puzzle-intro').innerHTML =
+    'Cette tourelle convertit de l’énergie <b>' + ENERGIES[def.energie].label.toLowerCase() + '</b>. ' +
+    'Composez sa chaîne d’énergie : la <b>source</b>, l’organe qui la <b>distribue</b>, puis le <b>convertisseur</b>. ' +
+    'Tant que la chaîne n’est pas validée, la tourelle reste hors tension.';
+
+  const libelles = ['1. Alimenter', '2. Distribuer', '3. Convertir'];
+  $('puzzle-slots').innerHTML = p.choix.map((cle, i) => {
+    const classe = 'puzzle-slot' + (i === p.actif ? ' actif' : '') +
+      (p.faux.includes(i) ? ' faux' : '');
+    const tuile = cle ? TUILES_ENERGIE[cle] : null;
+    return '<button type="button" class="' + classe + '" data-puzzle-slot="' + i + '">' +
+      '<small>' + libelles[i] + '</small>' +
+      (tuile ? '<b>' + tuile.icone + ' ' + tuile.nom + '</b>' : '<b>Choisir une tuile…</b>') +
+      '</button>';
+  }).join('');
+
+  $('puzzle-banque').innerHTML = p.banque.map((cle) => {
+    const tuile = TUILES_ENERGIE[cle];
+    const pris = p.choix.includes(cle);
+    return '<button type="button" class="puzzle-tuile" data-tuile="' + cle + '"' + (pris ? ' disabled' : '') + '>' +
+      '<b>' + tuile.icone + ' ' + tuile.nom + '</b>' +
+      '<span>' + (tuile.categorie === 'source' ? 'source d’énergie' : tuile.categorie === 'distribuer' ? 'distribuer' : 'convertir') + '</span>' +
+      '</button>';
+  }).join('');
+
+  const message = $('puzzle-message');
+  message.textContent = p.message || 'Choisissez une tuile, puis cliquez sur un emplacement pour la placer.';
+  message.className = 'puzzle-message' + (p.messageClasse ? ' ' + p.messageClasse : '');
+}
+
+function choisirTuilePuzzle(cle) {
+  const p = state.puzzle;
+  if (!p || p.choix.includes(cle)) return;
+  let emplacement = p.choix.indexOf(null);
+  if (emplacement < 0) emplacement = p.actif;
+  p.choix[emplacement] = cle;
+  p.actif = p.choix.indexOf(null);
+  if (p.actif < 0) p.actif = emplacement;
+  p.faux = [];
+  p.message = '';
+  p.messageClasse = '';
+  renderPuzzle();
+}
+
+function viderEmplacementPuzzle(index) {
+  const p = state.puzzle;
+  if (!p) return;
+  p.choix[index] = null;
+  p.actif = index;
+  p.faux = [];
+  p.message = '';
+  p.messageClasse = '';
+  renderPuzzle();
+}
+
+function verifierPuzzle() {
+  const p = state.puzzle;
+  if (!p) return;
+  if (p.choix.includes(null)) {
+    p.message = 'Il manque une tuile : la chaîne doit comporter ses trois maillons.';
+    p.messageClasse = 'erreur';
+    renderPuzzle();
+    return;
+  }
+  const chaine = CHAINES_TOURELLES[p.type];
+  const attendu = [chaine.source, chaine.distributeur, chaine.convertisseur];
+  p.faux = p.choix.map((cle, i) => (cle === attendu[i] ? -1 : i)).filter((i) => i >= 0);
+  if (p.faux.length) {
+    p.message = 'Cette chaîne ne fournit pas l’énergie attendue. Les emplacements en rouge ne conviennent pas : vérifiez la source, la distribution et le convertisseur.';
+    p.messageClasse = 'erreur';
+    renderPuzzle();
+    return;
+  }
+  const slot = slotById[p.slotId];
+  if (slot && slot.module) slot.module.setPowered(true);
+  logConsole('TOURELLE ' + MODULES[p.type].nom + ' alimentée sur ' + p.slotId + ' : chaîne d’énergie validée.');
+  p.message = '✅ Chaîne validée. ' + chaine.explication;
+  p.messageClasse = 'ok';
+  renderPuzzle();
+  setTimeout(() => {
+    fermerPuzzle();
+    messageConsole('⚡ Tourelle alimentée : ' + MODULES[p.type].nom + ' peut tirer.');
+    renderConsole();
+  }, 900);
+}
+
 function installerSurSlot(type) {
   if (state.phase === 'wave') { messageConsole('Construction verrouillée pendant la vague.'); return; }
-  if (!state.selectedSlot) { messageConsole('Sélectionne d’abord un emplacement sur le plan.'); return; }
+  if (!state.selectedSlot) { messageConsole('Sélectionnez d’abord un emplacement sur le plan.'); return; }
   installer(state.selectedSlot, type, false);
 }
 
@@ -2167,7 +2597,7 @@ function installer(slotId, type, gratuit = false) {
   const def = MODULES[type];
   if (!slot || !def) return false;
   if (!gratuit && state.phase !== 'build') { messageConsole('Construction verrouillée pendant la vague.'); return false; }
-  if (slot.module) { messageConsole('Emplacement occupé : vends d’abord le module.'); return false; }
+  if (slot.module) { messageConsole('Emplacement occupé : vendez d’abord le module.'); return false; }
   if (!gratuit && state.coins < def.cost) { messageConsole('Pas assez de pièces.'); return false; }
   if (!gratuit) state.coins -= def.cost;
 
@@ -2178,9 +2608,14 @@ function installer(slotId, type, gratuit = false) {
   slot.empty.visible = false;
   slot.ringMat.color.setHex(def.couleur);
   logConsole((def.kind === 'sensor' ? 'CAPTEUR ' : 'ARME ') + def.nom + ' installé sur ' + slot.id);
-  messageConsole(def.icon + ' ' + def.nom + ' installé sur ' + slot.id + '.');
+  if (def.kind === 'sensor') {
+    messageConsole(def.icon + ' ' + def.nom + ' installé sur ' + slot.id + '. Orientez-le sur le plan.');
+  } else {
+    messageConsole(def.icon + ' ' + def.nom + ' installé sur ' + slot.id + ' : hors tension, alimentez-le.');
+  }
   updateHUD();
   renderConsole();
+  if (def.kind === 'weapon') ouvrirPuzzle(slot.id);
   return true;
 }
 
@@ -2233,7 +2668,10 @@ function updateRangeVisibility() {
   const visible = state.started && !state.consoleOpen && state.phase === 'build';
   for (const slot of slots) {
     if (slot.label) slot.label.visible = visible;
-    if (slot.module) slot.module.rangeGroup.visible = visible;
+    if (slot.module) {
+      const actif = slot.module.def.kind === 'sensor' || slot.module.powered;
+      slot.module.rangeGroup.visible = visible && actif;
+    }
   }
 }
 // ==========================================================================
@@ -2254,7 +2692,7 @@ function updateHUD() {
   } else if (state.phase === 'won' || state.phase === 'lost') {
     hint.textContent = 'Partie terminée.';
   } else {
-    hint.textContent = 'Ouvre la console (C) pour organiser ta base et lancer la vague.';
+    hint.textContent = 'Ouvrez la console (C) pour organiser votre base et lancer la vague.';
   }
 }
 
@@ -2394,17 +2832,20 @@ function demarrerPartie() {
   initAudio();
   updateHUD();
   ouvrirConsole();
-  messageConsole('Console ouverte. Sélectionne un emplacement, installe un capteur et une arme.');
+  messageConsole('Console ouverte. Sélectionnez un emplacement, installez un capteur et une tourelle.');
   logConsole('Console du microcontrôleur initialisée.');
   updateHUD();
 }
 
 function construireApparitions(groupes) {
   let temps = 0.5;
+  let cote = 0;
   const liste = [];
   for (const [type, nombre, intervalle] of groupes) {
     for (let i = 0; i < nombre; i++) {
-      liste.push({ type, time: temps });
+      /* Les côtés tournent : chaque vague arrive des quatre directions. */
+      liste.push({ type, time: temps, side: SIDES[cote % SIDES.length] });
+      cote++;
       temps += intervalle;
     }
     temps += 1.0;
@@ -2412,21 +2853,27 @@ function construireApparitions(groupes) {
   return liste;
 }
 
-function spawnZombie(type) {
-  const z = new Zombie(type, state.waveIndex);
+function spawnZombie(type, side) {
+  const z = new Zombie(type, state.waveIndex, side || 'W');
+  state.spawnSides.push(z.side);
   zombies.push(z);
 }
 
 function lancerVague() {
   if (state.phase !== 'build' || state.ended) return;
   if (sensors.length === 0) {
-    messageConsole('⚠ Installe au moins un capteur : sans détection, les armes ne tirent pas.');
+    messageConsole('⚠ Installez au moins un capteur : sans détection, les tourelles ne tirent pas.');
     toast('Il faut au moins un capteur pour détecter les zombies.');
     return;
   }
   if (weapons.length === 0) {
-    messageConsole('⚠ Installe au moins une arme pour défendre la maison.');
-    toast('Il faut au moins une arme pour défendre la maison.');
+    messageConsole('⚠ Installez au moins une tourelle pour défendre la maison.');
+    toast('Il faut au moins une tourelle pour défendre la maison.');
+    return;
+  }
+  if (!weapons.some((w) => w.powered)) {
+    messageConsole('⚠ Toutes les tourelles sont hors tension : composez au moins une chaîne d’énergie.');
+    toast('Alimentez au moins une tourelle avant de lancer la vague.');
     return;
   }
   const vague = WAVES[state.waveIndex];
@@ -2436,6 +2883,7 @@ function lancerVague() {
   state.spawnIndex = 0;
   state.waveTime = 0;
   state.detectedCount = 0;
+  state.spawnSides = [];
   banner('VAGUE ' + (state.waveIndex + 1));
   toast(vague.label + ' : ' + previewVague(state.waveIndex).split('·').slice(1).join('·').trim(), 2600);
   logConsole('Vague ' + (state.waveIndex + 1) + ' lancée : ' + previewVague(state.waveIndex));
@@ -2506,8 +2954,8 @@ function afficherFin(victoire) {
   $('#end-kicker').textContent = victoire ? 'Victoire' : 'Défaite';
   $('#end-title').textContent = victoire ? 'La maison est sauvée !' : 'La maison est tombée…';
   $('#end-text').textContent = victoire
-    ? 'Les ' + WAVES.length + ' vagues sont repoussées. Les capteurs ont acquis, le microcontrôleur a traité, les armes ont agi : la chaîne d’information a tenu.'
-    : 'Les zombies ont atteint la maison à la vague ' + Math.min(state.waveIndex + 1, WAVES.length) + '. Réessaie : couvre mieux l’allée avec des capteurs et varie les énergies des armes.';
+    ? 'Les ' + WAVES.length + ' vagues sont repoussées. Les capteurs ont acquis, le microcontrôleur a traité, les tourelles ont agi : la chaîne d’information a tenu.'
+    : 'Les zombies ont atteint la maison à la vague ' + Math.min(state.waveIndex + 1, WAVES.length) + '. Réessayez : couvrez mieux les quatre côtés avec des capteurs et variez les énergies des tourelles.';
   const modulesFin = modules.length;
   $('#end-stats').innerHTML =
     '<div><b>' + Math.min(state.waveIndex + (victoire ? 0 : 1), WAVES.length) + '</b><span>vagues</span></div>' +
@@ -2515,7 +2963,7 @@ function afficherFin(victoire) {
     '<div><b>' + state.leaks + '</b><span>zombies passés</span></div>' +
     '<div><b>' + modulesFin + '</b><span>modules installés</span></div>';
   $('#end-note').innerHTML = victoire
-    ? '📡 <b>Le savais-tu ?</b> Sans capteur, aucune arme ne peut viser. Le microcontrôleur relie la détection au tir, et chaque arme convertit une énergie : potentielle (vérin), électrique (Tesla), thermique (radiateur), lumineuse (LED), cinétique (hélices).'
+    ? '📡 <b>Le savais-tu ?</b> Sans capteur, aucune tourelle ne peut viser. Le microcontrôleur relie la détection au tir, et chaque arme convertit une énergie : potentielle (vérin), électrique (Tesla), thermique (radiateur), lumineuse (LED), cinétique (hélices).'
     : '💡 <b>Astuce :</b> un capteur à ultrasons couvre loin dans l’axe de l’allée, la caméra thermique voit les spectres à 360°. Croise les portées et garde une arme courte portée près de la porte.';
   endEl.classList.remove('hidden');
 }
@@ -2534,7 +2982,7 @@ function update(dt) {
     state.waveTime += dt;
     while (state.spawnIndex < state.spawns.length &&
            state.spawns[state.spawnIndex].time <= state.waveTime) {
-      spawnZombie(state.spawns[state.spawnIndex].type);
+      spawnZombie(state.spawns[state.spawnIndex].type, state.spawns[state.spawnIndex].side);
       state.spawnIndex++;
     }
   }
@@ -2567,7 +3015,7 @@ function update(dt) {
 // ==========================================================================
 // 19. Caméra et redimensionnement
 // ==========================================================================
-let zoom = 24;
+let zoom = 30;
 let azimuth = -0.72;
 let polar = 0.96;
 
@@ -2627,8 +3075,8 @@ $('btn-sound').addEventListener('click', () => {
 });
 $('view-left').addEventListener('click', () => { azimuth -= Math.PI / 4; updateCamera(); });
 $('view-right').addEventListener('click', () => { azimuth += Math.PI / 4; updateCamera(); });
-$('view-in').addEventListener('click', () => { zoom = Math.max(15, zoom - 2); updateCamera(); });
-$('view-out').addEventListener('click', () => { zoom = Math.min(38, zoom + 2); updateCamera(); });
+$('view-in').addEventListener('click', () => { zoom = Math.max(18, zoom - 2); updateCamera(); });
+$('view-out').addEventListener('click', () => { zoom = Math.min(46, zoom + 2); updateCamera(); });
 
 document.querySelectorAll('.tab-console').forEach((b) => {
   b.addEventListener('click', () => {
@@ -2639,14 +3087,42 @@ document.querySelectorAll('.tab-console').forEach((b) => {
 });
 
 slotInfoEl.addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-sell]');
-  if (!btn) return;
-  vendre(btn.dataset.sell);
+  const vendreBtn = e.target.closest('[data-sell]');
+  if (vendreBtn) { vendre(vendreBtn.dataset.sell); return; }
+  const powerBtn = e.target.closest('[data-power]');
+  if (powerBtn) { ouvrirPuzzle(powerBtn.dataset.power); return; }
+});
+
+slotInfoEl.addEventListener('input', (e) => {
+  const curseur = e.target.closest('[data-orientation]');
+  if (!curseur) return;
+  orienterCapteur(curseur.dataset.orientation, Number(curseur.value));
+});
+
+$('puzzle-verifier').addEventListener('click', verifierPuzzle);
+$('puzzle-reset').addEventListener('click', () => {
+  if (!state.puzzle) return;
+  state.puzzle.choix = [null, null, null];
+  state.puzzle.actif = 0;
+  state.puzzle.faux = [];
+  state.puzzle.message = '';
+  state.puzzle.messageClasse = '';
+  renderPuzzle();
+});
+$('puzzle-close').addEventListener('click', fermerPuzzle);
+
+$('puzzle-banque').addEventListener('click', (e) => {
+  const tuile = e.target.closest('[data-tuile]');
+  if (tuile) choisirTuilePuzzle(tuile.dataset.tuile);
+});
+$('puzzle-slots').addEventListener('click', (e) => {
+  const emplacement = e.target.closest('[data-puzzle-slot]');
+  if (emplacement) viderEmplacementPuzzle(Number(emplacement.dataset.puzzleSlot));
 });
 
 canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
-  zoom = Math.max(15, Math.min(38, zoom + Math.sign(e.deltaY) * 1.4));
+  zoom = Math.max(18, Math.min(46, zoom + Math.sign(e.deltaY) * 1.4));
   updateCamera();
 }, { passive: false });
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -2654,6 +3130,7 @@ canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 window.addEventListener('keydown', (event) => {
   if (event.repeat) return;
   if (event.key === 'Escape') {
+    if (state.puzzleOpen) { fermerPuzzle(); return; }
     if (!helpEl.classList.contains('hidden')) { fermerAide(); return; }
     if (state.consoleOpen) { fermerConsole(); return; }
     if (state.manualPaused) { setManualPause(false); return; }
@@ -2661,7 +3138,7 @@ window.addEventListener('keydown', (event) => {
   }
   if (!helpEl.classList.contains('hidden')) return;
   if (event.key === 'c' || event.key === 'C') {
-    if (!state.started || state.ended) return;
+    if (!state.started || state.ended || state.puzzleOpen) return;
     if (state.consoleOpen) fermerConsole();
     else ouvrirConsole();
     return;
@@ -2718,6 +3195,10 @@ window.__maisonAssiegee = {
     hp: state.hp,
     sensors: sensors.length,
     weapons: weapons.length,
+    powered: weapons.filter((w) => w.powered).length,
+    orientations: sensors.map((s) => ({ slot: s.slot.id, deg: Math.round(bearingDepuisMonde(s.orientation * 180 / Math.PI)) })),
+    spawnSides: state.spawnSides.slice(),
+    puzzle: state.puzzleOpen,
     zombies: zombies.filter((z) => z.alive).length,
     detected: state.detectedCount,
     kills: state.kills,
@@ -2753,7 +3234,38 @@ window.__maisonAssiegee = {
     for (const z of zombies) if (z.alive) z.mourir(false);
   },
   blesser: (n) => degatsMaison(n),
-  couverture: () => couvertureSensors()
+  couverture: () => couvertureSensors(),
+  orienter: (slotId, degres) => orienterCapteur(slotId, degres),
+  puzzleEtat: () => state.puzzle ? {
+    slot: state.puzzle.slotId, type: state.puzzle.type, choix: state.puzzle.choix.slice(),
+    banque: state.puzzle.banque.slice(), faux: state.puzzle.faux.slice(), message: state.puzzle.message
+  } : null,
+  puzzleChoisir: (cle) => choisirTuilePuzzle(cle),
+  puzzleVider: (index) => viderEmplacementPuzzle(index),
+  puzzleVerifier: () => verifierPuzzle(),
+  capteurs: () => sensors.map((s) => ({
+    slot: s.slot.id, x: s.slot.x, z: s.slot.z, deg: Math.round(bearingDepuisMonde(s.orientation * 180 / Math.PI)),
+    range: s.def.range, fov: s.def.fov,
+    voitNord: s.canSeePoint(s.slot.x, s.slot.z - 3), voitEst: s.canSeePoint(s.slot.x + 3, s.slot.z), voitSud: s.canSeePoint(s.slot.x, s.slot.z + 3), voitOuest: s.canSeePoint(s.slot.x - 3, s.slot.z)
+  })),
+  armesInfo: () => weapons.map((w) => ({
+    slot: w.slot.id, type: w.type, powered: w.powered, cooldown: Math.round(w.cooldown * 100) / 100,
+    cibles: w.targets().length, portee: w.def.range
+  })),
+  zombiesInfo: () => zombies.filter((z) => z.alive).map((z) => ({
+    side: z.side, x: Math.round(z.group.position.x * 10) / 10, z: Math.round(z.group.position.z * 10) / 10,
+    detected: z.detected
+  })),
+  ouvrirPuzzle: (slotId) => ouvrirPuzzle(slotId),
+  resoudrePuzzle: (slotId) => {
+    const slot = slotById[slotId];
+    if (!slot || !slot.module || slot.module.def.kind !== 'weapon') return false;
+    ouvrirPuzzle(slotId);
+    const chaine = CHAINES_TOURELLES[slot.module.type];
+    state.puzzle.choix = [chaine.source, chaine.distributeur, chaine.convertisseur];
+    verifierPuzzle();
+    return true;
+  }
 };
 </script>
 </body>
