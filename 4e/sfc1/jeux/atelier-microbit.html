@@ -220,21 +220,22 @@ button { cursor: pointer; }
 }
 .script-entete.radio { background: #fbcfe8; color: #500724; }
 .script-entete select { border: 1px solid rgba(0,0,0,.2); border-radius: 6px; padding: 2px 4px; font-size: .78rem; background: #fff; color: #17233a; }
-.script-suppr { margin-left: auto; border: 0; background: transparent; color: inherit; font-weight: 900; min-width: 32px; min-height: 32px; border-radius: 6px; }
+.script-suppr { margin-left: auto; border: 0; background: transparent; color: inherit; font-weight: 900; min-width: 36px; min-height: 36px; border-radius: 6px; }
 .script-suppr:hover { background: rgba(0,0,0,.12); }
 .script-corps { padding: 8px; border-left: 4px solid var(--jaune); }
 
 .bloc { border-radius: 8px; margin: 5px 0; padding: 6px 8px; font-size: .82rem; font-weight: 650; }
 .bloc-ligne { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-.bloc-outils { margin-left: auto; display: flex; gap: 1px; opacity: .55; }
+.bloc-outils { margin-left: auto; display: flex; gap: 1px; opacity: .8; }
 .bloc:hover .bloc-outils, .bloc:focus-within .bloc-outils { opacity: 1; }
-.bloc-outils button { border: 0; background: rgba(255,255,255,.6); border-radius: 5px; min-width: 28px; min-height: 28px; font-weight: 900; line-height: 1; color: inherit; }
+.bloc-outils button { border: 0; background: rgba(255,255,255,.75); border-radius: 5px; min-width: 34px; min-height: 34px; font-weight: 900; line-height: 1; color: inherit; }
 .bloc-outils button:hover { background: #fff; }
 .bloc select, .bloc input[type="number"], .bloc input[type="text"] {
   border: 1px solid rgba(0,0,0,.18);
   border-radius: 6px;
-  padding: 2px 4px;
-  font-size: .78rem;
+  padding: 4px 5px;
+  min-height: 34px;
+  font-size: .86rem;
   background: #fff;
   color: #17233a;
   max-width: 136px;
@@ -340,6 +341,46 @@ button { cursor: pointer; }
   .bloc select, .bloc input { max-width: 104px; }
 }
 
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0);
+  white-space: nowrap; border: 0;
+}
+.retour {
+  grid-column: 1 / -1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--bord);
+  background: var(--carte);
+  color: var(--bleu);
+  font-weight: 700;
+  font-size: .84rem;
+  text-decoration: none;
+}
+.retour:hover { background: var(--bleu-clair); }
+.bouton-secouer { width: 100%; margin-top: 10px; }
+.microbit.secouee { animation: secousse .45s ease-in-out; }
+@keyframes secousse {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px) rotate(-1deg); }
+  40% { transform: translateX(5px) rotate(1deg); }
+  60% { transform: translateX(-4px) rotate(-1deg); }
+  80% { transform: translateX(4px) rotate(1deg); }
+}
+
+@media (max-width: 760px) {
+  .bloc select, .bloc input[type="number"], .bloc input[type="text"] {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
@@ -347,23 +388,26 @@ button { cursor: pointer; }
 </head>
 <body>
 <main class="app">
+  <a class="retour" href="../activite-programmation-microbit-sfc1.html" hidden>← Retour à l'activité</a>
+  <div id="annonce-atelier" class="sr-only" role="status" aria-live="polite"></div>
   <header class="entete">
     <div>
       <p class="surtitre">Atelier de programmation · Technologie 4e</p>
       <h1>Programmer le micro:bit de la maison</h1>
-      <p class="intro">Assemble des blocs, règle les capteurs, exécute le programme et relève les cinq missions. Tu peux tout essayer : rien n'est enregistré, et tu peux recommencer autant de fois que tu veux.</p>
+      <p class="intro">Assemblez des blocs, réglez les capteurs, exécutez le programme et relevez les cinq missions. Vous pouvez tout essayer : rien n'est enregistré, et vous pouvez recommencer autant de fois que vous voulez.</p>
     </div>
     <div class="actions-execution">
       <button type="button" class="bouton bouton-principal" id="btn-executer">▶ Exécuter</button>
       <button type="button" class="bouton" id="btn-arreter">⏹ Arrêter</button>
       <button type="button" class="bouton bouton-danger" id="btn-effacer">↺ Effacer le programme</button>
+      <button type="button" class="bouton" id="btn-reinitialiser">Réinitialiser l'atelier</button>
       <span id="etat-execution" role="status" aria-live="polite">à l'arrêt</span>
     </div>
   </header>
 
   <section class="carte device" aria-labelledby="titre-carte">
     <h2 id="titre-carte">La carte micro:bit</h2>
-    <p class="aide">Appuie sur A ou B, règle la lumière et la température, puis envoie un message radio.</p>
+    <p class="aide">Appuyez sur A ou B, réglez la lumière et la température, puis envoyez un message radio.</p>
 
     <div class="microbit">
       <div class="mb-haut"><span>micro:bit</span><span class="mb-connecteur" aria-hidden="true"></span></div>
@@ -375,6 +419,7 @@ button { cursor: pointer; }
       </div>
       <div class="mb-pins" aria-hidden="true"><span>P0 PIR</span><span>P1 lumière</span><span>P2 LED</span><span>P8 servo</span></div>
     </div>
+    <button type="button" class="bouton bouton-secouer" id="btn-secouer">📳 Secouer la carte</button>
 
     <div class="sorties">
       <div class="sortie"><span class="temoin" id="temoin-led" aria-hidden="true"></span><span>LED P2</span></div>
@@ -400,13 +445,13 @@ button { cursor: pointer; }
         <button type="button" class="bouton" data-radio="FERME">📶 Envoyer « FERME »</button>
         <button type="button" class="bouton" data-radio="ALERTE">📶 Envoyer « ALERTE »</button>
       </div>
-      <p id="radio-journal">Aucun message radio pour l'instant.</p>
+      <p id="radio-journal" role="status" aria-live="polite">Aucun message radio pour l'instant.</p>
     </div>
   </section>
 
   <section class="carte programme" aria-labelledby="titre-programme">
     <h2 id="titre-programme">Le programme</h2>
-    <p class="aide">Choisis un bloc dans la palette : il s'ajoute au point bleu « ici ». Clique une zone pour changer l'endroit d'ajout.</p>
+    <p class="aide">Choisissez un bloc dans la palette : il s'ajoute au point bleu « ici ». Cliquez une zone pour changer l'endroit d'ajout.</p>
     <div class="programme-corps">
       <div class="palette" id="palette" aria-label="Palette de blocs"></div>
       <div class="programme-zone" id="programme" aria-label="Programme en cours"></div>
@@ -415,10 +460,11 @@ button { cursor: pointer; }
 
   <section class="carte missions" aria-labelledby="titre-missions">
     <h2 id="titre-missions">Les cinq missions</h2>
-    <p class="aide">Une mission s'ouvre quand la précédente est réussie. À toi de programmer.</p>
+    <p class="aide">Une mission s'ouvre quand la précédente est réussie. À vous de programmer.</p>
     <ol id="liste-missions"></ol>
     <div class="mission-detail" id="mission-detail"></div>
   </section>
+<noscript><p class="carte" style="margin:14px;">Cet atelier a besoin de JavaScript. Activez-le pour programmer la carte.</p></noscript>
 </main>
 
 <script>
@@ -613,9 +659,9 @@ function boutonZone(cle) {
 
 function outilsBloc(b) {
   return `<span class="bloc-outils">
-    <button type="button" onclick="event.stopPropagation();deplacerBloc('${b.id}',-1)" aria-label="Monter ce bloc">↑</button>
-    <button type="button" onclick="event.stopPropagation();deplacerBloc('${b.id}',1)" aria-label="Descendre ce bloc">↓</button>
-    <button type="button" onclick="event.stopPropagation();supprimerBloc('${b.id}')" aria-label="Supprimer ce bloc">✕</button>
+    <button type="button" data-bloc="${b.id}" data-action="up" onclick="event.stopPropagation();deplacerBloc('${b.id}',-1)" aria-label="Monter ce bloc">↑</button>
+    <button type="button" data-bloc="${b.id}" data-action="down" onclick="event.stopPropagation();deplacerBloc('${b.id}',1)" aria-label="Descendre ce bloc">↓</button>
+    <button type="button" data-bloc="${b.id}" data-action="delete" onclick="event.stopPropagation();supprimerBloc('${b.id}')" aria-label="Supprimer ce bloc">✕</button>
   </span>`;
 }
 
@@ -628,52 +674,52 @@ function optionsSelect(valeurs, courante) {
 function htmlBloc(b, script, path) {
   switch (b.type) {
     case 'icon':
-      return `<div class="bloc bloc-affichage">
+      return `<div data-bloc-id="${b.id}" class="bloc bloc-affichage">
         <div class="bloc-ligne"><span aria-hidden="true">🖼️</span> afficher
-          <select onchange="majBloc('${b.id}','icon',this.value)" aria-label="Icône à afficher">
+          <select onchange="majBloc(\'${b.id}\',\'icon\',this.value)" data-prop="icon" aria-label="Icône à afficher">
             ${optionsSelect([['heart', '❤️ un cœur'], ['moon', '🌙 la lune'], ['sun', '☀️ le soleil'], ['smile', '🙂 un visage content'], ['sad', '🙁 un visage triste'], ['yes', '✅ une coche'], ['no', '❌ une croix'], ['square', '⬛ un carré'], ['diamond', '🔷 un losange'], ['arrowUp', '⬆️ une flèche haute'], ['arrowDown', '⬇️ une flèche basse']], b.icon)}
           </select>${outilsBloc(b)}</div>
       </div>`;
 
     case 'text':
-      return `<div class="bloc bloc-affichage">
+      return `<div data-bloc-id="${b.id}" class="bloc bloc-affichage">
         <div class="bloc-ligne"><span aria-hidden="true">🔤</span> afficher
           <input type="text" maxlength="1" value="${esc(b.text)}" onchange="majBloc('${b.id}','text',this.value.toUpperCase())" aria-label="Lettre ou chiffre à afficher">
           ${outilsBloc(b)}</div>
       </div>`;
 
     case 'clear':
-      return `<div class="bloc bloc-affichage">
+      return `<div data-bloc-id="${b.id}" class="bloc bloc-affichage">
         <div class="bloc-ligne"><span aria-hidden="true">⬛</span> effacer l'écran${outilsBloc(b)}</div>
       </div>`;
 
     case 'wait':
-      return `<div class="bloc bloc-controle">
+      return `<div data-bloc-id="${b.id}" class="bloc bloc-controle">
         <div class="bloc-ligne"><span aria-hidden="true">⏱️</span> attendre
-          <input type="number" min="100" max="5000" step="100" value="${Number(b.ms)}" onchange="majBloc('${b.id}','ms',this.value)" aria-label="Durée en millisecondes"> ms
+          <input type="number" min="100" max="5000" step="100" value="${Number(b.ms)}" onchange="majBloc(\'${b.id}\',\'ms\',this.value)" data-prop="ms" aria-label="Durée en millisecondes"> ms
           ${outilsBloc(b)}</div>
       </div>`;
 
     case 'led':
-      return `<div class="bloc bloc-action">
+      return `<div data-bloc-id="${b.id}" class="bloc bloc-action">
         <div class="bloc-ligne"><span aria-hidden="true">🔴</span> LED P2
-          <select onchange="majBloc('${b.id}','on',this.value)" aria-label="État de la LED">
+          <select onchange="majBloc(\'${b.id}\',\'on\',this.value)" data-prop="on" aria-label="État de la LED">
             ${optionsSelect([['true', 'allumée'], ['false', 'éteinte']], String(!!b.on))}
           </select>${outilsBloc(b)}</div>
       </div>`;
 
     case 'servo':
-      return `<div class="bloc bloc-action">
+      return `<div data-bloc-id="${b.id}" class="bloc bloc-action">
         <div class="bloc-ligne"><span aria-hidden="true">⚙️</span> servo P8 à
-          <select onchange="majBloc('${b.id}','angle',this.value)" aria-label="Angle du servomoteur">
+          <select onchange="majBloc(\'${b.id}\',\'angle\',this.value)" data-prop="angle" aria-label="Angle du servomoteur">
             ${optionsSelect([['0', '0°'], ['45', '45°'], ['90', '90°'], ['135', '135°'], ['180', '180°']], String(b.angle))}
           </select>${outilsBloc(b)}</div>
       </div>`;
 
     case 'radioSend':
-      return `<div class="bloc bloc-radio">
+      return `<div data-bloc-id="${b.id}" class="bloc bloc-radio">
         <div class="bloc-ligne"><span aria-hidden="true">📶</span> envoyer radio
-          <select onchange="majBloc('${b.id}','message',this.value)" aria-label="Message radio à envoyer">
+          <select onchange="majBloc(\'${b.id}\',\'message\',this.value)" data-prop="message" aria-label="Message radio à envoyer">
             ${optionsSelect([['OUVRE', '« OUVRE »'], ['FERME', '« FERME »'], ['ALERTE', '« ALERTE »']], b.message)}
           </select>${outilsBloc(b)}</div>
       </div>`;
@@ -683,15 +729,15 @@ function htmlBloc(b, script, path) {
       const zoneSinon = nouvelleZone(script.id, [...path, b.id, 'else']);
       const activeAlors = estActive(script.id, [...path, b.id, 'then']);
       const activeSinon = estActive(script.id, [...path, b.id, 'else']);
-      return `<div class="bloc bloc-controle">
+      return `<div data-bloc-id="${b.id}" class="bloc bloc-controle">
         <div class="bloc-ligne"><span aria-hidden="true">🔀</span> si
-          <select onchange="majBloc('${b.id}','condKind',this.value)" aria-label="Grandeur mesurée">
+          <select onchange="majBloc(\'${b.id}\',\'condKind\',this.value)" data-prop="condKind" aria-label="Grandeur mesurée">
             ${optionsSelect([['light', 'la lumière'], ['temp', 'la température']], b.cond.kind)}
           </select>
-          <select onchange="majBloc('${b.id}','condOp',this.value)" aria-label="Comparaison">
+          <select onchange="majBloc(\'${b.id}\',\'condOp\',this.value)" data-prop="condOp" aria-label="Comparaison">
             ${optionsSelect([['<', 'est inférieure à'], ['>', 'est supérieure à']], b.cond.op)}
           </select>
-          <input type="number" min="0" max="100" step="1" value="${Number(b.cond.value)}" onchange="majBloc('${b.id}','condValue',this.value)" aria-label="Valeur de comparaison">
+          <input type="number" min="0" max="100" step="1" value="${Number(b.cond.value)}" onchange="majBloc(\'${b.id}\',\'condValue\',this.value)" data-prop="condValue" aria-label="Valeur de comparaison">
           alors${outilsBloc(b)}</div>
         <div class="bloc-corps${activeAlors ? ' zone-active' : ''}" onclick="event.stopPropagation();activerZone('${zoneAlors}')">
           ${htmlBlocs(b.body, script, [...path, b.id, 'then'])}${boutonZone(zoneAlors)}
@@ -706,9 +752,9 @@ function htmlBloc(b, script, path) {
     case 'repeat': {
       const zone = nouvelleZone(script.id, [...path, b.id, 'then']);
       const active = estActive(script.id, [...path, b.id, 'then']);
-      return `<div class="bloc bloc-controle">
+      return `<div data-bloc-id="${b.id}" class="bloc bloc-controle">
         <div class="bloc-ligne"><span aria-hidden="true">🔁</span> répéter
-          <input type="number" min="1" max="20" step="1" value="${Number(b.times)}" onchange="majBloc('${b.id}','times',this.value)" aria-label="Nombre de répétitions"> fois${outilsBloc(b)}</div>
+          <input type="number" min="1" max="20" step="1" value="${Number(b.times)}" onchange="majBloc(\'${b.id}\',\'times\',this.value)" data-prop="times" aria-label="Nombre de répétitions"> fois${outilsBloc(b)}</div>
         <div class="bloc-corps${active ? ' zone-active' : ''}" onclick="event.stopPropagation();activerZone('${zone}')">
           ${htmlBlocs(b.body, script, [...path, b.id, 'then'])}${boutonZone(zone)}
         </div>
@@ -718,7 +764,7 @@ function htmlBloc(b, script, path) {
     case 'forever': {
       const zone = nouvelleZone(script.id, [...path, b.id, 'then']);
       const active = estActive(script.id, [...path, b.id, 'then']);
-      return `<div class="bloc bloc-controle">
+      return `<div data-bloc-id="${b.id}" class="bloc bloc-controle">
         <div class="bloc-ligne"><span aria-hidden="true">♾️</span> répéter indéfiniment${outilsBloc(b)}</div>
         <div class="bloc-corps${active ? ' zone-active' : ''}" onclick="event.stopPropagation();activerZone('${zone}')">
           ${htmlBlocs(b.body, script, [...path, b.id, 'then'])}${boutonZone(zone)}
@@ -764,12 +810,30 @@ function htmlScript(script) {
   </div>`;
 }
 
+/* Le rendu réécrit le programme : on rend le focus au contrôle équivalent,
+   sinon un élève au clavier doit re-tabuler depuis le début après chaque
+   micro-action. */
+function focusBloc(id, prop) {
+  const el = document.querySelector(`.bloc[data-bloc-id="${id}"] [data-prop="${prop}"]`);
+  if (el) el.focus();
+}
+
+function focusAction(id, action) {
+  const el = document.querySelector(`.bloc[data-bloc-id="${id}"] [data-action="${action}"]`);
+  if (el) el.focus();
+}
+
+function focusZoneActive() {
+  const el = document.querySelector('#programme .zone-active .zone-ajout');
+  if (el) el.focus();
+}
+
 function rendreProgramme() {
   zoneSeq = 0;
   zoneMap = new Map();
   const cible = $('#programme');
   if (!state.scripts.length) {
-    cible.innerHTML = '<p class="vide">Aucun script pour l\'instant. Choisis un événement dans la palette : « quand la carte démarre », par exemple.</p>';
+    cible.innerHTML = '<p class="vide">Aucun script pour l\'instant. Choisissez un événement dans la palette : « quand la carte démarre », par exemple.</p>';
     return;
   }
   cible.innerHTML = state.scripts.map(htmlScript).join('');
@@ -802,6 +866,7 @@ function ajouterBloc(type) {
   }
   stopRun();
   rendreProgramme();
+  focusZoneActive();
 }
 
 function conteneurDe(script, path) {
@@ -837,6 +902,7 @@ function activerZone(cle) {
   if (!zone) return;
   state.active = { scriptId: zone.scriptId, path: zone.path.slice() };
   rendreProgramme();
+  focusZoneActive();
 }
 
 function majBloc(id, propriete, valeur) {
@@ -847,12 +913,13 @@ function majBloc(id, propriete, valeur) {
   else if (propriete === 'on') bloc.on = (valeur === 'true');
   else if (propriete === 'condKind') bloc.cond.kind = valeur;
   else if (propriete === 'condOp') bloc.cond.op = valeur;
-  else if (propriete === 'condValue') bloc.cond.value = Number(valeur);
+  else if (propriete === 'condValue') bloc.cond.value = Math.max(0, Math.min(100, Number(valeur) || 0));
   else if (propriete === 'ms') bloc.ms = Math.max(100, Math.min(5000, Number(valeur) || 500));
   else if (propriete === 'times') bloc.times = Math.max(1, Math.min(20, Number(valeur) || 1));
   else if (propriete === 'angle') bloc.angle = Number(valeur);
   stopRun();
   rendreProgramme();
+  focusBloc(id, propriete);
 }
 
 function majScript(id, message) {
@@ -871,6 +938,7 @@ function deplacerBloc(id, delta) {
   parent.splice(cible, 0, bloc);
   stopRun();
   rendreProgramme();
+  focusAction(id, delta < 0 ? 'up' : 'down');
 }
 
 function supprimerBloc(id) {
@@ -883,6 +951,7 @@ function supprimerBloc(id) {
   }
   stopRun();
   rendreProgramme();
+  focusZoneActive();
 }
 
 function supprimerScript(id) {
@@ -996,6 +1065,18 @@ function demarrer() {
   state.scripts.filter(s => s.hat === 'start').forEach(s => lancerScript(s, jeton));
 }
 
+/* Démarrage sans exécuter les scripts « quand la carte démarre » : utilisé par
+   les missions qui testent un événement précis (bouton, radio). Un programme
+   qui affiche A puis B au démarrage ne doit pas réussir la mission des boutons. */
+function demarrerSansStart() {
+  stopRun();
+  resetSorties();
+  state.running = true;
+  state.token++;
+  majEtat('en cours');
+  return state.token;
+}
+
 function lancerScript(script, jeton) {
   executerBlocs(script.blocks, jeton).catch(erreur => {
     console.error(erreur);
@@ -1053,6 +1134,7 @@ async function executerBloc(bloc, jeton) {
       break;
     case 'radioSend':
       state.radioSent.push(bloc.message);
+      if (state.radioSent.length > 50) state.radioSent.shift();
       rendreRadio();
       await pause(60);
       break;
@@ -1083,12 +1165,15 @@ function evaluerCondition(cond) {
   return cond.op === '<' ? valeur < seuil : valeur > seuil;
 }
 
+const minuteriesBoutons = { A: null, B: null };
+
 function presserBouton(nom) {
   const cle = 'button' + nom;
   state[cle] = true;
   rendreBoutons();
   trigger('button' + nom);
-  setTimeout(() => {
+  if (minuteriesBoutons[nom]) clearTimeout(minuteriesBoutons[nom]);
+  minuteriesBoutons[nom] = setTimeout(() => {
     state[cle] = false;
     rendreBoutons();
   }, 180);
@@ -1096,6 +1181,15 @@ function presserBouton(nom) {
 
 function envoyerRadio(message) {
   trigger('radio', message);
+}
+
+function secouer() {
+  const carte = document.querySelector('.microbit');
+  if (carte) {
+    carte.classList.add('secouee');
+    setTimeout(() => carte.classList.remove('secouee'), 450);
+  }
+  trigger('shake');
 }
 
 /* ── Missions ───────────────────────────────────────────────────────────── */
@@ -1107,38 +1201,79 @@ function matriceVide() {
   return state.matrix.every(v => !v);
 }
 
+/* Sondage : la matrice peut n'afficher une icône que quelques dixièmes de
+   seconde (un programme peut enchaîner). On interroge donc l'état jusqu'à une
+   échéance au lieu de lire une seule fois. */
+async function attendreJusqua(predicat, delai = 3000, intervalle = 40) {
+  const fin = Date.now() + delai;
+  while (Date.now() < fin) {
+    if (predicat()) return true;
+    await pause(intervalle);
+  }
+  return predicat();
+}
+
+/* Stabilité : exige que le prédicat reste vrai pendant `stabilite` ms. Sert à
+   distinguer « la lune s'affiche puis s'efface » de « la lune reste affichée
+   tant qu'il fait nuit ». */
+async function attendreStable(predicat, stabilite = 600, delai = 5000) {
+  const debut = Date.now();
+  let stableDepuis = null;
+  while (Date.now() - debut < delai) {
+    if (predicat()) {
+      if (stableDepuis === null) stableDepuis = Date.now();
+      if (Date.now() - stableDepuis >= stabilite) return true;
+    } else {
+      stableDepuis = null;
+    }
+    await pause(40);
+  }
+  return false;
+}
+
+function contientForever(blocs) {
+  return blocs.some(b => b.type === 'forever' ||
+    contientForever(b.body || []) || contientForever(b.elseBody || []));
+}
+
+function demarrageAvecBoucleInfinie() {
+  return state.scripts.filter(s => s.hat === 'start').some(s => contientForever(s.blocks));
+}
+
 const MISSIONS = [
   {
     titre: 'Un cœur au démarrage',
     consigne: "Quand la carte démarre, elle doit afficher un cœur sur sa matrice de LED. C'est le programme le plus simple : un événement, une instruction.",
-    indice: "Commence par le script « quand la carte démarre », puis ajoute le bloc « afficher une icône » et choisis le cœur.",
+    indice: "Commencez par le script « quand la carte démarre », puis ajoutez le bloc « afficher une icône » et choisissez le cœur.",
     async tester() {
       demarrer();
-      await pause(450);
-      const ok = motifEgale(ICONES.heart);
+      const ok = await attendreJusqua(() => motifEgale(ICONES.heart), 2500);
       return [{
         ok: ok,
         texte: ok
           ? "La matrice affiche bien un cœur au démarrage."
-          : "Au démarrage, la matrice n'affiche pas de cœur. Vérifie que le bloc « afficher ❤️ » est bien dans le script « quand la carte démarre »."
+          : "Au démarrage, la matrice n'affiche pas de cœur. Vérifiez que le bloc « afficher ❤️ » est bien dans le script « quand la carte démarre »."
       }];
     }
   },
   {
     titre: 'Deux boutons, deux réponses',
     consigne: "Quand on appuie sur A, la carte affiche la lettre A. Quand on appuie sur B, elle affiche la lettre B. Deux événements, deux réponses différentes.",
-    indice: "Crée deux scripts : « quand le bouton A est pressé » et « quand le bouton B est pressé ». Ajoute dans chacun le bloc « afficher une lettre » avec la bonne lettre.",
+    indice: "Créez deux scripts : « quand le bouton A est pressé » et « quand le bouton B est pressé ». Ajoutez dans chacun le bloc « afficher une lettre » avec la bonne lettre.",
     async tester() {
-      demarrer();
-      await pause(120);
+      /* On ne lance pas les scripts de démarrage : seuls les scripts du bouton
+         testé doivent produire la lettre. Sinon, un programme qui affiche A
+         puis B au démarrage passerait sans aucun script de bouton. */
+      demarrerSansStart();
+      await pause(80);
       presserBouton('A');
-      await pause(350);
-      const a = motifEgale(motifTexte('A'));
+      const a = await attendreStable(() => motifEgale(motifTexte('A')), 250, 2500);
+      demarrerSansStart();
+      await pause(80);
       presserBouton('B');
-      await pause(350);
-      const b = motifEgale(motifTexte('B'));
+      const b = await attendreStable(() => motifEgale(motifTexte('B')), 250, 2500);
       return [
-        { ok: a, texte: a ? "Le bouton A affiche bien la lettre A." : "Le bouton A n'affiche pas la lettre A. Vérifie le script et la lettre choisie." },
+        { ok: a, texte: a ? "Le bouton A affiche bien la lettre A." : "Le bouton A n'affiche pas la lettre A. Vérifiez le script et la lettre choisie." },
         { ok: b, texte: b ? "Le bouton B affiche bien la lettre B." : "Le bouton B n'affiche pas la lettre B. Chaque bouton doit avoir son propre script." }
       ];
     }
@@ -1146,58 +1281,80 @@ const MISSIONS = [
   {
     titre: 'La veilleuse',
     consigne: "La matrice affiche la lune quand la lumière est faible (moins de 50) et s'éteint quand il fait jour. Le programme doit surveiller la lumière en continu.",
-    indice: "Utilise « répéter indéfiniment » avec un bloc « si la lumière est inférieure à 50, alors afficher la lune, sinon effacer l'écran ». Le test change la lumière après le démarrage : il faut donc une boucle.",
+    indice: "Utilisez « répéter indéfiniment » avec un bloc « si la lumière est inférieure à 50, alors afficher la lune, sinon effacer l'écran ». Le test change la lumière après le démarrage : il faut donc une boucle.",
     async tester() {
+      if (!demarrageAvecBoucleInfinie()) {
+        return [{ ok: false, texte: "La veilleuse doit être surveillée en continu : placez une boucle « répéter indéfiniment » dans le script « quand la carte démarre »." }];
+      }
       demarrer();
-      state.light = 80;
-      rendreCapteurs();
-      await pause(650);
-      const jour = matriceVide();
       state.light = 20;
       rendreCapteurs();
-      await pause(900);
-      const nuit = motifEgale(ICONES.moon);
+      const nuit = await attendreStable(() => motifEgale(ICONES.moon), 1200, 5000);
+      state.light = 80;
+      rendreCapteurs();
+      const jour = await attendreStable(() => matriceVide(), 800, 5000);
       return [
-        { ok: jour, texte: jour ? "En plein jour, la matrice reste bien éteinte." : "En plein jour, la matrice devrait rester éteinte : la condition est peut-être inversée." },
-        { ok: nuit, texte: nuit ? "Dans le noir, la lune s'affiche bien." : "Dans le noir, la matrice devrait afficher la lune. Vérifie la boucle « répéter indéfiniment » et la condition." }
+        { ok: nuit, texte: nuit ? "Dans le noir, la lune reste bien affichée." : "Dans le noir, la lune doit s'afficher et rester affichée : vérifiez la boucle et la condition." },
+        { ok: jour, texte: jour ? "En plein jour, la matrice reste bien éteinte." : "En plein jour, la matrice doit s'éteindre : ajoutez le « sinon effacer l'écran »." }
       ];
     }
   },
   {
     titre: "L'alarme de la chaufferie",
     consigne: "Quand la température dépasse 26 °C, la carte affiche un visage triste et envoie « ALERTE » par radio. Sinon, elle affiche un visage content. La surveillance est continue.",
-    indice: "Une boucle « répéter indéfiniment » contient un « si la température est supérieure à 26, alors afficher 🙂 triste + envoyer radio ALERTE, sinon afficher 🙂 content ».",
+    indice: "Une boucle « répéter indéfiniment » contient un « si la température est supérieure à 26, alors afficher un visage triste + envoyer radio ALERTE, sinon afficher un visage content ».",
     async tester() {
-      demarrer();
-      state.temp = 30;
-      rendreCapteurs();
-      await pause(800);
-      const chaud = motifEgale(ICONES.sad) && state.radioSent.includes('ALERTE');
+      if (!demarrageAvecBoucleInfinie()) {
+        return [{ ok: false, texte: "L'alarme doit être surveillée en continu : placez une boucle « répéter indéfiniment » dans le script « quand la carte démarre »." }];
+      }
       state.temp = 20;
       rendreCapteurs();
+      demarrer();
+      const froidInitial = await attendreStable(() => motifEgale(ICONES.smile), 700, 4500);
+      const alerteAFroid = state.radioSent.includes('ALERTE');
+      state.temp = 30;
+      rendreCapteurs();
+      const chaud = await attendreStable(() => motifEgale(ICONES.sad), 500, 4500);
+      const alerteChaud = await attendreJusqua(() => state.radioSent.includes('ALERTE'), 3000);
+      state.temp = 20;
+      rendreCapteurs();
+      const froid = await attendreStable(() => motifEgale(ICONES.smile), 700, 4500);
+      /* Une alerte peut être partie juste avant que la température baisse :
+         on la laisse s'écouler, puis on vérifie qu'aucune nouvelle alerte ne
+         part alors que la température est froide et stable. */
+      const avant = state.radioSent.length;
       await pause(800);
-      const froid = motifEgale(ICONES.smile);
+      const pasNouvelleAlerte = !state.radioSent.slice(avant).includes('ALERTE');
       return [
-        { ok: chaud, texte: chaud ? "À 30 °C, le visage triste et le message ALERTE sont bien produits." : "À 30 °C, il faut à la fois le visage triste et l'envoi radio « ALERTE »." },
-        { ok: froid, texte: froid ? "À 20 °C, le visage content s'affiche bien." : "À 20 °C, la matrice devrait afficher un visage content : vérifie le « sinon »." }
+        { ok: froidInitial && !alerteAFroid, texte: froidInitial && !alerteAFroid ? "À 20 °C, le visage content s'affiche et aucune alerte n'est envoyée." : "À 20 °C, le visage content doit s'afficher et aucune alerte ne doit partir : l'envoi doit être dans la branche « température supérieure à 26 »." },
+        { ok: chaud && alerteChaud, texte: chaud && alerteChaud ? "À 30 °C, le visage triste et le message ALERTE sont bien produits." : "À 30 °C, il faut à la fois le visage triste et l'envoi radio « ALERTE »." },
+        { ok: froid && pasNouvelleAlerte, texte: froid && pasNouvelleAlerte ? "À 20 °C de nouveau, le visage content revient et l'alerte cesse." : "À 20 °C de nouveau, le visage content doit revenir et l'alerte doit cesser." }
       ];
     }
   },
   {
     titre: 'La télécommande du volet',
     consigne: "Quand la carte reçoit « OUVRE », le servo P8 tourne à 90° et la LED P2 s'allume. Quand elle reçoit « FERME », le servo revient à 0° et la LED s'éteint.",
-    indice: "Crée deux scripts « quand je reçois radio », l'un sur OUVRE, l'autre sur FERME. Ajoute les blocs servo et LED dans le bon ordre.",
+    indice: "Créez deux scripts « quand je reçois radio », l'un sur OUVRE, l'autre sur FERME. Ajoutez les blocs servo et LED dans le bon ordre.",
     async tester() {
-      demarrer();
+      /* Aucun script de démarrage : seuls les scripts radio doivent agir.
+         Pour FERME, on part volontairement d'un volet ouvert : un programme
+         sans script FERME resterait ouvert et échouerait. */
+      demarrerSansStart();
+      await pause(80);
+      const repos = Number(state.servo) === 0 && state.led === false;
       envoyerRadio('OUVRE');
-      await pause(650);
-      const ouvert = Number(state.servo) === 90 && state.led === true;
+      const ouvert = await attendreStable(() => Number(state.servo) === 90 && state.led === true, 250, 2500);
+
+      demarrerSansStart();
+      state.servo = 90;
+      state.led = true;
+      rendreSorties();
       envoyerRadio('FERME');
-      await pause(650);
-      const ferme = Number(state.servo) === 0 && state.led === false;
+      const ferme = await attendreStable(() => Number(state.servo) === 0 && state.led === false, 250, 2500);
       return [
-        { ok: ouvert, texte: ouvert ? "Sur « OUVRE », le servo va à 90° et la LED s'allume." : "Sur « OUVRE », le servo doit aller à 90° et la LED doit s'allumer." },
-        { ok: ferme, texte: ferme ? "Sur « FERME », le servo revient à 0° et la LED s'éteint." : "Sur « FERME », le servo doit revenir à 0° et la LED doit s'éteindre." }
+        { ok: repos && ouvert, texte: repos && ouvert ? "Sur « OUVRE », le servo va à 90° et la LED s'allume." : "Sur « OUVRE », le servo doit passer de 0° à 90° et la LED s'allumer." },
+        { ok: ferme, texte: ferme ? "Sur « FERME », le servo revient à 0° et la LED s'éteint." : "Sur « FERME », le servo doit revenir à 0° et la LED s'éteindre : vérifiez le second script radio." }
       ];
     }
   }
@@ -1228,19 +1385,25 @@ function rendreMissionDetail() {
   const index = state.missionIndex;
   const mission = MISSIONS[index];
   const resultats = state.resultatsMission[index] || [];
-  const succes = state.missionsDone[index];
-  const boutonSuivante = succes && index < MISSIONS.length - 1
+  const acquis = state.missionsDone[index];
+  const reussieMaintenant = resultats.length ? resultats.every(r => r.ok) : acquis;
+  const boutonSuivante = acquis && index < MISSIONS.length - 1
     ? `<button type="button" class="bouton bouton-principal marge-haut" onclick="selectionnerMission(${index + 1})">Mission suivante →</button>`
     : '';
-  const boutonFin = succes && index === MISSIONS.length - 1
-    ? '<p class="message-atelier ok">🎉 Les cinq missions sont réussies : tu sais programmer les entrées, les sorties, les conditions et la radio du micro:bit.</p>'
+  const boutonFin = acquis && index === MISSIONS.length - 1
+    ? '<p class="message-atelier ok">🎉 Les cinq missions sont réussies : vous savez programmer les entrées, les sorties, les conditions et la radio du micro:bit.</p>'
     : '';
+  const messageEtat = state.testEnCours
+    ? 'Vérification en cours…'
+    : (reussieMaintenant && acquis
+      ? '✅ Mission réussie.'
+      : (resultats.length ? '❌ Cette vérification échoue : corrigez le programme et réessayez.' : ''));
   cible.innerHTML = `
     <h3>Mission ${index + 1} — ${mission.titre}</h3>
     <p>${mission.consigne}</p>
     <details><summary>💡 Indice</summary><p>${mission.indice}</p></details>
     <button type="button" class="bouton bouton-principal" id="btn-verifier" onclick="verifierMission(${index})"${state.testEnCours ? ' disabled' : ''}>Vérifier ma mission</button>
-    <p class="message-atelier ${succes ? 'ok' : ''}" role="status" aria-live="polite">${state.testEnCours ? 'Vérification en cours…' : (succes ? '✅ Mission réussie.' : '')}</p>
+    <p class="message-atelier ${reussieMaintenant && acquis ? 'ok' : ''}">${messageEtat}</p>
     ${resultats.length ? `<ul class="resultats">${resultats.map(r => `<li class="${r.ok ? 'ok' : 'ko'}">${r.ok ? '✅' : '❌'} ${r.texte}</li>`).join('')}</ul>` : ''}
     ${boutonSuivante}${boutonFin}
   `;
@@ -1269,7 +1432,7 @@ async function verifierMission(index) {
     etapes = await MISSIONS[index].tester();
   } catch (erreur) {
     console.error(erreur);
-    etapes = [{ ok: false, texte: "Le programme n'a pas pu être exécuté : vérifie qu'il ne contient pas de bloc vide." }];
+    etapes = [{ ok: false, texte: "Le programme n'a pas pu être exécuté : vérifiez qu'il ne contient pas de bloc vide." }];
   }
   stopRun();
   state.testEnCours = false;
@@ -1278,6 +1441,9 @@ async function verifierMission(index) {
   if (ok) state.missionsDone[index] = true;
   rendreMissions();
   rendreMissionDetail();
+  annoncer(ok
+    ? `Mission ${index + 1} réussie.`
+    : `Mission ${index + 1} non réussie : ${etapes.filter(e => !e.ok).map(e => e.texte).join(' ')}`);
   return { ok: ok, etapes: etapes };
 }
 
@@ -1323,6 +1489,14 @@ function chargerProgramme(brut) {
   resetSorties();
 }
 
+function effacerProgramme() {
+  stopRun();
+  state.scripts = [];
+  state.active = null;
+  ajouterScript('start');
+  resetSorties();
+}
+
 function reinitialiser() {
   stopRun();
   state.scripts = [];
@@ -1342,6 +1516,8 @@ function reinitialiser() {
 
 /* ── Branchements ───────────────────────────────────────────────────────── */
 function brancher() {
+  const retour = document.querySelector('.retour');
+  if (retour && window.parent === window) retour.hidden = false;
   rendrePalette();
   rendreMatrice();
   rendreCapteurs();
@@ -1352,13 +1528,14 @@ function brancher() {
 
   $('#btn-executer').addEventListener('click', () => demarrer());
   $('#btn-arreter').addEventListener('click', () => stopRun());
-  $('#btn-effacer').addEventListener('click', () => {
-    if (state.scripts.length || state.missionsDone.some(Boolean)) reinitialiser();
-    else reinitialiser();
-  });
+  $('#btn-effacer').addEventListener('click', () => effacerProgramme());
+  const boutonReinitialiser = $('#btn-reinitialiser');
+  if (boutonReinitialiser) boutonReinitialiser.addEventListener('click', () => reinitialiser());
 
   $('#btn-a').addEventListener('click', () => presserBouton('A'));
   $('#btn-b').addEventListener('click', () => presserBouton('B'));
+  const boutonSecouer = $('#btn-secouer');
+  if (boutonSecouer) boutonSecouer.addEventListener('click', () => secouer());
 
   $('#curseur-lumiere').addEventListener('input', evenement => {
     state.light = Number(evenement.target.value);
@@ -1378,6 +1555,11 @@ function brancher() {
   });
 }
 
+function annoncer(texte) {
+  const zone = document.getElementById('annonce-atelier');
+  if (zone) zone.textContent = texte || '';
+}
+
 /* API minimale, utilisée par le vérificateur et le professeur. */
 window.ATELIER = {
   etat: () => ({
@@ -1389,9 +1571,13 @@ window.ATELIER = {
     servo: state.servo,
     radio: state.radioSent.slice()
   }),
-  charger: chargerProgramme,
-  exemple: index => JSON.parse(JSON.stringify(EXEMPLES[index])),
-  verifier: index => verifierMission(index),
+  charger: programme => chargerProgramme(Array.isArray(programme) ? programme : []),
+  exemple: index => (Number.isInteger(index) && EXEMPLES[index])
+    ? JSON.parse(JSON.stringify(EXEMPLES[index]))
+    : null,
+  verifier: index => (Number.isInteger(index) && MISSIONS[index])
+    ? verifierMission(index)
+    : Promise.resolve({ ok: false, etapes: [{ ok: false, texte: 'Mission inconnue.' }] }),
   missions: MISSIONS.map(m => m.titre),
   reinitialiser: reinitialiser
 };
