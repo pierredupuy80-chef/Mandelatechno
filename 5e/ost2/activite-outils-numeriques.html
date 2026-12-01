@@ -637,6 +637,73 @@
         }
 
         /* ============================================
+           CHAÎNE-GLOSSAIRE — tuiles indépendantes qui se déplient
+           (n2.chaine.disposition = "glossaire")
+           ============================================ */
+        /* Pas de flèches : les grandeurs ne forment pas une suite. Une grille
+           garde la présentation en cadres ; `align-items: start` évite que
+           toutes les tuiles de la rangée grandissent avec celle qu'on ouvre. */
+        .chaine-interactive.chaine-glossaire {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            align-items: start;
+            justify-content: stretch;
+        }
+
+        .chaine-glossaire .element-chaine {
+            min-width: 0;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: flex-start;
+            text-align: left;
+            transition: background-color .2s ease, border-color .2s ease;
+        }
+
+        .chaine-glossaire .element-chaine:hover {
+            background-color: white;
+            color: var(--couleur-texte);
+            transform: none;
+        }
+
+        .chaine-glossaire .element-chaine.revele {
+            background-color: #f4f8fc;
+            color: var(--couleur-texte);
+            border-color: var(--couleur-secondaire);
+            cursor: default;
+        }
+
+        .chaine-glossaire .element-chaine .info-element {
+            display: none;
+            width: 100%;
+            margin-top: var(--espacement-sm);
+            padding-top: var(--espacement-sm);
+            background: transparent;
+            border: 0;
+            border-top: 1px solid #dce3ed;
+            border-radius: 0;
+            box-shadow: none;
+            text-align: left;
+        }
+
+        .chaine-glossaire .element-chaine.revele .info-element {
+            display: block;
+        }
+
+        .chaine-glossaire .unite-element {
+            display: block;
+            color: var(--couleur-secondaire);
+            margin-bottom: var(--espacement-xs);
+        }
+
+        html[data-theme="sombre"] .chaine-glossaire .element-chaine:hover {
+            background-color: #1c2534;
+        }
+
+        html[data-theme="sombre"] .chaine-glossaire .element-chaine.revele {
+            background-color: #16202e;
+        }
+
+        /* ============================================
            CHAÎNE EN ÉTOILE — SCHÉMA RADIAL DU N2
            ============================================ */
         /* Le gabarit aligne par défaut les constituants en file indienne : le
@@ -3533,6 +3600,23 @@
             margin-top: 1.25rem;
         }
 
+        /* Glossaire replié d'un atelier : mêmes classes que le glossaire du
+           N1, avec une cible tactile de 44 px sur le volet. */
+        .atelier-glossaire {
+            margin: .85rem 0 .25rem;
+        }
+
+        .atelier-glossaire > summary {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            min-height: var(--hauteur-cible-min);
+        }
+
+        .atelier-glossaire[open] > summary {
+            margin-bottom: var(--espacement-sm);
+        }
+
         .atelier-carte h3 {
             margin: 0 0 .35rem;
             font-size: 1.05rem;
@@ -6004,6 +6088,11 @@
         /* SAUVEGARDE:CSS-FIN */
 
     </style>
+    <!-- AMBIANCE:DEBUT (feuille d'ambiance injectée par personnaliser.py depuis
+         metadata.ambiance ; le bloc reste vide quand aucune ambiance n'est
+         demandée. Aucune image : uniquement des dégradés et motifs CSS.) -->
+    <style id="ambiance-activite"></style>
+    <!-- AMBIANCE:FIN -->
 </head>
 <body>
     <!-- Skip link pour accessibilité -->
@@ -6156,7 +6245,7 @@
             <section id="contenu-n1-intro" class="contenu-onglet actif" role="tabpanel" aria-labelledby="onglet-n1-intro">
                 <div class="carte-contenu">
                     <h2>Niveau 1 : Comprendre les bases</h2>
-                    <p>Commencez par observer ces vidéos pour comprendre les concepts fondamentaux.</p>
+                    <p>Regarde les trois vidéos, lis le glossaire des mots, puis réponds au quiz : les réponses s'y trouvent.</p>
                     
                     <h3>Vidéos à regarder</h3>
                     <div class="ressources-video">
@@ -6223,38 +6312,58 @@
                                 <dd>Organisation en branches des dossiers et des sous-dossiers, du dossier racine jusqu'aux derniers fichiers.</dd>
                             </div>
                             <div class="glossaire-entree" data-ost-id="n1-glossaire-4">
+                                <dt>Mémoire vive</dt>
+                                <dd>Mémoire de travail de l'ordinateur, effacée quand il s'éteint : un document non enregistré y disparaît.</dd>
+                            </div>
+                            <div class="glossaire-entree" data-ost-id="n1-glossaire-5">
                                 <dt>Extension</dt>
                                 <dd>Fin du nom d'un fichier, après le point, qui indique son format (ex. .jpg pour une image, .mp3 pour un son).</dd>
                             </div>
-                            <div class="glossaire-entree" data-ost-id="n1-glossaire-5">
+                            <div class="glossaire-entree" data-ost-id="n1-glossaire-6">
                                 <dt>Format</dt>
                                 <dd>Façon dont les informations sont codées dans un fichier ; elle dépend du contenu : texte, image, données, son ou vidéo.</dd>
                             </div>
-                            <div class="glossaire-entree" data-ost-id="n1-glossaire-6">
-                                <dt>PDF</dt>
-                                <dd>Format de document (Portable Document Format) qui garde la même mise en page partout : il se lit sans pouvoir être modifié.</dd>
-                            </div>
                             <div class="glossaire-entree" data-ost-id="n1-glossaire-7">
+                                <dt>PDF</dt>
+                                <dd>Format de document (Portable Document Format) qui garde la même mise en page partout : le lecteur ne peut pas la modifier par mégarde.</dd>
+                            </div>
+                            <div class="glossaire-entree" data-ost-id="n1-glossaire-8">
+                                <dt>Droit d’accès</dt>
+                                <dd>Autorisation donnée à une personne sur un fichier partagé : le lire seulement, ou aussi le modifier et le supprimer.</dd>
+                            </div>
+                            <div class="glossaire-entree" data-ost-id="n1-glossaire-9">
                                 <dt>Sauvegarde</dt>
                                 <dd>Copie de sécurité d'un fichier, gardée sur un second support : clé USB, disque dur externe ou cloud.</dd>
                             </div>
-                            <div class="glossaire-entree" data-ost-id="n1-glossaire-8">
+                            <div class="glossaire-entree" data-ost-id="n1-glossaire-10">
+                                <dt>Mégaoctet (Mo)</dt>
+                                <dd>Unité de taille d'un fichier : 1 Mo vaut environ un million d'octets ; une photo pèse quelques Mo, une vidéo beaucoup plus.</dd>
+                            </div>
+                            <div class="glossaire-entree" data-ost-id="n1-glossaire-11">
                                 <dt>Cloud</dt>
                                 <dd>Espace de stockage en ligne, sur des serveurs distants, accessible depuis n'importe quel appareil connecté à Internet.</dd>
                             </div>
-                            <div class="glossaire-entree" data-ost-id="n1-glossaire-9">
-                                <dt>Mot de passe</dt>
-                                <dd>Code secret qui protège un compte ; il faut 8 caractères minimum en mélangeant majuscules, minuscules, chiffres et symboles.</dd>
+                            <div class="glossaire-entree" data-ost-id="n1-glossaire-12">
+                                <dt>Webmail</dt>
+                                <dd>Messagerie consultée dans un navigateur, sans logiciel installé ; elle impose souvent une taille maximale de pièce jointe.</dd>
                             </div>
-                            <div class="glossaire-entree" data-ost-id="n1-glossaire-10">
+                            <div class="glossaire-entree" data-ost-id="n1-glossaire-13">
+                                <dt>Pièce jointe</dt>
+                                <dd>Fichier ajouté à un message électronique : on vérifie son format et sa taille avant d'envoyer.</dd>
+                            </div>
+                            <div class="glossaire-entree" data-ost-id="n1-glossaire-14">
+                                <dt>Mot de passe</dt>
+                                <dd>Code secret qui protège un compte ; la CNIL recommande 12 caractères minimum (ou une phrase de passe de plusieurs mots), différents pour chaque compte.</dd>
+                            </div>
+                            <div class="glossaire-entree" data-ost-id="n1-glossaire-15">
                                 <dt>Donnée personnelle</dt>
                                 <dd>Information qui permet d'identifier une personne : nom, photo, adresse, numéro de téléphone…</dd>
                             </div>
-                            <div class="glossaire-entree" data-ost-id="n1-glossaire-11">
+                            <div class="glossaire-entree" data-ost-id="n1-glossaire-16">
                                 <dt>Phishing (hameçonnage)</dt>
                                 <dd>Technique qui vole des informations en imitant un site ou un service de confiance par un faux message ou un faux email.</dd>
                             </div>
-                            <div class="glossaire-entree" data-ost-id="n1-glossaire-12">
+                            <div class="glossaire-entree" data-ost-id="n1-glossaire-17">
                                 <dt>Cyberharcèlement</dt>
                                 <dd>Harcèlement répété via les outils numériques ; on garde les preuves, on signale, on en parle à un adulte et on peut appeler le 3018.</dd>
                             </div>
@@ -6296,7 +6405,7 @@
                             <div class="feedback-reponse" role="alert"></div>
                         </div>
 
-                        <div class="question-quiz" data-ost-id="n1-quiz-q2" data-question="2" data-explication=".jpg (JPEG) est un format d'image compressé très utilisé pour les photos. .docx = texte, .mp3 = son, .xlsx = tableur.">
+                        <div class="question-quiz" data-ost-id="n1-quiz-q2" data-question="2" data-explication=".jpg (JPEG) est un format d'image compressé très utilisé pour les photos ; .docx est un document texte et .mp3 un fichier son.">
                             <p>2. Quel format est adapté pour une photo ?</p>
                             <div class="options-reponse" role="radiogroup">
                                 
@@ -6338,7 +6447,7 @@
                                     <span>Pour remplir le disque dur</span>
                                 </div>
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="b" data-ost-id="n1-quiz-q4-optb">
-                                    <span>Au cas où l'ordinateur tombe en panne ou soit perdu</span>
+                                    <span>Parce que l'ordinateur peut tomber en panne ou être perdu</span>
                                 </div>
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="c" data-ost-id="n1-quiz-q4-optc">
                                     <span>Pour ralentir l'ordinateur</span>
@@ -6364,8 +6473,8 @@
                             <div class="feedback-reponse" role="alert"></div>
                         </div>
 
-                        <div class="question-quiz" data-ost-id="n1-quiz-q6" data-question="6" data-explication="Un mot de passe doit contenir au minimum 8 caractères, idéalement 12, avec majuscules, minuscules, chiffres et symboles.">
-                            <p>6. Quelle est la longueur MINIMALE recommandée pour un mot de passe ?</p>
+                        <div class="question-quiz" data-ost-id="n1-quiz-q6" data-question="6" data-explication="La CNIL recommande au moins 12 caractères, ou une phrase de passe de plusieurs mots : plus le mot de passe est long, plus il est long à deviner pour un programme. Huit caractères étaient l'ancien minimum : ce n'est plus suffisant aujourd'hui.">
+                            <p>6. Quelle est la longueur minimale recommandée aujourd'hui pour un mot de passe ?</p>
                             <div class="options-reponse" role="radiogroup">
                                 
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="a" data-ost-id="n1-quiz-q6-opta">
@@ -6489,7 +6598,7 @@
                             2. Enregistrer : nom et format
                             <div class="info-element">
                                 <strong>Description détaillée :</strong>
-                                <p>Enregistrer, c'est écrire le fichier sur le disque. Le logiciel demande deux choses : un nom sans point (l'extension sera posée par le format choisi) et un format adapté au contenu — .jpg pour une photo, .txt ou .odt pour du texte, .csv ou .xlsx pour un tableau de mesures, .mp3 pour un son, .mp4 pour une vidéo. Attention : renommer l'extension à la main ne convertit rien, le fichier devient illisible.</p>
+                                <p>Enregistrer, c'est écrire le fichier sur le disque. Le logiciel demande deux choses : un nom sans point (l'extension sera posée par le format choisi) et un format adapté au contenu — .jpg pour une photo, .txt ou .odt pour du texte, .csv ou .xlsx pour un tableau de mesures, .mp3 pour un son, .mp4 pour une vidéo. Attention : renommer l'extension à la main ne convertit rien — le fichier s'ouvre alors mal, ou plus du tout : il faut rétablir la bonne extension, pas en changer.</p>
                             </div>
                         </div>
                         <span class="fleuve-chaine" aria-hidden="true">→</span>
@@ -6537,9 +6646,9 @@
 
                     <article class="atelier-carte" data-ost-bloc="n2-atelier-raccourcis-et-noms" data-type="nommage" data-atelier="raccourcis-et-noms" aria-labelledby="atelier-titre-raccourcis-et-noms">
                         <h3 id="atelier-titre-raccourcis-et-noms">⌨️ Atelier 1 — Les raccourcis clavier et le nom des fichiers</h3>
-                        <p class="atelier-consigne">Lis les raccourcis, puis tape un nom pour chacun des cinq fichiers. N'écris pas l'extension : le format affiché s'en charge.</p>
+                        <p class="atelier-consigne">Tape un nom pour chacun des cinq fichiers. Le format affiché pose l'extension : ne l'écris pas dans le nom.</p>
                         <h4>Les raccourcis à connaître</h4>
-                        <p class="atelier-aide-raccourcis">Sur un clavier de PC. Sur un Mac, on remplace Ctrl par Cmd (⌘).</p>
+                        <p class="atelier-aide-raccourcis">Sur un clavier de PC ; sur un Mac, on remplace Ctrl par Cmd (⌘). Un bon nom décrit le contenu du fichier, sans espace ni accent : sortie_musee, pas img_4567.</p>
                         <ul class="atelier-raccourcis">
                             <li class="atelier-raccourci">
                                 <kbd>Ctrl + C</kbd>
@@ -6670,7 +6779,7 @@
 
                     <article class="atelier-carte" data-ost-bloc="n2-atelier-organise-les-fichiers" data-type="liaison" data-atelier="organise-les-fichiers" data-liens="[{&quot;de&quot;: &quot;photo-vacances&quot;, &quot;vers&quot;: &quot;images&quot;, &quot;pourquoi&quot;: &quot;L'extension .jpg est celle d'une image : la photo se range avec les autres images.&quot;}, {&quot;de&quot;: &quot;selfie&quot;, &quot;vers&quot;: &quot;images&quot;, &quot;pourquoi&quot;: &quot;L'extension .png est aussi celle d'une image : ce fichier va avec les photos.&quot;}, {&quot;de&quot;: &quot;devoir-maths&quot;, &quot;vers&quot;: &quot;documents&quot;, &quot;pourquoi&quot;: &quot;Un document de traitement de texte (.docx) est un travail écrit : il se range avec les documents.&quot;}, {&quot;de&quot;: &quot;presentation-hist&quot;, &quot;vers&quot;: &quot;documents&quot;, &quot;pourquoi&quot;: &quot;Un .pdf est un document à lire : il va avec les travaux écrits.&quot;}, {&quot;de&quot;: &quot;recette-gateau&quot;, &quot;vers&quot;: &quot;documents&quot;, &quot;pourquoi&quot;: &quot;Un fichier texte (.txt) est un écrit : il se range avec les documents.&quot;}, {&quot;de&quot;: &quot;musique-ete&quot;, &quot;vers&quot;: &quot;musique&quot;, &quot;pourquoi&quot;: &quot;L'extension .mp3 désigne un fichier son : il rejoint la musique.&quot;}, {&quot;de&quot;: &quot;film-anniversaire&quot;, &quot;vers&quot;: &quot;videos&quot;, &quot;pourquoi&quot;: &quot;L'extension .mp4 désigne une vidéo : elle va dans le dossier des vidéos.&quot;}]" data-messages="{&quot;selection&quot;: &quot;{nom} est choisi. Clique maintenant le dossier dans lequel il se range.&quot;, &quot;annulation&quot;: &quot;Sélection annulée.&quot;, &quot;refus&quot;: &quot;❌ {a} ne se range pas dans {b} : regarde son extension, elle dit ce que contient le fichier.&quot;, &quot;dejaRelies&quot;: &quot;Ce fichier est déjà rangé dans ce dossier.&quot;, &quot;liaison&quot;: &quot;✅ Rangé : {a} → {b}. Il reste {reste} fichier(s) à ranger.&quot;, &quot;complet&quot;: &quot;🎉 Tous les fichiers sont rangés : {total} rangements effectués.&quot;, &quot;verifierComplet&quot;: &quot;🎉 Rangement complet : les {total} fichiers sont dans leurs dossiers.&quot;, &quot;incomplet&quot;: &quot;Il reste des fichiers à ranger : {faits} sur {total}. Clique un fichier, puis son dossier.&quot;, &quot;verrouille&quot;: &quot;Tout est déjà rangé : clique « Vérifier mes rangements ».&quot;, &quot;compteurComplet&quot;: &quot;Tous les fichiers sont rangés.&quot;, &quot;aucunFil&quot;: &quot;aucun rangement&quot;, &quot;unFil&quot;: &quot;{n} rangement&quot;, &quot;desFils&quot;: &quot;{n} rangements&quot;}" aria-labelledby="atelier-titre-organise-les-fichiers">
                         <h3 id="atelier-titre-organise-les-fichiers">🗂️ Atelier 2 — Range chaque fichier dans son dossier</h3>
-                        <p class="atelier-consigne">Clique un fichier, puis le dossier dans lequel il se range. Chaque rangement juste s'inscrit avec sa raison ; un rangement impossible est refusé tout de suite.</p>
+                        <p class="atelier-consigne">Clique sur un fichier, puis sur le dossier où il se range.</p>
                         <div class="atelier-reseau" role="group" aria-label="Fichiers à ranger">
                             <button type="button" class="reseau-appareil" data-appareil="photo-vacances" aria-pressed="false" onclick="reseauChoisirAppareil(this)">
                                 <span class="reseau-icone" aria-hidden="true">🖼️</span>
@@ -6754,10 +6863,7 @@
                     <article class="atelier-carte" data-ost-bloc="n2-atelier-bons-reflexes-numeriques" data-type="commandes" data-atelier="bons-reflexes-numeriques" aria-labelledby="atelier-titre-bons-reflexes-numeriques">
                         <h3 id="atelier-titre-bons-reflexes-numeriques">🛡️ Atelier 3 — Les bons réflexes numériques</h3>
                         <p class="atelier-consigne">Lis la situation, puis clique le geste qui est le bon réflexe.</p>
-                        <div class="atelier-drone-cadre" aria-hidden="true">
-                            <svg class="atelier-drone" viewBox="0 0 160 100" aria-hidden="true" focusable="false"><ellipse cx="80" cy="64" rx="26" ry="13" fill="#3a6ea5"></ellipse><rect x="44" y="60" width="72" height="6" rx="3" fill="#7a8b9c"></rect><line x1="54" y1="58" x2="30" y2="34" stroke="#7a8b9c" stroke-width="5" stroke-linecap="round"></line><line x1="106" y1="58" x2="130" y2="34" stroke="#7a8b9c" stroke-width="5" stroke-linecap="round"></line><ellipse cx="26" cy="31" rx="18" ry="4" fill="#2e74b5"></ellipse><ellipse cx="134" cy="31" rx="18" ry="4" fill="#2e74b5"></ellipse><circle cx="80" cy="54" r="6" fill="#f0b400"></circle></svg>
-                        </div>
-                        <h4>Les commandes du pilote</h4>
+                        <h4>Les gestes possibles</h4>
                         <ul class="atelier-legende">
                             <li><strong>🔍 Vérifier l'expéditeur avant de cliquer</strong> : Contrôler l'adresse de l'expéditeur et du site, puis passer par le site officiel.</li>
                             <li><strong>🧑‍🏫 Garder les preuves et en parler à un adulte</strong> : Capturer l'écran, ne pas répondre, signaler et prévenir un adulte de confiance.</li>
@@ -6969,15 +7075,15 @@
             <section id="contenu-n3-enigme" class="contenu-onglet" role="tabpanel" aria-labelledby="onglet-n3-enigme">
                 <div class="carte-contenu">
                     <h2>Niveau 3 : Répondre à la problématique</h2>
-                    <p>Observez le mail fictif ci-dessous : il montre la pièce jointe que Leïa a préparée et les règles affichées par le webmail.</p>
+                    <p>Observe le mail fictif ci-dessous : il montre la pièce jointe que Leïa a préparée et les règles affichées par le webmail.</p>
 
                     <div class="enigme-conteneur">
                         <h3>❓ La problématique</h3>
-                        <p><strong>Problématique :</strong> Leïa doit rendre son travail de technologie à M. Diallo par le webmail du collège. Elle a bien envoyé son message, mais le professeur répond qu'il n'a reçu aucun travail. Pourtant, Leïa avait choisi son fichier et vu le message partir. Lisez le mail ci-dessous, puis expliquez ce qui s'est passé et ce que Leïa doit faire.</p>
+                        <p><strong>Problématique :</strong> Leïa doit rendre son travail de technologie à M. Diallo par le webmail du collège. Elle a scanné sa feuille, puis elle a envoyé son message. Le professeur répond qu'il n'a reçu aucun travail. Pourtant, Leïa avait choisi son fichier et vu le message partir. Lis le mail ci-dessous, puis explique ce qui s'est passé et ce que Leïa doit faire.</p>
                     </div>
 
                     <h3>Le mail de Leïa</h3>
-                    <p>Observez la pièce jointe et les règles du webmail, puis répondez aux deux questions.</p>
+                    <p>Observe la pièce jointe et les règles du webmail, puis réponds aux deux questions.</p>
                     
                     <div class="zone-exploration">
 
@@ -7012,25 +7118,27 @@
 
                     </div>
 
+
+
                     <div class="solution-enigme marge-haut">
                         <h3>Vos réponses</h3>
                         <p>Remplissez les deux cadres ci-dessous : le premier expose ce que vous avez constaté, le second ce que vous proposez de faire.</p>
 
                         <div class="cadre-reponse">
                             <h4><span class="numero-cadre" aria-hidden="true">1</span> Mon diagnostic</h4>
-                            <p class="consigne-cadre" id="consigne-diagnostic">Après avoir lu le mail et les règles du webmail, indiquez pourquoi le travail de Leïa n'est pas arrivé chez le professeur.</p>
+                            <p class="consigne-cadre" id="consigne-diagnostic">Après avoir lu le mail et les règles du webmail, indique pourquoi le travail de Leïa n'est pas arrivé chez le professeur.</p>
                             <textarea 
                                 id="diagnostic-eleve" 
-                                placeholder="Expliquez ce qui a empêché la pièce jointe d'arriver, en citant la taille et le format…"
+                                placeholder="Explique ce qui a empêché la pièce jointe d'arriver, en citant la taille et le format…"
                                 aria-label="Votre diagnostic du problème"></textarea>
                         </div>
 
                         <div class="cadre-reponse">
                             <h4><span class="numero-cadre" aria-hidden="true">2</span> Ma proposition de solution</h4>
-                            <p class="consigne-cadre" id="consigne-solution">Proposez ce que Leïa doit faire pour que son travail arrive, en respectant les règles du webmail.</p>
+                            <p class="consigne-cadre" id="consigne-solution">Propose ce que Leïa doit faire pour que son travail arrive, en respectant les règles du webmail.</p>
                             <textarea 
                                 id="solution-eleve" 
-                                placeholder="Décrivez les manipulations (format, taille) et ce que Leïa doit vérifier avant de renvoyer…"
+                                placeholder="Décris les manipulations (format, taille) et ce que Leïa doit vérifier avant de renvoyer…"
                                 aria-label="Votre proposition de solution"></textarea>
                         </div>
 
@@ -7065,20 +7173,20 @@
             <section id="contenu-n4-probleme" class="contenu-onglet" role="tabpanel" aria-labelledby="onglet-n4-probleme">
                 <div class="carte-contenu">
                     <h2>Niveau 4 : Concevoir votre solution</h2>
-                    <p>Plusieurs organisations se défendent : il n'y a pas une seule bonne arborescence. Construisez la vôtre, vérifiez qu'elle respecte les règles, puis expliquez vos choix.</p>
+                    <p>Plusieurs organisations se défendent : il n'y a pas une seule bonne arborescence. Construis la tienne, vérifie qu'elle respecte les règles, puis explique tes choix.</p>
 
                     <div class="probleme-ouvert">
                         <h3>🎯 Le défi</h3>
-                        <p><strong>Situation :</strong> Le disque de Leïa est en fouillis : ses photos, ses devoirs et ses vidéos sont tous au même endroit. Créez une arborescence de dossiers pour qu'elle retrouve chaque fichier rapidement.</p>
+                        <p><strong>Situation :</strong> Le disque de Leïa est en fouillis : ses photos, ses devoirs et ses vidéos sont tous au même endroit. Crée une arborescence de dossiers pour qu'elle retrouve chaque fichier rapidement.</p>
                     </div>
 
-                    <h3>Construisez votre arborescence</h3>
+                    <h3>Construis ton arborescence</h3>
 
 
                     <!-- ARBORESCENCE-N4 : DEBUT -->
 
                         <div class="arborescence-n4" id="arborescence-n4" data-ost-id="n4-arborescence" data-conception-atelier="arborescence" data-atelier-valide="0" data-conception-consigne="Construisez et vérifiez votre arborescence avant de finaliser : nommez les trois dossiers, ajoutez au moins deux sous-dossiers et rangez tous les fichiers.">
-                            <p>Nommez les trois dossiers, ajoutez au moins deux sous-dossiers, puis rangez chaque fichier dans le dossier qui lui convient. Plusieurs classements sont possibles.</p>
+                            <p>Nomme les trois dossiers. Ajoute au moins deux sous-dossiers. Range ensuite chaque fichier dans le dossier qui lui convient : plusieurs classements sont possibles.</p>
                             <div class="arbre-cadre" role="group" aria-label="Arborescence de dossiers à construire">
                                 <div class="arbre-racine">
                                     <span class="arbre-icone" aria-hidden="true">📁</span>
@@ -7209,8 +7317,8 @@
                                 </ul>
                             </div>
                             <div class="etape-conception">
-                                <h4>Expliquez votre classement</h4>
-                                <p>Pourquoi votre arborescence permet-elle de retrouver rapidement un fichier ? Appuyez-vous sur vos catégories et vos sous-dossiers.</p>
+                                <h4>Explique ton classement</h4>
+                                <p>Pourquoi ton arborescence permet-elle de retrouver rapidement un fichier ? Appuie-toi sur tes catégories et tes sous-dossiers.</p>
                                 <textarea id="solution-choisie" data-conception-texte data-min="30" placeholder="J'ai créé un dossier … pour … ; le sous-dossier … sert à …" aria-label="Justification de l'arborescence"></textarea>
                             </div>
                             <div class="arbre-actions">
@@ -7218,10 +7326,11 @@
                                 <button type="button" class="bouton-action secondaire" onclick="n4ReinitialiserArborescence()">Tout effacer</button>
                             </div>
                             <p class="atelier-retour" data-role="retour-arborescence" role="status" aria-live="polite"></p>
-                            <p class="atelier-explication cache" data-role="explication-arborescence">Une arborescence efficace part d'une racine, se divise en dossiers nommés clairement et comporte au moins deux sous-dossiers. Chaque fichier a sa place et aucun dossier ne reste vide : c'est ce qui permet de retrouver un document sans fouiller. Il n'y a pas un seul classement juste : ce qui compte est que vos catégories soient compréhensibles et que vous puissiez expliquer votre choix.</p>
+                            <p class="atelier-explication cache" data-role="explication-arborescence">Une arborescence efficace part d'une racine, se divise en dossiers nommés clairement et comporte au moins deux sous-dossiers. Chaque fichier a sa place et aucun dossier ne reste vide : c'est ce qui permet de retrouver un document sans fouiller. Il n'y a pas un seul classement juste : ce qui compte est que tes catégories soient compréhensibles et que tu puisses expliquer ton choix.</p>
                         </div>
 
                     <!-- ARBORESCENCE-N4 : FIN -->
+
 
 
 
@@ -7343,7 +7452,7 @@
                             <h3>📖 Les réflexes de protection (Pour aller plus loin)</h3>
                                 <div class="point-cle" data-ost-id="synthese-f5-p1">
                                     <strong>Mot de passe fort :</strong>
-                                    <p>8 caractères minimum, idéalement 12, en mélangeant majuscules, minuscules, chiffres et symboles ; un mot de passe différent par compte.</p>
+                                    <p>12 caractères minimum (recommandation de la CNIL), ou une phrase de passe de plusieurs mots ; un mot de passe différent par compte.</p>
                                 </div>
                                 <div class="point-cle" data-ost-id="synthese-f5-p2">
                                     <strong>Données personnelles et phishing :</strong>
@@ -7382,10 +7491,10 @@
                     <p data-ost-id="bonus-videos-intro">Trois vidéos pour prolonger la séquence : le stockage et le flux des données, la protection de tes données personnelles, puis la cyberviolence.</p>
                     <div class="ressources-video">
                         <article class="carte-video" data-ost-id="bonus-video-1">
-                            <h3>OST1k — Incidences liées au stockage, au flux des données et aux réseaux d'information</h3>
+                            <h3>OST1k — Stockage et flux des données</h3>
                             <iframe
                                 src="https://podeduc.apps.education.fr/video/113232-ost1k-systeme-dinformation-et-stockage-des-donnees-incidences-liees-au-stockage-au-flux-des-donnees-et-aux-reseaux-dinformation/?is_iframe=true"
-                                title="Vidéo : OST1k — Incidences liées au stockage, au flux des données et aux réseaux d'information"
+                                title="Vidéo : OST1k — Stockage et flux des données"
                                 width="100%"
                                 height="315"
                                 frameborder="0"
@@ -7396,10 +7505,10 @@
                             <p class="texte-secondaire">Ce que le stockage et le flux des données impliquent : où vont tes fichiers, ce qui circule sur les réseaux, et les incidences à connaître.</p>
                         </article>
                         <article class="carte-video marge-haut" data-ost-id="bonus-video-2">
-                            <h3>OST1l — Cybersécurité : protection des données personnelles, traces numériques, authentification</h3>
+                            <h3>OST1l — Cybersécurité et données personnelles</h3>
                             <iframe
                                 src="https://podeduc.apps.education.fr/video/113230-ost1l-cybersecurite-protection-des-donnees-personnelles-traces-numeriques-temoins-de-connexion-geolocalisation-identification-authentification-respect-de-la-propriete-intellectuelle/?is_iframe=true"
-                                title="Vidéo : OST1l — Cybersécurité : protection des données personnelles, traces numériques, authentification"
+                                title="Vidéo : OST1l — Cybersécurité et données personnelles"
                                 width="100%"
                                 height="315"
                                 frameborder="0"
@@ -7410,10 +7519,10 @@
                             <p class="texte-secondaire">La protection des données personnelles : traces numériques, témoins de connexion, géolocalisation, identification et authentification.</p>
                         </article>
                         <article class="carte-video marge-haut" data-ost-id="bonus-video-3">
-                            <h3>OST1m — Cyberviolence : usurpation d'identité, usage détourné</h3>
+                            <h3>OST1m — Cyberviolence et usurpation d'identité</h3>
                             <iframe
                                 src="https://podeduc.apps.education.fr/video/113225-ost1m-cyberviolence-usurpation-didentite-usage-detourne/?is_iframe=true"
-                                title="Vidéo : OST1m — Cyberviolence : usurpation d'identité, usage détourné"
+                                title="Vidéo : OST1m — Cyberviolence et usurpation d'identité"
                                 width="100%"
                                 height="315"
                                 frameborder="0"
@@ -7427,23 +7536,24 @@
                 </div>
                 <div class="carte-contenu marge-haut" data-ost-bloc="bonus-activite-externe">
                     <h2>🌴 Des activités proposées par des confrères</h2>
-                    <p data-ost-id="bonus-activite-externe-intro">Après les vidéos, prolongez la séquence avec deux activités proposées par des collègues. Les liens ouvrent leurs sites : le contenu reste chez leurs auteurs.</p>
+                    <p data-ost-id="bonus-activite-externe-intro">Après les vidéos, prolonge la séquence avec deux activités proposées par des collègues. Les liens ouvrent leurs sites : le contenu reste chez leurs auteurs.</p>
                     <article class="carte-jeu marge-haut" data-ost-id="bonus-activite-externe-1">
                         <h3>Le grand rangement — Colbi Techno</h3>
-                        <p>Kéziah doit retrouver son devoir avant la fermeture du collège : 13 écrans et 5 quiz et jeux pour classer, stocker et protéger ses données. Le fichier, le dossier et l'arborescence sont au cœur de l'activité.</p>
+                        <p>Kéziah doit retrouver son devoir avant la fermeture du collège : un diaporama interactif de treize écrans, avec quiz, chasse au chemin et mission de rangement. Le fichier, le dossier et l'arborescence sont au cœur de l'activité.</p>
                         <p class="texte-secondaire">Activité de <a href="https://www.colbitechno.com/" target="_blank" rel="noopener noreferrer">Yannis Monduc — Colbi Techno, professeur de technologie</a>.</p>
                         <a href="https://www.colbitechno.com/5e/mes-donnees-sous-les-tropiques/s1-le-grand-rangement/" class="bouton-action" target="_blank" rel="noopener noreferrer">
                             Ouvrir l'activité →
                         </a>
-                        <p class="texte-secondaire marge-haut">Durée : 15 à 20 minutes</p>
+                        <p class="texte-secondaire marge-haut">Durée : 25 à 30 minutes</p>
                     </article>
                     <article class="carte-jeu marge-haut" data-ost-id="bonus-activite-externe-2">
                         <h3>Cybertech — Techno-Flash</h3>
-                        <p>Un jeu point-and-click pour découvrir la cybersécurité et la cyberviolence : mots de passe, données personnelles, hameçonnage et traces numériques.</p>
+                        <p>Un jeu point-and-click pour découvrir la cybersécurité et la cyberviolence : mots de passe, données personnelles, hameçonnage et traces numériques. Plus exigeant que la séquence : à proposer aux élèves qui ont terminé. Jeu gratuit et sans compte — à ouvrir une fois avant la classe pour vérifier l'affichage.</p>
                         <p class="texte-secondaire">Activité de <a href="https://www.techno-flash.com/" target="_blank" rel="noopener noreferrer">Paul Benyayer — Techno-Flash, professeur de technologie (académie de Montpellier) — © Techno-Flash.com</a>.</p>
                         <a href="https://techno-flash.com/animations/Cybertech-45ejsu78f/cybertech.html" class="bouton-action" target="_blank" rel="noopener noreferrer">
                             Ouvrir l'activité →
                         </a>
+                        <p class="texte-secondaire marge-haut">Durée : 10 à 15 minutes</p>
                     </article>
                 </div>
                 <div class="carte-contenu">
@@ -7454,15 +7564,16 @@
 
                     <article class="puzzle-bonus" id="puzzle-bonus" data-type="chaine" aria-labelledby="puzzle-titre">
                         <h3 id="puzzle-titre">🧩 Remets le chemin d'un fichier dans l'ordre</h3>
-                        <p class="puzzle-consigne">Place chaque pièce à sa place, du premier geste au dernier. Deux pièces de la réserve n'ont rien à y faire.</p>
+                        <p class="puzzle-consigne">Place chaque pièce à sa place, du premier geste au dernier : deux pièces de la réserve n'ont rien à y faire.</p>
                         <p class="puzzle-aide">Choisis une pièce dans la réserve, puis touche l'emplacement où elle va. Touche une pièce posée pour la retirer. Au clavier : Entrée choisit et pose, les flèches déplacent le focus.</p>
                         <div class="puzzle-reserve" id="puzzle-reserve" role="group" aria-label="Pièces à placer">
                         <button type="button" class="puzzle-piece" data-piece="creer" data-ordre="0" aria-pressed="false">Créer ou modifier le document</button>
                         <button type="button" class="puzzle-piece" data-piece="enregistrer" data-ordre="1" aria-pressed="false">Enregistrer : un nom clair et le bon format</button>
                         <button type="button" class="puzzle-piece" data-piece="classer" data-ordre="2" aria-pressed="false">Classer le fichier dans le bon dossier</button>
-                        <button type="button" class="puzzle-piece" data-piece="partager" data-ordre="3" aria-pressed="false">Sauvegarder une copie, puis partager</button>
-                        <button type="button" class="puzzle-piece" data-piece="renommer" data-ordre="4" aria-pressed="false">Renommer l'extension du fichier à la main</button>
-                        <button type="button" class="puzzle-piece" data-piece="en-vrac" data-ordre="5" aria-pressed="false">Laisser tous les fichiers en vrac à la racine</button>
+                        <button type="button" class="puzzle-piece" data-piece="sauvegarder" data-ordre="3" aria-pressed="false">Sauvegarder une copie de sécurité</button>
+                        <button type="button" class="puzzle-piece" data-piece="partager" data-ordre="4" aria-pressed="false">Partager le fichier et régler les droits d'accès</button>
+                        <button type="button" class="puzzle-piece" data-piece="renommer" data-ordre="5" aria-pressed="false">Renommer l'extension du fichier à la main</button>
+                        <button type="button" class="puzzle-piece" data-piece="en-vrac" data-ordre="6" aria-pressed="false">Laisser tous les fichiers en vrac à la racine</button>
                         </div>
                         <div class="puzzle-plateau" id="puzzle-plateau" data-layout="chaine" role="group" aria-label="Emplacements à compléter">
                         <div class="puzzle-slot" data-slot="s1" data-attendu="creer" data-libelle="1" data-indice="Quel geste ouvre le chemin : le document n'existe pas encore…" role="button" tabindex="0">
@@ -7474,8 +7585,11 @@
                         <div class="puzzle-slot" data-slot="s3" data-attendu="classer" data-libelle="3" data-indice="Maintenant que le fichier existe, où va-t-il ?" role="button" tabindex="0">
                             <span class="puzzle-slot-libelle" aria-hidden="true">3</span>
                         </div>
-                        <div class="puzzle-slot" data-slot="s4" data-attendu="partager" data-libelle="4" data-indice="Une copie de sécurité, puis l'envoi au destinataire." role="button" tabindex="0">
+                        <div class="puzzle-slot" data-slot="s4" data-attendu="sauvegarder" data-libelle="4" data-indice="Une copie de sécurité, sur un autre support que l'original." role="button" tabindex="0">
                             <span class="puzzle-slot-libelle" aria-hidden="true">4</span>
+                        </div>
+                        <div class="puzzle-slot" data-slot="s5" data-attendu="partager" data-libelle="5" data-indice="Le fichier part vers un destinataire, avec ses droits d'accès." role="button" tabindex="0">
+                            <span class="puzzle-slot-libelle" aria-hidden="true">5</span>
                         </div>
                         </div>
                         <div class="puzzle-actions">
@@ -7484,12 +7598,38 @@
                         </div>
                         <p class="puzzle-retour" id="puzzle-retour" role="status" aria-live="polite"></p>
                         <div class="puzzle-bilan cache" id="puzzle-bilan" aria-live="polite"></div>
-                        <p class="puzzle-explication cache" id="puzzle-explication">Un fichier bien traité suit toujours cet ordre : on le crée, on l'enregistre (nom + format), on le classe dans le bon dossier, puis on le sauvegarde et on le partage. Renommer l'extension à la main ne convertit rien, et laisser les fichiers en vrac à la racine, c'est les perdre : ces deux pièces restent dans la réserve.</p>
+                        <p class="puzzle-explication cache" id="puzzle-explication">Un fichier bien traité suit toujours cet ordre : on le crée, on l'enregistre (nom + format), on le classe dans le bon dossier, on le sauvegarde sur un second support, puis on le partage en réglant les droits d'accès. Renommer l'extension à la main ne convertit rien, et laisser les fichiers en vrac à la racine, c'est les perdre : ces deux pièces restent dans la réserve.</p>
                     </article>
                     
 
 <div class="info-block marge-haut">
                         <p><strong>🏆 Bravo !</strong> Vous avez complété l'intégralité de l'activité. Continuez à explorer et à apprendre !</p>
+                    </div>
+
+                    <div class="carte-contenu marge-haut" data-ost-id="bonus-aprofondir">
+                        <h2>Pour approfondir : où et comment sauvegarder</h2>
+                        <p class="texte-secondaire">Deux compléments pour les élèves qui ont terminé : la règle 3-2-1 des sauvegardes, puis le choix du support selon l'usage.</p>
+                    <div class="marge-haut" data-ost-id="bonus-aprofondir-1">
+                        <h3>1. La règle 3-2-1 des sauvegardes</h3>
+                        <p class="marge-haut"><strong>Trois copies</strong> du même fichier : l'original et deux sauvegardes. Une seule copie n'est pas une sauvegarde, c'est le même risque recopié.</p>
+                        <p class="marge-haut"><strong>Deux supports différents</strong> : un disque dur et un espace en ligne, par exemple. Deux dossiers sur le même disque ne protègent de rien : la panne emporte les deux.</p>
+                        <p class="marge-haut"><strong>Une copie hors du lieu de travail</strong> : à la maison, ou dans le cloud. C'est ce qui sauve le travail quand la salle est fermée, qu'un poste tombe en panne ou qu'un fichier est effacé par erreur.</p>
+                    </div>
+                    <div class="marge-haut" data-ost-id="bonus-aprofondir-2">
+                        <h3>2. Quel support pour quel usage ?</h3>
+                        <table class="env-table">
+                            <caption>Aucun support n'est bon partout : on en choisit deux.</caption>
+                            <thead>
+                                <tr><th scope="col">Support</th><th scope="col">Avantage</th><th scope="col">Limite</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Espace personnel du collège</td><td>Accessible depuis tous les postes de la salle</td><td>Perdu à la fin de l'année</td></tr>
+                                <tr><td>Clé USB</td><td>Petite, ne demande pas Internet</td><td>Se perd, s'oublie, peut transporter un virus</td></tr>
+                                <tr><td>Disque dur externe</td><td>Grande capacité, très rapide</td><td>Reste à la maison : inutile en classe</td></tr>
+                                <tr><td>Espace en ligne (cloud)</td><td>Accessible partout, versions antérieures</td><td>Dépend de la connexion et du compte</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
                     </div>
 
 
@@ -7528,6 +7668,10 @@
         // reverrouiller une activité déjà générée avant la classe :
         //     python3 mode-developpement.py desactiver ACTIVITE.html
         const MODE_DEVELOPPEMENT = false;
+        // Onglets libres : tous les onglets sont accessibles dès le chargement,
+        // sans le panneau de correction du mode développement. Déclaré par
+        // `metadata.ongletsLibres` ; personnaliser.py remplace la valeur.
+        const ONGLETS_LIBRES = false;
 
         // ============================================
         // GESTION DES ONGLETS
@@ -7667,7 +7811,7 @@
             'q3': 'b',
             'q4': 'b',
             'q5': 'b',
-            'q6': 'b',
+            'q6': 'c',
             'q7': 'a',
             'q8': 'b',
             'q9': 'c',
@@ -7869,6 +8013,15 @@
                 });
             }
             const revele = element.classList.toggle('revele', !etaitRevele);
+
+            // Disposition « glossaire » : le volet reste DANS la tuile, qui
+            // s'agrandit sur place ; une seule tuile ouverte à la fois.
+            const glossaire = element.closest('.chaine-glossaire');
+            if (glossaire) {
+                elementsVisites.add(element);
+                mettreAJourSuiteN2();
+                return;
+            }
 
             const zone = document.getElementById('details-chaine');
             const index = String(Array.prototype.indexOf.call(
@@ -9081,6 +9234,10 @@
                 '#contenu-n4-probleme textarea[data-conception-texte]');
 
             for (const champ of champs) {
+                // Une variante qui ne concerne pas l'élève (étape conditionnelle
+                // écartée) ou une étape encore fermée ne bloquent pas la
+                // finalisation : l'élève ne les voit pas.
+                if (n4ElementHorsJeu(champ)) continue;
                 const mini = parseInt(champ.getAttribute('data-min') || '10', 10);
                 if (champ.value.trim().length < mini) {
                     champ.style.borderColor = 'var(--couleur-alerte)';
@@ -9102,6 +9259,7 @@
             const ateliers = document.querySelectorAll(
                 '#contenu-n4-probleme [data-conception-atelier]');
             for (const atelier of ateliers) {
+                if (n4ElementHorsJeu(atelier)) continue;
                 if (atelier.getAttribute('data-atelier-valide') === '1') continue;
                 alert(atelier.getAttribute('data-conception-consigne') ||
                     'Termine l\'atelier avant de finaliser : clique sur chaque emplacement et choisis un composant.');
@@ -9112,6 +9270,7 @@
             const ateliersModeles = document.querySelectorAll(
                 '#contenu-n4-probleme [data-conception-modele]');
             for (const atelier of ateliersModeles) {
+                if (n4ElementHorsJeu(atelier)) continue;
                 if (atelier.querySelector('.modele-ost.choisi')) continue;
                 const consigne = atelier.getAttribute('data-conception-consigne') ||
                     'Choisis un modèle dans le comparateur : clique sur celui que tu retiens.';
@@ -9127,6 +9286,7 @@
             const selections = document.querySelectorAll(
                 '#contenu-n4-probleme [data-conception-selection]');
             for (const selection of selections) {
+                if (n4ElementHorsJeu(selection)) continue;
                 if (selection.getAttribute('data-termine') === '1') continue;
                 alert(selection.getAttribute('data-conception-consigne') ||
                     'Termine l\'étape de choix : retiens les propositions, puis clique sur « Vérifier ».');
@@ -9143,6 +9303,7 @@
             const etapesManipulees = document.querySelectorAll(
                 '#contenu-n4-probleme [data-conception-etape]');
             for (const etape of etapesManipulees) {
+                if (n4ElementHorsJeu(etape)) continue;
                 if (etape.getAttribute('data-termine') === '1') continue;
                 alert(etape.getAttribute('data-conception-consigne') ||
                     'Termine l\'étape en cours avant de finaliser ta conception.');
@@ -9422,14 +9583,19 @@
             const libelle = conteneur.getAttribute('data-libelle-choix') || 'proposition';
             if (minimum && retenues < minimum) {
                 conteneur.removeAttribute('data-termine');
-                n4RetourSelection(conteneur, 'Retenez au moins ' + minimum + ' ' +
-                    libelle + '(s) : un système n\'existe pas avec ' + retenues + '.', '');
+                // Choix unique (« choisis ton personnage ») : la phrase générique
+                // « retenez au moins 1 élève(s) » se lisait comme un défaut de la
+                // page. Le message dit alors le geste attendu, au singulier.
+                n4RetourSelection(conteneur, minimum === 1
+                    ? 'Choisis une ' + libelle + ', puis enregistre : il en faut une.'
+                    : 'Retenez au moins ' + minimum + ' ' + libelle + '(s) : il en ' +
+                      'manque ' + (minimum - retenues) + '.', '');
                 return;
             }
             if (maximum && retenues > maximum) {
                 conteneur.removeAttribute('data-termine');
                 n4RetourSelection(conteneur, 'Retenez au plus ' + maximum + ' ' + libelle +
-                    '(s) pour rester dans le budget de l\'étude : vous en avez ' +
+                    '(s) pour respecter la consigne : vous en avez retenu ' +
                     retenues + '.', '');
                 return;
             }
@@ -9443,6 +9609,164 @@
                 '. Ce choix n\'est ni juste ni faux : c\'est celui que vous justifierez à ' +
                 'la dernière étape. Pour le changer, touchez une proposition, puis ' +
                 'enregistrez de nouveau.', '');
+        }
+
+        // ============================================
+        // ÉTAPES N4 CONDITIONNELLES ET AFFICHAGE PROGRESSIF (optionnels)
+        // ============================================
+        //
+        // Deux règles que personnaliser.py traduit en attributs sur les cadres
+        // `.etape-conception` :
+        //   • `data-si-etape` / `data-si-options` — l'étape ne concerne que
+        //     l'élève qui a retenu telle carte plus haut : « le tri besoin /
+        //     solution de Lina » ne se pose pas à qui aide Sam. Les variantes
+        //     sont toutes dans la page, une seule s'affiche ;
+        //   • `data-progressive` — l'étape reste masquée tant que la
+        //     précédente n'est pas résolue, pour ne pas noyer l'élève sous cinq
+        //     consignes d'un coup.
+        //
+        // Rien n'est écrit une fois pour toutes : la règle est recalculée après
+        // chaque geste (frappe, clic, enregistrement), parce qu'un élève peut
+        // revenir sur son choix et que la variante affichée doit suivre.
+        // L'affichage progressif, lui, ne se referme jamais : une étape gagnée
+        // le reste, même si le champ est vidé — sinon la page clignoterait à
+        // chaque correction.
+
+        function n4EtapesConception() {
+            return Array.prototype.slice.call(document.querySelectorAll(
+                '#contenu-n4-probleme .etape-conception[data-etape-numero]'));
+        }
+
+        function n4EtapeDeNumero(numero) {
+            const etapes = n4EtapesConception();
+            for (let i = 0; i < etapes.length; i++) {
+                if (etapes[i].getAttribute('data-etape-numero') === String(numero)) {
+                    return etapes[i];
+                }
+            }
+            return null;
+        }
+
+        // Clés des propositions retenues dans une étape (`data-cle`, posé à la
+        // génération). Sert à savoir quel cas s'applique : c'est la carte
+        // enregistrée, pas la carte survolée, qui décide.
+        function n4ClesRetenues(numero) {
+            const etape = n4EtapeDeNumero(numero);
+            const cles = [];
+            if (!etape) return cles;
+            etape.querySelectorAll('.choix-contrainte[aria-pressed="true"]')
+                .forEach(function (bouton) {
+                    const cle = bouton.getAttribute('data-cle');
+                    if (cle) cles.push(cle);
+                });
+            return cles;
+        }
+
+        function n4EtapeApplicable(bloc) {
+            const controle = bloc.getAttribute('data-si-etape');
+            if (!controle) return true;
+            const attendues = String(bloc.getAttribute('data-si-options') || '')
+                .split(/\s+/).filter(Boolean);
+            const retenues = n4ClesRetenues(controle);
+            return retenues.some(function (cle) {
+                return attendues.indexOf(cle) !== -1;
+            });
+        }
+
+        // Une étape est RÉSOLUE quand tout ce qu'elle demande est fait :
+        // longueur minimale atteinte pour une rédaction, vérification réussie
+        // ou choix enregistré pour une sélection, classement ou schéma terminé.
+        // Une étape sans exigence (une consigne seule) ne bloque rien.
+        function n4EtapeResolue(bloc) {
+            let exigences = 0;
+            let resolue = true;
+            bloc.querySelectorAll('textarea[data-conception-texte]').forEach(function (champ) {
+                exigences += 1;
+                const mini = parseInt(champ.getAttribute('data-min') || '10', 10);
+                if (String(champ.value || '').trim().length < mini) resolue = false;
+            });
+            bloc.querySelectorAll('[data-conception-selection]').forEach(function (selection) {
+                exigences += 1;
+                if (selection.getAttribute('data-termine') !== '1') resolue = false;
+            });
+            bloc.querySelectorAll('[data-conception-etape]').forEach(function (etape) {
+                exigences += 1;
+                if (etape.getAttribute('data-termine') !== '1') resolue = false;
+            });
+            bloc.querySelectorAll('[data-conception-atelier]').forEach(function (atelier) {
+                exigences += 1;
+                if (atelier.getAttribute('data-atelier-valide') !== '1') resolue = false;
+            });
+            bloc.querySelectorAll('[data-conception-modele]').forEach(function (atelier) {
+                exigences += 1;
+                if (!atelier.querySelector('.modele-ost.choisi')) resolue = false;
+            });
+            return exigences > 0 && resolue;
+        }
+
+        // Applique les deux règles dans l'ordre du document. `data-applicable`
+        // est le repère lu par finaliserConception() et par le bilan : ce qu'une
+        // variante écartée contient ne compte ni dans la trace, ni dans les
+        // exigences de la finalisation.
+        function n4RafraichirEtapesN4() {
+            const etapes = n4EtapesConception();
+            if (!etapes.length) return;
+            let precedentesResolues = true;
+            etapes.forEach(function (bloc) {
+                const applicable = n4EtapeApplicable(bloc);
+                bloc.setAttribute('data-applicable', applicable ? '1' : '0');
+                if (!applicable) {
+                    bloc.classList.add('cache');
+                    return;
+                }
+                const progressive = bloc.getAttribute('data-progressive') === '1';
+                const dejaOuverte = bloc.getAttribute('data-revelee') === '1';
+                if (!progressive || precedentesResolues || dejaOuverte) {
+                    bloc.classList.remove('cache');
+                    if (progressive) bloc.setAttribute('data-revelee', '1');
+                } else {
+                    bloc.classList.add('cache');
+                }
+                precedentesResolues = precedentesResolues && n4EtapeResolue(bloc);
+            });
+        }
+
+        function n4ReinitialiserEtapesN4() {
+            n4EtapesConception().forEach(function (bloc) {
+                bloc.removeAttribute('data-revelee');
+            });
+            n4RafraichirEtapesN4();
+        }
+
+        // Un élément appartient-il à une étape écartée (variante qui ne
+        // concerne pas l'élève) ou encore fermée ? Dans les deux cas, la
+        // finalisation et le bilan ne le lisent pas : l'élève ne peut pas être
+        // bloqué par un champ qu'il ne voit pas.
+        function n4ElementHorsJeu(element) {
+            const etape = element ? element.closest('.etape-conception') : null;
+            if (!etape) return false;
+            return etape.classList.contains('cache') ||
+                etape.getAttribute('data-applicable') === '0';
+        }
+
+        // Recalcul immédiat après chaque geste : l'onglet ne compte que
+        // quelques étapes, et une règle qui s'appliquerait « un peu plus tard »
+        // se lirait comme un défaut de la page (l'étape suivante s'ouvrirait
+        // après coup). Le recalcul est idempotent : il ne fait que reposer des
+        // classes et des attributs.
+        function n4EcouterEtapesN4() {
+            const zone = document.getElementById('contenu-n4-probleme');
+            if (!zone) return;
+            ['input', 'change', 'click'].forEach(function (evenement) {
+                zone.addEventListener(evenement, n4RafraichirEtapesN4);
+            });
+            n4RafraichirEtapesN4();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', n4EcouterEtapesN4);
+        } else {
+            n4EcouterEtapesN4();
         }
 
         // ============================================
@@ -10279,9 +10603,23 @@
             const titre = document.getElementById('titre-activite');
             const lignes = [];
 
-            lignes.push('BILAN DE MA DÉMARCHE DE CONCEPTION');
+            // L'en-tête vient de la configuration (`n4.bilan.entete`) quand elle
+            // en fournit un : « MA CARTE D'INVENTEUR » ne se lit pas comme un
+            // « bilan de démarche de conception ». À défaut, l'en-tête d'origine.
+            const blocBilan = document.getElementById('bilan-n4');
+            const entete = (blocBilan && blocBilan.getAttribute('data-entete')) ||
+                'BILAN DE MA DÉMARCHE DE CONCEPTION';
+            lignes.push(entete);
             if (titre) lignes.push('Activité : ' + String(titre.textContent || '').trim());
             lignes.push('');
+
+            // Sans conception guidée (activité bâtie sur `n4.etapes` : saisies,
+            // choix, classements), il n'y a ni curseurs, ni modèle retenu, ni
+            // contraintes figées à recopier. La trace est alors celle des
+            // ÉTAPES elles-mêmes : chacune livre ce que l'élève y a écrit ou
+            // retenu, dans l'ordre du document. Le bilan reste la pièce qu'il
+            // remet au professeur, quel que soit le mode de conception.
+            if (!zone) return n4BilanEtapesTexte(lignes);
 
             lignes.push('1. LE BESOIN EXPRIMÉ');
             const besoin = document.getElementById('besoin-identifie');
@@ -10375,6 +10713,83 @@
                         champ.getAttribute('aria-label') || ('Question ' + (indice + 1));
                     lignes.push('- ' + intitule);
                     lignes.push('  ' + (champ.value.trim() || '(non renseigné)'));
+                });
+                lignes.push('');
+            }
+
+            lignes.push('Rien n\'a été envoyé sur Internet : ce bilan est à remettre au professeur.');
+            return lignes.join('\n');
+        }
+
+        // ── Bilan d'une conception en ÉTAPES (n4.etapes) ────────────────────
+        // Relit l'onglet N4 dans l'ordre du document : l'écrit de chaque étape,
+        // les propositions que l'élève a retenues (choix libres) et l'ordre de
+        // son classement. Rien n'est inventé ni complété : une étape laissée
+        // vide n'apparaît pas, et un bilan sans aucune étape le dit.
+        function n4BilanEtapesTexte(lignes) {
+            const etapes = document.querySelectorAll(
+                '#contenu-n4-probleme .etape-conception');
+            let numero = 0;
+            for (const etape of etapes) {
+                // Une variante écartée ne fait pas partie de la trace : le
+                // bilan ne doit recopier que ce que l'élève a réellement fait.
+                if (etape.getAttribute('data-applicable') === '0') continue;
+                const morceaux = [];
+                const champ = etape.querySelector('textarea[data-conception-texte]');
+                if (champ && String(champ.value || '').trim()) {
+                    morceaux.push(String(champ.value).trim());
+                }
+                etape.querySelectorAll('[data-conception-selection]').forEach(function (bloc) {
+                    const retenus = [];
+                    bloc.querySelectorAll('.choix-contrainte[aria-pressed="true"]')
+                        .forEach(function (bouton) {
+                            const texte = bouton.querySelector('.choix-texte');
+                            if (texte) {
+                                retenus.push('- ' + String(texte.textContent || '')
+                                    .replace(/\s+/g, ' ').trim());
+                            }
+                        });
+                    if (retenus.length) morceaux.push(retenus.join('\n'));
+                });
+                etape.querySelectorAll('[data-classement-etape]').forEach(function (bloc) {
+                    const ordre = [];
+                    bloc.querySelectorAll('.tuile-contrainte').forEach(function (tuile, rang) {
+                        ordre.push('  ' + (rang + 1) + '. ' +
+                            String(tuile.getAttribute('data-nom') || '').trim());
+                    });
+                    if (ordre.length) morceaux.push(ordre.join('\n'));
+                });
+                if (etape.querySelector(
+                        '[data-schema-etape], [data-conception-atelier], [data-conception-modele]')) {
+                    morceaux.push('(schéma réalisé dans l\'activité)');
+                }
+                if (!morceaux.length) continue;
+                numero += 1;
+                const titreEtape = etape.querySelector('h4');
+                let intitule = titreEtape
+                    ? String(titreEtape.textContent || '').replace(/\s+/g, ' ').trim()
+                    : ('Étape ' + numero);
+                intitule = intitule.replace(/^Étape\s+\d+\s*:\s*/i, '');
+                lignes.push(numero + '. ' + intitule.toUpperCase());
+                for (const morceau of morceaux) lignes.push(morceau);
+                lignes.push('');
+            }
+            if (!numero) {
+                lignes.push('(aucune étape renseignée)');
+                lignes.push('');
+            }
+
+            // Les écrits supplémentaires (n4.questionsOuvertes) font partie de
+            // la trace, exactement comme dans une conception guidée.
+            const questionsSupplementaires = document.querySelectorAll(
+                '#contenu-n4-probleme [data-question-ouverte]');
+            if (questionsSupplementaires.length) {
+                lignes.push('MES RÉPONSES AUX QUESTIONS SUPPLÉMENTAIRES');
+                questionsSupplementaires.forEach(function (champSup, indice) {
+                    const intituleSup = champSup.getAttribute('data-question') ||
+                        champSup.getAttribute('aria-label') || ('Question ' + (indice + 1));
+                    lignes.push('- ' + intituleSup);
+                    lignes.push('  ' + (String(champSup.value || '').trim() || '(non renseigné)'));
                 });
                 lignes.push('');
             }
@@ -10641,6 +11056,11 @@
                 // l'activité avec sa sélection précédente déjà validée.
                 n4ReinitialiserSelections();
 
+                // Étapes conditionnelles et progressives : on repart de la
+                // première seule, et les variantes reprennent leur place
+                // d'attente (aucun élève aidé, donc aucune variante ouverte).
+                if (typeof n4ReinitialiserEtapesN4 === 'function') n4ReinitialiserEtapesN4();
+
                 // Étapes de classement et de schéma : les tuiles retrouvent
                 // leur ordre de départ, aucun classement n'est enregistré, et
                 // toutes les pièces du schéma retournent dans la réserve.
@@ -10691,6 +11111,16 @@
         // Initialisation
         document.addEventListener('DOMContentLoaded', function() {
             mettreAJourProgression();
+
+            // Onglets libres : rendre tous les onglets cliquables dès l'arrivée,
+            // avant même le premier clic (le déverrouillage de `changerOnglet`
+            // ne s'exécute qu'au changement d'onglet).
+            if (ONGLETS_LIBRES) {
+                document.querySelectorAll('.bouton-onglet').forEach(function (bouton) {
+                    bouton.classList.remove('verrouille');
+                    bouton.disabled = false;
+                });
+            }
 
             // Options de quiz : clic (la surbrillance marque la sélection) et
             // clavier (Entrée / Espace), puisqu'il n'y a plus de bouton radio
@@ -10754,7 +11184,7 @@
             // ── MODE DÉVELOPPEMENT ──────────────────────────────────────────
             // Si activé, déverrouille tous les onglets et boutons pour
             // permettre de tester librement (jeux bonus, navigation, etc.)
-            if (MODE_DEVELOPPEMENT) {
+            if (MODE_DEVELOPPEMENT || ONGLETS_LIBRES) {
                 const tousNiveaux = ['n1-intro', 'n1-quiz', 'n2-intro', 'n2-quiz',
                                      'n3-enigme', 'n4-probleme', 'synthese', 'bonus'];
                 tousNiveaux.forEach(niveauId => {
@@ -10769,7 +11199,9 @@
                     bouton.classList.remove('verrouille');
                     bouton.disabled = false;
                 });
-                console.log('🔓 MODE DÉVELOPPEMENT actif — tous les onglets sont déverrouillés.');
+                console.log(ONGLETS_LIBRES
+                    ? '🔓 Onglets libres — tous les niveaux sont accessibles.'
+                    : '🔓 MODE DÉVELOPPEMENT actif — tous les onglets sont déverrouillés.');
             }
         });
 
@@ -10835,7 +11267,7 @@
             });
         }
 
-        // ── Type « association » : constituant ↔ fonction technique ──────
+        // ── Type « association » : deux colonnes à apparier ─────────────────
         function atelierChoisirJeton(bouton) {
             const contexte = atelierContexte(bouton);
             if (!contexte) return;
@@ -10860,8 +11292,8 @@
                 etat.attente = bouton;
                 atelierRetour(carte,
                     cote === 'constituant'
-                        ? 'Constituant choisi. Clique maintenant la fonction technique qui lui correspond.'
-                        : 'Fonction choisie. Clique maintenant le constituant qui la réalise.',
+                        ? 'Élément choisi. Clique maintenant la proposition qui lui correspond.'
+                        : 'Proposition choisie. Clique maintenant l\'élément qui lui correspond.',
                     'info');
                 return;
             }
@@ -10881,14 +11313,14 @@
                 etat.paires += 1;
                 atelierCompteur(carte);
                 if (etat.paires >= etat.total) {
-                    atelierRetour(carte, '🎉 Toutes les paires sont trouvées : chaque constituant est relié à sa fonction technique.', 'succes');
+                    atelierRetour(carte, '🎉 Toutes les paires sont trouvées : chaque élément est relié à sa proposition.', 'succes');
                     atelierAfficherExplication(carte);
                 } else {
                     atelierRetour(carte, '✅ Association juste : ' + bouton.textContent.trim(), 'succes');
                 }
             } else {
                 atelierSignaler([precedente, bouton], 'erreur');
-                atelierRetour(carte, '❌ Ces deux-là ne vont pas ensemble. Relis la définition de la fonction et réessaie.', 'echec');
+                atelierRetour(carte, '❌ Ces deux propositions ne vont pas ensemble. Relis la consigne et réessaie.', 'echec');
             }
         }
 
@@ -10901,7 +11333,7 @@
                 atelierRetour(carte, '🎉 Atelier terminé : les ' + etat.total + ' paires sont trouvées.', 'succes');
                 atelierAfficherExplication(carte);
             } else {
-                atelierRetour(carte, 'Il reste ' + (etat.total - etat.paires) + ' paire(s) à trouver. Clique un constituant puis sa fonction, ou l\'inverse.', 'info');
+                atelierRetour(carte, 'Il reste ' + (etat.total - etat.paires) + ' paire(s) à trouver. Clique un élément puis sa proposition, ou l\'inverse.', 'info');
             }
         }
 
@@ -16473,9 +16905,14 @@
 
     function capturerQuiz() {
         var resultat = {};
-        ['n1', 'n2'].forEach(function (niveau) {
-            var formulaire = document.getElementById('quiz-' + niveau);
-            if (!formulaire) return;
+        // Les questionnaires se lisent dans le DOCUMENT, pas dans une liste de
+        // niveaux écrite en dur (« n1 », « n2 ») : le parcours de révision
+        // (metadata.structure = "revision") pose un questionnaire par notion
+        // (`quiz-n1-1`, `quiz-n2-3`…). Une liste fixe laisserait ces réponses
+        // hors de la sauvegarde, et l'élève retrouverait une page vide.
+        $$('form[id^="quiz-"]').forEach(function (formulaire) {
+            var niveau = formulaire.id.slice('quiz-'.length);
+            if (!niveau) return;
             var questions = [];
             $$('.question-quiz', formulaire).forEach(function (question) {
                 var selectionnee = question.querySelector('.option-reponse.selectionnee');
@@ -16921,6 +17358,7 @@
         if (typeof n4ReinitialiserConception === 'function') n4ReinitialiserConception();
         if (typeof n4ReinitialiserArborescence === 'function') n4ReinitialiserArborescence();
         if (typeof n4ReinitialiserSelections === 'function') n4ReinitialiserSelections();
+        if (typeof n4ReinitialiserEtapesN4 === 'function') n4ReinitialiserEtapesN4();
         if (typeof n3ReinitialiserQCMCorrectif === 'function') n3ReinitialiserQCMCorrectif();
         if (document.getElementById('dimensionnement') &&
             typeof n4ReinitialiserDimensionnement === 'function') {
@@ -17725,6 +18163,15 @@
             }
             try {
                 appliquerEtat(donnees);
+                // La progression restaurée peut avoir retenu un autre élève :
+                // les variantes et les étapes ouvertes se recalculent à partir
+                // de ce qui vient d'être relu.
+                if (typeof n4RafraichirEtapesN4 === 'function') n4RafraichirEtapesN4();
+                // Un mode de rendu peut avoir son propre état à recalculer après
+                // la reprise (le parcours de révision et son score de quiz).
+                if (typeof window.revisionRestaurerScores === 'function') {
+                    window.revisionRestaurerScores();
+                }
             } catch (erreur) {
                 annoncer('La reprise a rencontré un problème (' +
                     (erreur && erreur.message ? erreur.message : 'erreur inattendue') +
@@ -17782,6 +18229,9 @@
                 var defaut = validerDonnees(donnees);
                 if (defaut) throw new Error(defaut);
                 appliquerEtat(donnees);
+                if (typeof window.revisionRestaurerScores === 'function') {
+                    window.revisionRestaurerScores();
+                }
                 return true;
             }
         };
