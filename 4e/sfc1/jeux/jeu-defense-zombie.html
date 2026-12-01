@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title>La maison assiégée — quatre côtés, capteurs orientables et chaîne d'énergie</title>
-<meta name="description" content="Tower defense 3D pour la séquence 5 de 4e (SFC1) : la maison est attaquée des quatre côtés. Orienter les capteurs sur le plan, alimenter chaque tourelle par une chaîne d’énergie (source, distribuer, convertir) et défendre la maison avec cinq tourelles typées par énergie.">
+<title>La maison assiégée — grande carte, quatre côtés et chaînes d'énergie</title>
+<meta name="description" content="Tower defense 3D pour la séquence 5 de 4e (SFC1) : grande carte de 48 × 48 unités, maison attaquée des quatre côtés et 24 emplacements. Orienter les capteurs sur le plan, alimenter chaque tourelle par une chaîne d’énergie (source, distribuer, convertir) et défendre la maison avec cinq tourelles typées par énergie.">
 <style>
 /* ==========================================================================
-   La maison assiégée — quatre côtés
-   Un tower defense 3D centré sur la maison. Les capteurs s'orientent au
-   glisser ; chaque tourelle doit être alimentée par une chaîne d'énergie
-   (source → distribuer → convertir) avant de pouvoir tirer.
+   La maison assiégée — grande carte, quatre côtés
+   Un tower defense 3D centré sur la maison, sur un terrain de 48 × 48 unités.
+   Les capteurs s'orientent au glisser ; chaque tourelle doit être alimentée
+   par une chaîne d'énergie (source → distribuer → convertir) avant de tirer.
    Tout est embarqué : three.js, les modèles, l'interface.
    ========================================================================== */
 *{box-sizing:border-box}
@@ -159,16 +159,16 @@ button{font:inherit}
 .console-map-wrap{min-height:0;display:flex;flex-direction:column;gap:6px}
 .console-map{position:relative;flex:1;min-height:0;border:1px solid var(--term-line);border-radius:6px;overflow:hidden;
   background:
-    linear-gradient(rgba(141,255,106,.06) 1px,transparent 1px) 0 0/100% 6.6667%,
-    linear-gradient(90deg,rgba(141,255,106,.06) 1px,transparent 1px) 0 0/6.6667% 100%,
+    linear-gradient(rgba(141,255,106,.06) 1px,transparent 1px) 0 0/100% calc(100% / 25),
+    linear-gradient(90deg,rgba(141,255,106,.06) 1px,transparent 1px) 0 0/calc(100% / 25) 100%,
     radial-gradient(ellipse at 20% 50%,rgba(80,220,90,.06),transparent 55%),
     #050d07}
-.map-house{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:18%;height:26%;
-  border:2px solid var(--term-dim);background:rgba(141,255,106,.08);z-index:2;display:grid;place-items:center;
-  text-align:center;font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--term);line-height:1.3;
-  box-shadow:inset 0 0 22px rgba(141,255,106,.08)}
-.map-house small{display:block;font-size:8px;color:var(--term-dim);letter-spacing:0;font-weight:400}
-.map-house::after{content:"";position:absolute;left:-5px;top:40%;width:7px;height:20%;background:var(--term-amber);box-shadow:0 0 8px var(--term-amber)}
+.map-house{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:9%;height:12%;
+  border:1px solid var(--term-dim);background:rgba(141,255,106,.08);z-index:2;display:grid;place-items:center;
+  text-align:center;font-size:8px;font-weight:800;letter-spacing:.08em;color:var(--term);line-height:1.2;
+  box-shadow:inset 0 0 12px rgba(141,255,106,.08)}
+.map-house small{display:block;font-size:6px;color:var(--term-dim);letter-spacing:0;font-weight:400}
+.map-house::after{content:"";position:absolute;left:-3px;top:40%;width:5px;height:20%;background:var(--term-amber);box-shadow:0 0 6px var(--term-amber)}
 .map-spawn{position:absolute;z-index:2;color:var(--term-red);font-size:9px;font-weight:800;letter-spacing:.1em;
   opacity:.95;text-align:center;line-height:1.1}
 .map-spawn::before{content:"☠";display:block;font-size:13px;margin-bottom:1px}
@@ -193,7 +193,7 @@ button{font:inherit}
 .couverture.ligne::before{content:"";position:absolute;left:50%;top:50%;width:2px;height:50%;background:var(--c);
   transform-origin:top center;transform:translate(-50%,0) rotate(var(--orientation, 0deg));box-shadow:0 0 5px var(--c)}
 .couverture.ligne.selection{opacity:1}
-.slot{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;padding:0;border-radius:50%;touch-action:none;
+.slot{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;padding:0;border-radius:50%;touch-action:none;
   border:1px solid var(--term-dim);background:#08160b;color:var(--term);font-family:inherit;font-size:9px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;cursor:pointer;
   z-index:4;pointer-events:auto;transition:border-color .1s ease,box-shadow .1s ease,background .1s ease}
@@ -285,7 +285,12 @@ body.console-ouverte #view-controls{visibility:hidden}
   .console-panel{height:97vh;border-radius:6px}
   .console-body{display:block;overflow-y:auto;gap:8px;padding:8px}
   .console-map-wrap{min-height:0}
-  .console-map{height:310px;min-height:0;max-height:none;flex:none}
+  .console-map{width:100%;height:auto;aspect-ratio:1 / 1;min-height:0;max-height:none;flex:none}
+  .slot{width:20px;height:20px}
+  .slot .slot-ico{font-size:9px}
+  .slot .slot-id{font-size:5px}
+  .map-house{font-size:6px}
+  .map-house small{display:none}
   .map-legende{min-height:0;margin:4px 0 10px}
   .console-side{min-height:0}
   .catalog{max-height:none;overflow:visible}
@@ -455,7 +460,7 @@ body.console-ouverte #view-controls{visibility:hidden}
     <div class="panel">
       <p class="kicker">Défi 3D · la maison connectée</p>
       <h1>La maison assiégée</h1>
-      <p class="lead">Les zombies arrivent <b>des quatre côtés</b> de la maison, sans chemin tracé. Vos armes ne peuvent pas les viser tant qu’un <b>capteur</b> ne les a pas détectés. Ouvrez la console du microcontrôleur : orientez les capteurs, alimentez chaque tourelle par une <b>chaîne d’énergie</b>, puis défendez la maison pendant <b>5 vagues</b>.</p>
+      <p class="lead">Sur un <b>grand terrain</b>, les zombies arrivent <b>des quatre côtés</b> de la maison, sans chemin tracé. Vos armes ne peuvent pas les viser tant qu’un <b>capteur</b> ne les a pas détectés. Ouvrez la console du microcontrôleur : orientez les capteurs, alimentez chaque tourelle par une <b>chaîne d’énergie</b>, puis défendez la maison pendant <b>5 vagues</b>.</p>
       <div class="chaine" aria-label="Chaîne d'information et chaîne d'énergie : capteur, microcontrôleur, chaîne d'énergie, tourelle">
         <span>📡 CAPTEUR</span><b>→</b><span>🖥 MICROCONTRÔLEUR</span><b>→</b><span>🔋 CHAÎNE D’ÉNERGIE</span><b>→</b><span>⚙️ TOURELLE</span>
       </div>
@@ -602,12 +607,20 @@ const footNote = $('c-vague');
 // ==========================================================================
 // 2. Données
 // ==========================================================================
-const TILE = 1;
-const GRID = 15;
-const HALF = 7;
-const START_COINS = 450;
+/* Terrain : 25 × 25 cases de 2 unités, soit 48 × 48 unités.
+   L'ancienne carte faisait 15 × 15 unités : la surface est multipliée par
+   un peu plus de dix, sans changer la taille de la maison ni celle des
+   modules. */
+const TILE = 2;
+const GRID = 25;
+const HALF = (GRID - 1) / 2;
+const TERRAIN_SIZE = GRID * TILE + 4;
+const BORD = HALF * TILE - 0.85;
+const GATE = 3.6;
+const SPAWN_DISTANCE = HALF * TILE - 1.5;
+const LIMITE_MONDE = HALF * TILE + 0.2;
+const START_COINS = 1800;
 const HOUSE_HP = 150;
-const SPAWN_DISTANCE = 8.6;
 const HOUSE_CENTRE = new THREE.Vector3(0, 0, 0);
 const HOUSE_HALF_X = 1.8;
 const HOUSE_HALF_Z = 2.3;
@@ -766,18 +779,27 @@ const WAVES = [
   { label: 'Vague 5', reward: 0, groups: [['walker', 5, 1.0], ['runner', 2, 0.8], ['brute', 1, 1.6], ['spectre', 1, 1.4], ['blinde', 1, 1.7], ['hurleur', 1, 2.0], ['boss', 1, 2.5]] }
 ];
 
-const SLOTS = [
-  { id: 'O1', gx: 2, gz: 4 }, { id: 'O2', gx: 2, gz: 7 }, { id: 'O3', gx: 2, gz: 10 },
-  { id: 'N1', gx: 4, gz: 2 }, { id: 'N2', gx: 7, gz: 2 }, { id: 'N3', gx: 10, gz: 2 },
-  { id: 'E1', gx: 12, gz: 4 }, { id: 'E2', gx: 12, gz: 7 }, { id: 'E3', gx: 12, gz: 10 },
-  { id: 'S1', gx: 10, gz: 12 }, { id: 'S2', gx: 7, gz: 12 }, { id: 'S3', gx: 4, gz: 12 },
-  { id: 'C1', gx: 4, gz: 4 }, { id: 'C2', gx: 10, gz: 4 }, { id: 'C3', gx: 10, gz: 10 }, { id: 'C4', gx: 4, gz: 10 }
+/* 24 emplacements : trois anneaux de huit directions autour de la maison.
+   Les identifiants restent lisibles (N1, NE1, E1…) pour les fiches et les
+   tests. */
+const DIRECTIONS_SLOTS = [
+  ['N', -Math.PI / 2], ['NE', -Math.PI / 4], ['E', 0], ['SE', Math.PI / 4],
+  ['S', Math.PI / 2], ['SO', 3 * Math.PI / 4], ['O', Math.PI], ['NO', -3 * Math.PI / 4]
 ];
-
-const DECOR_CELLS = new Set([
-  '0,1', '1,1', '0,13', '1,13', '8,0', '9,0', '13,13', '14,0',
-  '11,1', '13,2', '0,5', '14,12', '4,8', '8,13'
-]);
+const RAYONS_SLOTS = [5.5, 11, 17];
+const SLOTS = (() => {
+  const liste = [];
+  for (let anneau = 0; anneau < RAYONS_SLOTS.length; anneau++) {
+    for (const [nom, angle] of DIRECTIONS_SLOTS) {
+      liste.push({
+        id: nom + (anneau + 1),
+        gx: Math.round(HALF + Math.cos(angle) * RAYONS_SLOTS[anneau] / TILE),
+        gz: Math.round(HALF + Math.sin(angle) * RAYONS_SLOTS[anneau] / TILE)
+      });
+    }
+  }
+  return liste;
+})();
 
 // ==========================================================================
 // 3. État
@@ -846,27 +868,27 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.08;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xd98b64, 38, 85);
+scene.fog = new THREE.Fog(0xd98b64, 70, 200);
 
-const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 110);
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 240);
 const cameraTarget = new THREE.Vector3(0, 0.6, 0);
 
 const hemi = new THREE.HemisphereLight(0xbcd7ff, 0x3a4a2a, 1.15);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffc98a, 2.35);
-sun.position.set(13, 20, 11);
+sun.position.set(30, 45, 26);
 sun.castShadow = true;
 sun.shadow.mapSize.set(1024, 1024);
-sun.shadow.camera.left = -17;
-sun.shadow.camera.right = 17;
-sun.shadow.camera.top = 17;
-sun.shadow.camera.bottom = -17;
+sun.shadow.camera.left = -34;
+sun.shadow.camera.right = 34;
+sun.shadow.camera.top = 34;
+sun.shadow.camera.bottom = -34;
 sun.shadow.camera.near = 0.5;
-sun.shadow.camera.far = 55;
+sun.shadow.camera.far = 110;
 sun.shadow.bias = -0.0006;
 scene.add(sun);
 const rim = new THREE.DirectionalLight(0x6fa8ff, 0.55);
-rim.position.set(-11, 9, -13);
+rim.position.set(-28, 22, -32);
 scene.add(rim);
 
 // ==========================================================================
@@ -985,12 +1007,12 @@ function creerLigneDetection() {
 // 6. Monde : terrain, maison, clôture, décor, emplacements
 // ==========================================================================
 function construireTerrain() {
-  const sol = new THREE.Mesh(new THREE.BoxGeometry(19, 0.55, 19), MAT.dirtDark);
+  const sol = new THREE.Mesh(new THREE.BoxGeometry(TERRAIN_SIZE, 0.55, TERRAIN_SIZE), MAT.dirtDark);
   sol.position.set(0, -0.32, 0);
   sol.receiveShadow = true;
   scene.add(sol);
 
-  const geo = new THREE.BoxGeometry(0.96, 0.12, 0.96);
+  const geo = new THREE.BoxGeometry(TILE - 0.08, 0.12, TILE - 0.08);
   for (let x = 0; x < GRID; x++) {
     for (let z = 0; z < GRID; z++) {
       const mesh = new THREE.Mesh(geo, MAT.grass[(x * 7 + z * 3) % MAT.grass.length]);
@@ -1000,10 +1022,13 @@ function construireTerrain() {
     }
   }
 
-  // Quatre chemins de terre convergent vers la maison : les zombies peuvent
-  // arriver par les quatre côtés.
-  for (const [x, z, w, d] of [[0, -5.6, 3.2, 5.6], [0, 5.6, 3.2, 5.6],
-    [-5.6, 0, 5.6, 3.2], [5.6, 0, 5.6, 3.2]]) {
+  // Quatre chemins de terre relient les portes de la clôture à la maison.
+  const longueurChemin = SPAWN_DISTANCE - 2.5;
+  const centreChemin = (SPAWN_DISTANCE + 2.5) / 2;
+  for (const [x, z, w, d] of [
+    [0, -centreChemin, 4.0, longueurChemin], [0, centreChemin, 4.0, longueurChemin],
+    [-centreChemin, 0, longueurChemin, 4.0], [centreChemin, 0, longueurChemin, 4.0]
+  ]) {
     const chemin = box(w, 0.05, d, MAT.dirt, x, 0.02, z);
     chemin.castShadow = false;
     scene.add(chemin);
@@ -1012,29 +1037,38 @@ function construireTerrain() {
   // Clôture d'enceinte : quatre côtés, avec une large ouverture au milieu de
   // chaque côté (les portes d'invasion).
   const cote = new THREE.MeshStandardMaterial({ color: 0x6b4a2a, roughness: 0.95 });
-  const segments = [
-    // ouest et est : segments en z
-    [-8.15, -5.0, 0.12, 1.0, 3.4], [-8.15, 5.0, 0.12, 1.0, 3.4],
-    [8.15, -5.0, 0.12, 1.0, 3.4], [8.15, 5.0, 0.12, 1.0, 3.4],
-    // nord et sud : segments en x
-    [-5.0, -8.15, 3.4, 1.0, 0.12], [5.0, -8.15, 3.4, 1.0, 0.12],
-    [-5.0, 8.15, 3.4, 1.0, 0.12], [5.0, 8.15, 3.4, 1.0, 0.12]
-  ];
-  for (const [x, z, w, h, d] of segments) scene.add(box(w, h, d, cote, x, 0.5, z));
-  for (const [x, z] of [[-8.15, -7.1], [-8.15, 7.1], [8.15, -7.1], [8.15, 7.1],
-    [-7.1, -8.15], [7.1, -8.15], [-7.1, 8.15], [7.1, 8.15]]) {
-    scene.add(box(0.28, 1.2, 0.28, cote, x, 0.6, z));
+  const segments = [];
+  const longueurSegment = BORD - GATE;
+  const centreSegment = GATE + longueurSegment / 2;
+  for (const x of [-BORD, BORD]) {
+    for (const sens of [-1, 1]) {
+      segments.push([x, sens * centreSegment, 0.12, 1.0, longueurSegment]);
+    }
   }
+  for (const z of [-BORD, BORD]) {
+    for (const sens of [-1, 1]) {
+      segments.push([sens * centreSegment, z, longueurSegment, 1.0, 0.12]);
+    }
+  }
+  for (const [x, z, w, h, d] of segments) scene.add(box(w, h, d, cote, x, 0.5, z));
+
+  // Poteaux aux coins et de part et d'autre des quatre portes.
+  const poteaux = [[-BORD, -BORD], [-BORD, BORD], [BORD, -BORD], [BORD, BORD]];
+  for (const x of [-BORD, BORD]) for (const z of [-GATE, GATE]) poteaux.push([x, z]);
+  for (const z of [-BORD, BORD]) for (const x of [-GATE, GATE]) poteaux.push([x, z]);
+  for (const [x, z] of poteaux) scene.add(box(0.32, 1.4, 0.32, cote, x, 0.7, z));
+
   // Quatre panneaux d'avertissement, un par entrée.
   const panneauMat = new THREE.MeshStandardMaterial({ color: 0x8b2f25, roughness: 0.8 });
-  for (const [x, z, rot] of [[0, -8.05, 0], [0, 8.05, Math.PI], [-8.05, 0, Math.PI / 2], [8.05, 0, -Math.PI / 2]]) {
-    const panneau = box(1.0, 0.62, 0.1, panneauMat, x, 1.35, z);
+  for (const [x, z, rot] of [[0, -BORD, 0], [0, BORD, Math.PI], [-BORD, 0, Math.PI / 2], [BORD, 0, -Math.PI / 2]]) {
+    const panneau = box(1.4, 0.82, 0.1, panneauMat, x, 1.65, z);
     panneau.rotation.y = rot;
     scene.add(panneau);
   }
 
-  // Quelques tombes pour l'ambiance, dans les coins.
-  for (const [x, z] of [[-5.8, -5.4], [-5.4, 5.6], [5.8, 5.2], [5.5, -5.7]]) {
+  // Quelques tombes pour l'ambiance, près des coins.
+  for (const [x, z] of [[-BORD * 0.72, -BORD * 0.72], [-BORD * 0.68, BORD * 0.7],
+    [BORD * 0.72, BORD * 0.7], [BORD * 0.7, -BORD * 0.72]]) {
     const g = new THREE.Group();
     g.add(box(0.55, 0.8, 0.2, MAT.stone, 0, 0.4, 0));
     g.add(box(0.16, 0.5, 0.08, MAT.darkStone, 0, 0.55, 0.13));
@@ -1161,11 +1195,14 @@ function ajouterRocher(gx, gz, echelle = 1) {
 }
 
 function construireDecor() {
-  const arbres = [[0, 0, 1.15], [1, 0, 0.9], [0, 1, 0.95], [14, 0, 1.0],
-    [13, 0, 0.8], [14, 1, 0.9], [0, 14, 1.05], [1, 14, 0.85],
-    [0, 13, 0.9], [14, 14, 1.1], [13, 14, 0.85], [14, 13, 0.95]];
+  const D = GRID - 1;
+  const arbres = [[0, 0, 1.2], [1, 0, 0.95], [0, 1, 1.0], [D, 0, 1.1],
+    [D - 1, 0, 0.85], [D, 1, 0.95], [0, D, 1.1], [1, D, 0.9],
+    [0, D - 1, 0.95], [D, D, 1.2], [D - 1, D, 0.9], [D, D - 1, 1.0]];
   for (const [x, z, e] of arbres) ajouterArbre(x, z, e);
-  for (const [x, z, e] of [[0, 7, 0.9], [14, 7, 0.95], [7, 0, 0.85], [7, 14, 0.8]]) ajouterRocher(x, z, e);
+  for (const [x, z, e] of [[2, 2, 1.0], [D - 2, 2, 0.95], [2, D - 2, 0.9], [D - 2, D - 2, 1.0]]) {
+    ajouterRocher(x, z, e);
+  }
 }
 
 function construirePads() {
@@ -1224,9 +1261,10 @@ function construireNuages() {
       bloc.receiveShadow = false;
       g.add(bloc);
     }
-    g.position.set(-12 + Math.random() * 24, 15 + Math.random() * 4, -8 + Math.random() * 16);
-    g.scale.setScalar(0.75 + Math.random() * 0.45);
-    g.userData.speed = 0.12 + Math.random() * 0.15;
+    g.position.set(-HALF * TILE + Math.random() * HALF * TILE * 2,
+      18 + Math.random() * 6, -HALF * TILE + Math.random() * HALF * TILE * 2);
+    g.scale.setScalar(0.9 + Math.random() * 0.6);
+    g.userData.speed = 0.18 + Math.random() * 0.2;
     scene.add(g);
     nuages.push(g);
   }
@@ -1762,7 +1800,7 @@ const SIDES = ['N', 'E', 'S', 'W'];
 /* Point d'apparition sur le bord du terrain, et point de la façade visé. Les
    quatre côtés sont traités de la même façon : la maison est au centre. */
 function pointEntree(side) {
-  const j = (Math.random() - 0.5) * 9.5;
+  const j = (Math.random() - 0.5) * (HALF * TILE - 4);
   switch (side) {
     case 'N': return new THREE.Vector3(j, 0.05, -SPAWN_DISTANCE - Math.random() * 0.5);
     case 'S': return new THREE.Vector3(j, 0.05, SPAWN_DISTANCE + Math.random() * 0.5);
@@ -1983,8 +2021,8 @@ class Zombie {
 
     const vx = (nx + sx * 0.9) * this.speed;
     const vz = (nz + sz * 0.9) * this.speed;
-    this.group.position.x = Math.max(-8.8, Math.min(8.8, this.group.position.x + vx * dt));
-    this.group.position.z = Math.max(-8.8, Math.min(8.8, this.group.position.z + vz * dt));
+    this.group.position.x = Math.max(-LIMITE_MONDE, Math.min(LIMITE_MONDE, this.group.position.x + vx * dt));
+    this.group.position.z = Math.max(-LIMITE_MONDE, Math.min(LIMITE_MONDE, this.group.position.z + vz * dt));
     this.group.rotation.y = angleLerp(this.group.rotation.y, Math.atan2(nx, nz), dt * 7);
 
     this.walkTime += dt * this.speed * 5.5;
@@ -2154,8 +2192,9 @@ function messageConsole(texte) {
 
 function couvertureSensors() {
   let total = 0, couverts = 0;
-  for (let x = -7.5; x <= 7.5; x += 1.0) {
-    for (let z = -7.5; z <= 7.5; z += 1.0) {
+  const rayon = HALF * TILE - 1;
+  for (let x = -rayon; x <= rayon; x += 2.0) {
+    for (let z = -rayon; z <= rayon; z += 2.0) {
       total++;
       for (const s of sensors) {
         if (s.canSeePoint(x, z)) { couverts++; break; }
@@ -3017,7 +3056,7 @@ function update(dt) {
 // ==========================================================================
 // 19. Caméra et redimensionnement
 // ==========================================================================
-let zoom = 30;
+let zoom = 72;
 let azimuth = -0.72;
 let polar = 0.96;
 
@@ -3077,8 +3116,8 @@ $('btn-sound').addEventListener('click', () => {
 });
 $('view-left').addEventListener('click', () => { azimuth -= Math.PI / 4; updateCamera(); });
 $('view-right').addEventListener('click', () => { azimuth += Math.PI / 4; updateCamera(); });
-$('view-in').addEventListener('click', () => { zoom = Math.max(18, zoom - 2); updateCamera(); });
-$('view-out').addEventListener('click', () => { zoom = Math.min(46, zoom + 2); updateCamera(); });
+$('view-in').addEventListener('click', () => { zoom = Math.max(35, zoom - 3); updateCamera(); });
+$('view-out').addEventListener('click', () => { zoom = Math.min(120, zoom + 3); updateCamera(); });
 
 document.querySelectorAll('.tab-console').forEach((b) => {
   b.addEventListener('click', () => {
@@ -3124,7 +3163,7 @@ $('puzzle-slots').addEventListener('click', (e) => {
 
 canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
-  zoom = Math.max(18, Math.min(46, zoom + Math.sign(e.deltaY) * 1.4));
+  zoom = Math.max(35, Math.min(120, zoom + Math.sign(e.deltaY) * 2.5));
   updateCamera();
 }, { passive: false });
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
