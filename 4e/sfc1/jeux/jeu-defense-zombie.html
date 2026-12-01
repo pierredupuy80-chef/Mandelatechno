@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>La maison assiégée — recherche, construction libre et raccordement</title>
-<meta name="description" content="Jeu de construction et de tower defense 3D pour la séquence 5 de 4e (SFC1) : menez une activité de recherche pour découvrir la chaîne d’énergie du moteur à hélices, construisez librement sources, capteurs et tourelles sur un grand terrain, déplacez votre personnage pour raccorder les tourelles aux sources et défendez la maison.">
+<meta name="description" content="Jeu de construction et de tower defense 3D pour la séquence 5 de 4e (SFC1) : menez une activité de recherche en trois étapes pour découvrir des tourelles, construisez librement sources, capteurs et tourelles sur un grand terrain, déplacez votre personnage pour raccorder les tourelles aux sources et défendez la maison.">
 <style>
 /* ==========================================================================
    La maison assiégée — recherche et construction de base
@@ -360,10 +360,11 @@ body.console-ouverte #view-controls{visibility:hidden}
   <div class="vignette" id="vignette" aria-hidden="true"></div>
 
   <header id="hud" aria-label="État de la partie">
-    <div class="stat" title="Pièces disponibles"><span class="ico">🪙</span><b id="hud-coins">300</b><small>pièces</small></div>
+    <div class="stat" title="Pièces disponibles"><span class="ico">🪙</span><b id="hud-coins">1800</b><small>pièces</small></div>
     <div class="stat" title="Vague en cours"><span class="ico">🌊</span><b id="hud-wave">1/5</b><small>vague</small></div>
-    <div class="stat" title="Points de vie de la maison"><span class="ico">❤️</span><b id="hud-hp">100</b><small>maison</small><div class="hp-bar"><i id="hud-hp-bar"></i></div></div>
+    <div class="stat" title="Points de vie de la maison"><span class="ico">❤️</span><b id="hud-hp">150</b><small>maison</small><div class="hp-bar"><i id="hud-hp-bar"></i></div></div>
     <div class="stat" title="Zombies actuellement détectés"><span class="ico">📡</span><b id="hud-detected">0</b><small>détectés</small></div>
+    <div class="stat" title="Zombies présents sur la carte"><span class="ico">🧟</span><b id="hud-zombies">0</b><small>zombies</small></div>
   </header>
 
   <div id="controls" aria-label="Commandes">
@@ -449,14 +450,15 @@ body.console-ouverte #view-controls{visibility:hidden}
   <!-- ================= CHAÎNE D'ÉNERGIE D'UNE TOURELLE ================= -->
   <div id="puzzle" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="puzzle-title">
     <div class="panel puzzle-panel">
-      <p class="kicker">Chaîne d’énergie</p>
-      <h2 id="puzzle-title">Alimenter la tourelle</h2>
+      <p class="kicker">Recherche</p>
+      <h2 id="puzzle-title">Laboratoire de prototypes</h2>
       <p class="lead" id="puzzle-intro"></p>
       <div class="puzzle-slots" id="puzzle-slots"></div>
       <div class="puzzle-banque" id="puzzle-banque"></div>
       <p class="puzzle-message" id="puzzle-message" role="status" aria-live="polite"></p>
       <div class="puzzle-actions">
-        <button id="puzzle-verifier" class="btn primary" type="button">Vérifier la chaîne</button>
+        <button id="puzzle-verifier" class="btn primary" type="button">Tester le prototype</button>
+        <button id="puzzle-retour" class="btn" type="button">← Étape précédente</button>
         <button id="puzzle-reset" class="btn" type="button">Recommencer</button>
         <button id="puzzle-close" class="btn" type="button">Plus tard</button>
       </div>
@@ -468,12 +470,12 @@ body.console-ouverte #view-controls{visibility:hidden}
     <div class="panel">
       <p class="kicker">Défi 3D · la maison connectée</p>
       <h1>La maison assiégée</h1>
-      <p class="lead">Vous êtes le technicien de la maison. Le laboratoire ne connaît encore qu’un prototype : le <b>moteur à hélices</b>. Menez l’<b>activité de recherche</b> pour découvrir sa <b>chaîne d’énergie</b>, construisez vos <b>sources</b>, placez librement vos équipements, puis <b>raccordez</b> les tourelles en vous déplaçant sur le terrain. Les zombies arrivent <b>des quatre côtés</b> : tenez <b>5 vagues</b>.</p>
+      <p class="lead">Vous êtes le technicien de la maison. Le laboratoire doit identifier son premier prototype. Menez l’<b>activité de recherche</b> pour découvrir sa <b>chaîne d’énergie</b>, construisez vos <b>sources</b>, placez librement vos équipements, puis <b>raccordez</b> les tourelles en vous déplaçant sur le terrain. Les zombies arrivent <b>des quatre côtés</b> : tenez <b>5 vagues</b>.</p>
       <div class="chaine" aria-label="Recherche, sources d'énergie, tourelles">
         <span>🔬 RECHERCHE</span><b>→</b><span>🔋 SOURCES</span><b>→</b><span>⚙️ TOURELLES</span>
       </div>
       <div class="intro-grid">
-        <div><b>1. Recherchez</b><span>Composez la chaîne d’énergie du moteur à hélices : source, distribution, conversion. Une chaîne correcte débloque la tourelle.</span></div>
+        <div><b>1. Recherchez</b><span>Choisissez une source, un organe de distribution et un convertisseur compatibles. Le test révèle la tourelle et sa qualité.</span></div>
         <div><b>2. Construisez</b><span>Bâtissez des sources d’énergie et placez capteurs et tourelles <b>librement</b> sur le terrain, comme dans un jeu de construction.</span></div>
         <div><b>3. Raccordez et défendez</b><span>Approchez votre personnage d’une tourelle et appuyez sur <b>E</b> pour la relier à une source. Sans raccordement, elle ne tire pas.</span></div>
       </div>
@@ -490,7 +492,7 @@ body.console-ouverte #view-controls{visibility:hidden}
       <h2>Comment jouer</h2>
       <ul class="help-list">
         <li><b>La console est le centre de commande.</b> Ouvrez-la avec le bouton ou la touche <b>C</b>. Elle met le jeu en pause. Ses onglets : <b>CAPTEURS</b>, <b>TOURELLES</b>, <b>SOURCES</b> et <b>RECHERCHE</b>.</li>
-        <li><b>Commencez par la recherche.</b> Au départ, seul le <b>moteur à hélices</b> est à découvrir. Composez sa chaîne d’énergie : une <b>source</b>, un organe qui <b>distribue</b>, un <b>convertisseur</b>. Une chaîne correcte débloque la tourelle ; les autres projets s’ouvrent ensuite.</li>
+        <li><b>Commencez par la recherche.</b> Au départ, un seul prototype est à découvrir. Choisissez une <b>source</b>, un organe qui <b>distribue</b>, puis un <b>convertisseur</b> compatible : le résultat n’est révélé qu’après le test. Les autres composants s’ouvrent ensuite.</li>
         <li><b>Construisez librement.</b> Choisissez une source, un capteur ou une tourelle, puis cliquez sur le terrain. Il n’y a plus d’emplacements fixes. Échap ou clic droit annule. Vendez une structure à 70 % de son prix.</li>
         <li><b>Le personnage.</b> Déplacez-le avec <b>ZQSD</b> / <b>WASD</b> / les flèches, ou cliquez sur le sol. La caméra le suit.</li>
         <li><b>Raccordez les tourelles.</b> Approchez-vous d’une tourelle et appuyez sur <b>E</b> : elle se relie à la source disponible la plus proche. Chaque source a un nombre limité de raccordements. Sans raccordement, la tourelle ne tire pas.</li>
@@ -576,6 +578,7 @@ const hudWave = $('hud-wave');
 const hudHp = $('hud-hp');
 const hudHpBar = $('hud-hp-bar');
 const hudDetected = $('hud-detected');
+const hudZombies = $('hud-zombies');
 const hint = $('hint');
 const toastEl = $('toast');
 const bannerEl = $('banner');
@@ -672,19 +675,39 @@ const MODULES = {
    ses tourelles : chaque source peut raccorder un nombre limité de tourelles. */
 const SOURCES = {
   solaire: {
-    kind: 'source', nom: 'Panneau solaire', icon: '☀️', cost: 160,
-    production: 6, capacity: 3, couleur: 0xffd76a,
-    desc: 'Produit de l’électricité le jour. Petit mais peu encombrant : trois raccordements.'
+    kind: 'source', nom: 'Panneau solaire', icon: '☀️', cost: 140,
+    production: 6, capacity: 3, forme: 'électrique', qualite: 2, couleur: 0xffd76a,
+    desc: 'Électricité solaire, trois raccordements. Peu puissant mais économique.'
   },
   batterie: {
     kind: 'source', nom: 'Batterie domestique', icon: '🔋', cost: 190,
-    production: 8, capacity: 4, couleur: 0x8ed34a,
-    desc: 'Stocke l’énergie et alimente quatre tourelles. Le choix polyvalent.'
+    production: 8, capacity: 4, forme: 'électrique', qualite: 3, couleur: 0x8ed34a,
+    desc: 'Électricité stockée, quatre raccordements. Le choix polyvalent.'
   },
-  generateur: {
-    kind: 'source', nom: 'Générateur', icon: '⚙️', cost: 240,
-    production: 12, capacity: 5, couleur: 0xff9a4a,
-    desc: 'Grosse production, cinq raccordements, mais il faut le construire près des tourelles.'
+  essence: {
+    kind: 'source', nom: 'Générateur à essence', icon: '⛽', cost: 250,
+    production: 12, capacity: 5, forme: 'électrique', qualite: 3, couleur: 0xff9a4a,
+    desc: 'Grosse production électrique, cinq raccordements, mais cher à construire.'
+  },
+  hamster: {
+    kind: 'source', nom: 'Roue à hamster', icon: '🐹', cost: 95,
+    production: 4, capacity: 2, forme: 'mécanique', qualite: 2, couleur: 0xc9a26a,
+    desc: 'Énergie mécanique vivante : deux raccordements, production modeste.'
+  },
+  manivelle: {
+    kind: 'source', nom: 'Manivelle', icon: '🔧', cost: 75,
+    production: 3, capacity: 2, forme: 'mécanique', qualite: 1, couleur: 0x9a8a6a,
+    desc: 'Petite énergie mécanique de secours : peu puissante, mais pas chère.'
+  },
+  fournaise: {
+    kind: 'source', nom: 'Fournaise à charbon', icon: '🔥', cost: 180,
+    production: 9, capacity: 3, forme: 'thermique', qualite: 3, couleur: 0xff6b3d,
+    desc: 'Énergie thermique : trois raccordements, idéale pour un radiateur ou une turbine.'
+  },
+  reservoir: {
+    kind: 'source', nom: 'Réservoir sous pression', icon: '🛢️', cost: 170,
+    production: 8, capacity: 3, forme: 'hydraulique', qualite: 3, couleur: 0x49b9ff,
+    desc: 'Énergie hydraulique : trois raccordements, parfaite pour un vérin.'
   }
 };
 
@@ -798,34 +821,77 @@ const WAVES = [
 /* Recherche : au départ, un seul projet est ouvert, celui du moteur à
    hélices. Les autres tourelles se découvrent ensuite, en composant leur
    chaîne d'énergie. */
-const ORDRE_RECHERCHE = ['helices', 'verin', 'led', 'radiateur', 'tesla'];
-const RECHERCHES = {
-  helices: {
-    nom: 'Moteur à hélices', prerequis: null,
-    question: 'Quelle chaîne d’énergie fait tourner le moteur à hélices ?',
-    indice: 'Il faut une source électrique, un organe qui distribue le courant, puis un moteur qui le convertit en rotation.'
-  },
-  verin: {
-    nom: 'Vérin à projectiles', prerequis: 'helices',
-    question: 'Quelle chaîne d’énergie permet au vérin de projeter son piston ?',
-    indice: 'Le vérin a besoin d’un fluide sous pression : réservoir, vanne, puis vérin.'
-  },
-  led: {
-    nom: 'Super ampoule LED', prerequis: 'helices',
-    question: 'Quelle chaîne d’énergie allume la super ampoule LED ?',
-    indice: 'Une source électrique, un relais, puis une lampe qui convertit le courant en lumière.'
-  },
-  radiateur: {
-    nom: 'Radiateur surpuissant', prerequis: 'helices',
-    question: 'Quelle chaîne d’énergie fait chauffer le radiateur ?',
-    indice: 'Une source électrique, un relais, puis un radiateur qui convertit le courant en chaleur.'
-  },
-  tesla: {
-    nom: 'Bobine Tesla', prerequis: 'helices',
-    question: 'Quelle chaîne d’énergie produit la décharge de la bobine Tesla ?',
-    indice: 'Une source électrique, un relais, puis une bobine qui convertit le courant en décharge.'
-  }
+const ORDRE_TOURELLES = ['helices', 'verin', 'led', 'radiateur', 'tesla'];
+
+/* Composants de la recherche : chaque étape propose uniquement des
+   composants compatibles avec le choix précédent. L'élève ne sait pas quelle
+   invention il va obtenir avant le test. */
+const DISTRIBUTEURS = {
+  cable: { nom: 'Câble électrique', icon: '🔌', forme: 'électrique', qualite: 3 },
+  relais: { nom: 'Relais', icon: '🎛️', forme: 'électrique', qualite: 2 },
+  courroie: { nom: 'Courroie', icon: '🔗', forme: 'mécanique', qualite: 2 },
+  arbre: { nom: 'Arbre de transmission', icon: '⚙️', forme: 'mécanique', qualite: 3 },
+  conduit: { nom: 'Conduit de chaleur', icon: '♨️', forme: 'thermique', qualite: 3 },
+  tuyau: { nom: 'Tuyau', icon: '🚰', forme: 'hydraulique', qualite: 2 },
+  vanne: { nom: 'Vanne', icon: '🔘', forme: 'hydraulique', qualite: 3 },
+  ficelle: { nom: 'Ficelle', icon: '🧵', forme: '*', qualite: 1 }
 };
+
+const CONVERTISSEURS = {
+  moteur: { nom: 'Moteur électrique', icon: '⚙️', input: 'électrique', turret: 'helices', qualite: 3 },
+  petit_moteur: { nom: 'Petit moteur', icon: '🔧', input: 'électrique', turret: 'helices', qualite: 1 },
+  turbine: { nom: 'Turbine', icon: '🌀', input: 'thermique', accepts: ['thermique', 'mécanique'], turret: 'helices', qualite: 2 },
+  moulin: { nom: 'Moulin à eau', icon: '💧', input: 'hydraulique', turret: 'helices', qualite: 2 },
+  lampe: { nom: 'Lampe', icon: '💡', input: 'électrique', turret: 'led', qualite: 2 },
+  radiateur: { nom: 'Radiateur', icon: '♨️', input: 'thermique', accepts: ['électrique', 'thermique'], turret: 'radiateur', qualite: 3 },
+  bobine: { nom: 'Bobine Tesla', icon: '⚡', input: 'électrique', turret: 'tesla', qualite: 3 },
+  verin: { nom: 'Vérin', icon: '🛠️', input: 'hydraulique', turret: 'verin', qualite: 3 },
+  verin_pneumatique: { nom: 'Vérin pneumatique', icon: '💨', input: 'mécanique', turret: 'verin', qualite: 1 }
+};
+
+const QUALITES = {
+  mauvaise: { label: 'MAUVAISE', mult: 0.65, couleur: '#ff7a5a', seuil: 5 },
+  moyenne: { label: 'MOYENNE', mult: 1.0, couleur: '#d9e8b0', seuil: 9 },
+  forte: { label: 'FORTE', mult: 1.5, couleur: '#ffe14a', seuil: 12 }
+};
+
+function qualiteDepuisScore(score) {
+  if (score >= 10) return 'forte';
+  if (score >= 6) return 'moyenne';
+  return 'mauvaise';
+}
+
+function composantsDistribution(source) {
+  return Object.entries(DISTRIBUTEURS)
+    .filter(([, d]) => d.forme === '*' || d.forme === source.forme)
+    .map(([cle]) => cle);
+}
+
+function composantsConversion(source, initiation = false) {
+  return Object.entries(CONVERTISSEURS)
+    .filter(([, c]) => (c.accepts ? c.accepts.includes(source.forme) : c.input === source.forme))
+    .filter(([, c]) => !initiation || c.turret === 'helices')
+    .map(([cle]) => cle);
+}
+
+function evaluerPrototype(cleSource, cleDistributeur, cleConvertisseur) {
+  const source = SOURCES[cleSource];
+  const distributeur = DISTRIBUTEURS[cleDistributeur];
+  const convertisseur = CONVERTISSEURS[cleConvertisseur];
+  let score = source.qualite + distributeur.qualite + convertisseur.qualite;
+  if (convertisseur.input === source.forme) score += 2;
+  if (distributeur.forme === source.forme) score += 1;
+  const qualite = qualiteDepuisScore(score);
+  return {
+    score,
+    qualite,
+    multiplicateur: QUALITES[qualite].mult,
+    turret: convertisseur.turret,
+    convertisseur,
+    distributeur,
+    source
+  };
+}
 
 const state = {
   started: false,
@@ -853,6 +919,7 @@ const state = {
   tab: 'capteurs',
   buildType: null,
   unlocked: new Set(),
+  qualites: {},
   recherche: null,
   log: [],
   consoleMessage: '',
@@ -1640,6 +1707,43 @@ class Source {
       }), 0, 0.9, 0.31));
       this.ledMat = new THREE.MeshStandardMaterial({ color: couleur, emissive: couleur, emissiveIntensity: 2 });
       this.group.add(sphere(0.05, this.ledMat, 0.28, 1.16, 0, 8));
+    } else if (this.type === 'hamster') {
+      const roue = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.07, 8, 20), new THREE.MeshStandardMaterial({
+        color: 0xc9a26a, roughness: 0.7, metalness: 0.2
+      }));
+      roue.position.y = 0.75;
+      roue.rotation.y = Math.PI / 2;
+      this.group.add(roue);
+      this.group.add(sphere(0.18, new THREE.MeshStandardMaterial({
+        color: 0xd9b68a, roughness: 0.95
+      }), 0, 0.75, 0, 10));
+      this.ledMat = new THREE.MeshStandardMaterial({ color: couleur, emissive: couleur, emissiveIntensity: 2 });
+      this.group.add(sphere(0.05, this.ledMat, 0.5, 0.3, 0.2, 8));
+    } else if (this.type === 'fournaise') {
+      this.group.add(box(0.95, 0.95, 0.85, new THREE.MeshStandardMaterial({
+        color: 0x4a3a30, roughness: 0.9, metalness: 0.2
+      }), 0, 0.55, 0));
+      this.group.add(cyl(0.12, 0.15, 0.8, MAT.darkMetal, 0.28, 1.3, -0.2, 8));
+      this.group.add(box(0.42, 0.3, 0.04, new THREE.MeshStandardMaterial({
+        color: 0xff6b3d, emissive: 0xff4a1a, emissiveIntensity: 1.8
+      }), 0, 0.5, 0.44));
+      this.ledMat = new THREE.MeshStandardMaterial({ color: couleur, emissive: couleur, emissiveIntensity: 2 });
+      this.group.add(sphere(0.05, this.ledMat, -0.38, 0.95, 0.4, 8));
+    } else if (this.type === 'reservoir') {
+      this.group.add(cyl(0.42, 0.42, 1.0, new THREE.MeshStandardMaterial({
+        color: 0x2e5a6b, roughness: 0.45, metalness: 0.5
+      }), 0, 0.62, 0, 12));
+      this.group.add(cyl(0.08, 0.08, 0.5, MAT.metal, 0.5, 0.55, 0, 8));
+      this.ledMat = new THREE.MeshStandardMaterial({ color: couleur, emissive: couleur, emissiveIntensity: 2 });
+      this.group.add(sphere(0.05, this.ledMat, 0.35, 1.12, 0.2, 8));
+    } else if (this.type === 'manivelle') {
+      this.group.add(box(0.55, 0.6, 0.55, new THREE.MeshStandardMaterial({
+        color: 0x6a5a45, roughness: 0.9
+      }), 0, 0.42, 0));
+      this.group.add(cyl(0.04, 0.04, 0.55, MAT.metal, 0, 0.85, 0, 8));
+      this.group.add(box(0.38, 0.04, 0.04, MAT.metal, 0.16, 1.1, 0));
+      this.ledMat = new THREE.MeshStandardMaterial({ color: couleur, emissive: couleur, emissiveIntensity: 2 });
+      this.group.add(sphere(0.05, this.ledMat, 0.25, 0.65, 0.3, 8));
     } else {
       this.group.add(box(1.05, 0.75, 0.7, new THREE.MeshStandardMaterial({
         color: 0x5b4a33, roughness: 0.8, metalness: 0.25
@@ -1808,6 +1912,11 @@ class Weapon {
     this.powered = false;
     this.source = null;
     this.cable = null;
+    this.qualite = state.qualites[type] || 'moyenne';
+    this.multiplicateur = QUALITES[this.qualite].mult;
+    this.degats = Math.round((this.def.damage || 0) * this.multiplicateur);
+    this.dps = Math.round((this.def.dps || 0) * this.multiplicateur);
+    this.portee = this.def.range * (this.qualite === 'forte' ? 1.15 : 1);
     this.consommation = type === 'tesla' ? 4 : type === 'helices' ? 3 : 2;
     this.group = new THREE.Group();
     slot.group.add(this.group);
@@ -1888,7 +1997,7 @@ class Weapon {
   }
 
   targets() {
-    const r = this.def.range;
+    const r = this.portee;
     return zombies.filter((z) => z.alive && z.detected && distance2D(z.group.position, this.slot) <= r);
   }
 
@@ -1922,7 +2031,7 @@ class Weapon {
       this.tick -= dt;
       if (this.tick <= 0) {
         this.tick = 0.2;
-        for (const z of cibles) z.hit(this.def.dps * 0.2, 'cinetique');
+        for (const z of cibles) z.hit(this.dps * 0.2, 'cinetique');
         if (cibles.length) burst(cibles[0].group.position.clone().add(new THREE.Vector3(0, 1, 0)), 0xb8c4d0, 2, 1.2);
       }
       return;
@@ -1952,7 +2061,7 @@ class Weapon {
   fireVerin(cible) {
     const origine = new THREE.Vector3();
     this.muzzle.getWorldPosition(origine);
-    projectiles.push(new ProjectileVerin(origine, cible, this.def));
+    projectiles.push(new ProjectileVerin(origine, cible, this.def, this.degats));
     this.cooldown = this.def.cooldown;
     this.recoil = 1;
     effetSphere(origine, 0xffd76a, 0.5, 0.16);
@@ -1965,7 +2074,7 @@ class Weapon {
     const b = cible.group.position.clone().add(new THREE.Vector3(0, 1.1, 0));
     effetEclair(a, b, 0xffe14a);
     effetSphere(b, 0xffe14a, 1.0, 0.22);
-    cible.hit(this.def.damage, 'electrique');
+    cible.hit(this.degats, 'electrique');
     burst(b, 0xffe14a, 9, 2.4);
     this.cooldown = this.def.cooldown;
     jouerTir('tesla');
@@ -1976,7 +2085,7 @@ class Weapon {
     effetAnneau(origine, 0xff6b3d, 3.8, 0.55);
     burst(origine, 0xff6b3d, 8, 1.8);
     for (const z of cibles) {
-      z.hit(this.def.damage, 'thermique');
+      z.hit(this.degats, 'thermique');
       if (z.alive) z.appliquerBrulure(this.def.brulure, this.def.dureeBrulure);
     }
     this.cooldown = this.def.cooldown;
@@ -1988,7 +2097,7 @@ class Weapon {
     effetSphere(origine, 0xd9f7ff, 3.2, 0.3);
     effetAnneau(origine, 0xd9f7ff, 3.6, 0.45);
     for (const z of cibles) {
-      z.hit(this.def.damage, 'lumineuse');
+      z.hit(this.degats, 'lumineuse');
       if (z.alive) z.appliquerRalentissement(this.def.ralentit, this.def.dureeRalentit);
     }
     this.cooldown = this.def.cooldown;
@@ -2008,9 +2117,10 @@ const PROJ_GEO = new THREE.SphereGeometry(0.13, 10, 8);
 const PROJ_MAT = new THREE.MeshBasicMaterial({ color: 0xffd76a });
 
 class ProjectileVerin {
-  constructor(origine, cible, def) {
+  constructor(origine, cible, def, degats) {
     this.target = cible;
     this.def = def;
+    this.degats = degats;
     this.speed = def.vitesse;
     this.life = 3;
     this.dead = false;
@@ -2047,7 +2157,7 @@ class ProjectileVerin {
     for (const z of zombies) {
       if (!z.alive) continue;
       if (distance2D(z.group.position, position) <= this.def.splash) {
-        z.hit(z === this.target ? this.def.damage : this.def.damage * 0.6, 'potentielle');
+        z.hit(z === this.target ? this.degats : this.degats * 0.6, 'potentielle');
       }
     }
     jouerExplosion();
@@ -2487,11 +2597,17 @@ function renderStatus() {
   const enVague = state.phase === 'wave';
   cMode.textContent = enVague ? 'DÉFENSE EN COURS' : 'CONSTRUCTION';
   cMode.classList.toggle('vague', enVague);
-  btnConsoleStart.disabled = enVague || state.ended || state.phase === 'won' || state.phase === 'lost';
+  const pret = sensors.length > 0 && weapons.some((w) => w.powered);
+  btnConsoleStart.disabled = enVague || state.ended || state.phase === 'won' || state.phase === 'lost' || (!pret && state.phase === 'build');
   btnConsoleStart.textContent = enVague
     ? 'VAGUE EN COURS…'
-    : (state.phase === 'won' ? 'DÉFI TERMINÉ' : state.phase === 'lost' ? 'DÉFAITE' : 'LANCER LA VAGUE ' + (state.waveIndex + 1) + ' →');
-  footNote.textContent = previewVague(state.waveIndex);
+    : (state.phase === 'won' ? 'DÉFI TERMINÉ' : state.phase === 'lost' ? 'DÉFAITE'
+      : (!pret ? 'PRÉPAREZ LA DÉFENSE' : 'LANCER LA VAGUE ' + (state.waveIndex + 1) + ' →'));
+  footNote.textContent = pret
+    ? previewVague(state.waveIndex)
+    : (state.unlocked.size === 0
+      ? 'Recherche → construisez une source et une tourelle → raccordez-la avec E.'
+      : 'Il faut au moins un capteur et une tourelle raccordée à une source.');
 }
 
 function renderMapSlots() {
@@ -2640,16 +2756,17 @@ function carteConstruction(def, type) {
   let stats = '';
   let badge = '';
   if (def.kind === 'source') {
-    stats = 'Production +' + def.production + ' · ' + def.capacity + ' raccordements';
+    stats = 'Forme ' + def.forme + ' · production +' + def.production + ' · ' + def.capacity + ' raccordements';
     badge = '<span class="badge" style="--c:' + hexCss(def.couleur) + '">SOURCE</span>';
   } else if (def.kind === 'sensor') {
     stats = 'Portée ' + def.range.toFixed(1).replace('.', ',') + ' · ' +
       (def.mode === 'ligne' ? 'ligne ' : 'cône ') + def.fov + '° · à orienter';
     badge = '<span class="badge" style="--c:' + hexCss(def.couleur) + '">' + def.badge + '</span>';
   } else {
+    const qualite = state.qualites[type] || 'moyenne';
     stats = 'Portée ' + def.range.toFixed(1).replace('.', ',') + ' · ' +
-      (type === 'helices' ? def.dps + ' dégâts/s' : def.damage + ' dégâts') +
-      ' · à raccorder';
+      (type === 'helices' ? Math.round(def.dps * QUALITES[qualite].mult) + ' dégâts/s' : Math.round(def.damage * QUALITES[qualite].mult) + ' dégâts') +
+      ' · qualité ' + QUALITES[qualite].label.toLowerCase() + ' · à raccorder';
     badge = '<span class="badge" style="--c:' + ENERGIES[def.energie].couleur + '">' + ENERGIES[def.energie].label + '</span>';
   }
   b.innerHTML =
@@ -2663,21 +2780,43 @@ function carteConstruction(def, type) {
   return b;
 }
 
-function carteRecherche(type) {
-  const projet = RECHERCHES[type];
-  const def = MODULES[type];
-  const faite = state.unlocked.has(type);
-  const dispo = !projet.prerequis || state.unlocked.has(projet.prerequis);
+function carteLaboratoire() {
   const b = document.createElement('button');
   b.type = 'button';
-  b.className = 'carte-module carte-recherche' + (faite ? ' decouverte' : '') + (dispo ? '' : ' verrouille');
+  b.className = 'carte-module carte-recherche';
+  const initiation = !state.unlocked.has('helices');
   b.innerHTML =
-    '<span class="cm-ico" aria-hidden="true">' + (faite ? '✅' : '🔬') + '</span>' +
-    '<span class="cm-nom">' + projet.nom + '</span>' +
-    '<span class="cm-badge"><span class="badge" style="--c:#9ccb78">' + (faite ? 'DÉCOUVERTE' : dispo ? 'RECHERCHE' : 'VERROUILLÉE') + '</span></span>' +
-    '<span class="cm-stats">' + (faite ? 'Tourelle constructible' : dispo ? 'Composer sa chaîne d’énergie' : 'Découvrez d’abord ' + RECHERCHES[projet.prerequis].nom) + '</span>' +
-    '<span class="cm-desc">' + (faite ? 'Vous pouvez construire cette tourelle dans l’onglet TOURELLES.' : projet.question) + '</span>';
-  if (dispo && !faite) b.addEventListener('click', () => ouvrirRecherche(type));
+    '<span class="cm-ico" aria-hidden="true">🔬</span>' +
+    '<span class="cm-nom">Laboratoire de prototypes</span>' +
+    '<span class="cm-badge"><span class="badge" style="--c:#9ccb78">RECHERCHE</span></span>' +
+    '<span class="cm-stats">3 étapes · choix des composants</span>' +
+    '<span class="cm-desc">' +
+      (initiation
+        ? 'Premier prototype : choisissez une source, un organe de distribution et un convertisseur compatibles. Le résultat sera révélé après le test.'
+        : 'Composez une nouvelle chaîne avec les composants compatibles. Selon leur cohérence, le prototype sera mauvais, moyen ou très fort.') +
+    '</span>';
+  b.addEventListener('click', () => ouvrirRechercheLabo());
+  return b;
+}
+
+function carteTourelleDecouverte(type) {
+  const def = MODULES[type];
+  const qualite = state.qualites[type] || 'moyenne';
+  const q = QUALITES[qualite];
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'carte-module carte-recherche decouverte';
+  b.innerHTML =
+    '<span class="cm-ico" aria-hidden="true">' + def.icon + '</span>' +
+    '<span class="cm-nom">' + def.nom + '</span>' +
+    '<span class="cm-badge"><span class="badge" style="--c:' + q.couleur + '">' + q.label + '</span></span>' +
+    '<span class="cm-stats">Prototype découvert · ×' + q.mult.toFixed(2) + ' sur les dégâts</span>' +
+    '<span class="cm-desc">Constructible dans l’onglet TOURELLES.</span>';
+  b.addEventListener('click', () => {
+    state.tab = 'armes';
+    document.querySelectorAll('.tab-console').forEach((x) => x.classList.toggle('actif', x.dataset.tab === 'armes'));
+    renderCatalog();
+  });
   return b;
 }
 
@@ -2690,11 +2829,11 @@ function renderCatalog() {
     return;
   }
   if (state.tab === 'armes') {
-    const types = ORDRE_RECHERCHE.filter((type) => state.unlocked.has(type));
+    const types = ORDRE_TOURELLES.filter((type) => state.unlocked.has(type));
     if (types.length === 0) {
       const note = document.createElement('p');
       note.className = 'catalogue-vide';
-      note.innerHTML = 'Aucune tourelle découverte. Ouvrez l’onglet <b>RECHERCHE</b> et composez la chaîne d’énergie du <b>moteur à hélices</b>.';
+      note.innerHTML = 'Aucune tourelle découverte. Ouvrez l’onglet <b>RECHERCHE</b> et lancez le <b>premier prototype</b> : vous ne saurez qu’après le test quelle invention vous avez trouvée.';
       catalogEl.appendChild(note);
       return;
     }
@@ -2706,7 +2845,15 @@ function renderCatalog() {
     return;
   }
   if (state.tab === 'recherche') {
-    for (const type of ORDRE_RECHERCHE) catalogEl.appendChild(carteRecherche(type));
+    catalogEl.appendChild(carteLaboratoire());
+    const decouvertes = ORDRE_TOURELLES.filter((type) => state.unlocked.has(type));
+    if (decouvertes.length) {
+      const titre = document.createElement('p');
+      titre.className = 'catalogue-vide';
+      titre.innerHTML = '<b>Prototypes découverts</b> — la qualité obtenue dépend de la cohérence de la chaîne.';
+      catalogEl.appendChild(titre);
+      for (const type of decouvertes) catalogEl.appendChild(carteTourelleDecouverte(type));
+    }
   }
 }
 
@@ -2727,7 +2874,7 @@ function renderSlotInfo() {
   let complement = '';
 
   if (slot.kind === 'source') {
-    stats = 'Production +' + def.production + ' · ' + slot.module.tours.length + '/' + def.capacity + ' raccordement(s)';
+    stats = 'Forme ' + def.forme + ' · production +' + def.production + ' · ' + slot.module.tours.length + '/' + def.capacity + ' raccordement(s)';
     complement = '<p class="alim-ok">⚡ Source d’énergie : elle alimente les tourelles raccordées.</p>';
   } else if (slot.kind === 'sensor') {
     stats = 'Portée ' + def.range.toFixed(1).replace('.', ',') + ' · ' +
@@ -2740,8 +2887,9 @@ function renderSlotInfo() {
         '<p class="tiny">Glissez aussi la zone du capteur sur le plan pour l’orienter. Un zombie détecté reste ciblable 10 s.</p>' +
       '</div>';
   } else {
-    stats = 'Portée ' + def.range.toFixed(1).replace('.', ',') + ' · consommation ' + slot.module.consommation + ' · ' +
-      (slot.module.type === 'helices' ? def.dps + ' dégâts/s' : def.damage + ' dégâts');
+    stats = 'Portée ' + slot.module.portee.toFixed(1).replace('.', ',') + ' · consommation ' + slot.module.consommation + ' · ' +
+      (slot.module.type === 'helices' ? slot.module.dps + ' dégâts/s' : slot.module.degats + ' dégâts') +
+      ' · qualité ' + QUALITES[slot.module.qualite].label.toLowerCase();
     if (slot.module.powered && slot.module.source) {
       complement = '<p class="alim-ok">✅ Raccordée à ' + slot.module.source.def.nom + '.</p>';
     } else {
@@ -2775,7 +2923,7 @@ function renderDiag() {
     '<span>DÉTECTÉS <b>' + state.detectedCount + '</b></span>';
 
   const alertes = [];
-  if (state.unlocked.size === 0) alertes.push('🔬 Aucune tourelle découverte : ouvrez RECHERCHE et composez la chaîne du moteur à hélices.');
+  if (state.unlocked.size === 0) alertes.push('🔬 Aucune tourelle découverte : ouvrez RECHERCHE et lancez le premier prototype.');
   if (nS === 0) alertes.push('⚠ Aucun capteur : les tourelles ne peuvent rien viser.');
   if (nA > 0 && nAlim < nA) alertes.push('⚠ ' + (nA - nAlim) + ' tourelle(s) non raccordée(s) : approchez-vous et appuyez sur E.');
   if (nA > 0 && sources.length === 0) alertes.push('⚠ Construisez une source d’énergie pour alimenter vos tourelles.');
@@ -2810,22 +2958,17 @@ function melangerTableau(liste) {
   return copie;
 }
 
-function ouvrirRecherche(type) {
-  const projet = RECHERCHES[type];
-  if (!projet) return;
+const RANGS_QUALITE = { mauvaise: 0, moyenne: 1, forte: 2 };
+
+function ouvrirRechercheLabo() {
   if (state.phase === 'wave') { messageConsole('Recherche verrouillée pendant la vague.'); return; }
-  if (state.unlocked.has(type)) { messageConsole(projet.nom + ' est déjà découverte.'); return; }
-  if (projet.prerequis && !state.unlocked.has(projet.prerequis)) {
-    messageConsole('Découvrez d’abord ' + RECHERCHES[projet.prerequis].nom + '.');
-    return;
-  }
   state.puzzle = {
     mode: 'recherche',
-    type,
-    choix: [null, null, null],
-    actif: 0,
-    banque: melangerTableau(banquePuzzle(type)),
-    faux: [],
+    etape: 1,
+    source: null,
+    distributeur: null,
+    convertisseur: null,
+    resultat: null,
     message: '',
     messageClasse: ''
   };
@@ -2837,106 +2980,155 @@ function ouvrirRecherche(type) {
 }
 
 function fermerPuzzle() {
+  const avaitResultat = state.puzzle && state.puzzle.resultat;
   state.puzzleOpen = false;
   state.puzzle = null;
   $('puzzle').classList.add('hidden');
+  if (avaitResultat) {
+    state.tab = 'armes';
+    document.querySelectorAll('.tab-console').forEach((x) => x.classList.toggle('actif', x.dataset.tab === 'armes'));
+  }
   if (state.consoleOpen) renderConsole();
   updateRangeVisibility();
   canvas.focus();
 }
 
+function optionComposant(cle, def, categorie) {
+  let stats = '';
+  if (categorie === 'source') stats = 'Forme : ' + def.forme + ' · production +' + def.production + ' · ' + def.capacity + ' raccordements';
+  else if (categorie === 'distributeur') stats = 'Forme : ' + (def.forme === '*' ? 'universelle' : def.forme);
+  else stats = 'Entrée : ' + (def.accepts ? def.accepts.join(' ou ') : def.input);
+  return '<button type="button" class="puzzle-tuile" data-composant="' + cle + '">' +
+    '<b>' + def.icon + ' ' + def.nom + '</b><span>' + stats + '</span></button>';
+}
+
 function renderPuzzle() {
   const p = state.puzzle;
   if (!p) return;
-  const projet = RECHERCHES[p.type];
-  const def = MODULES[p.type];
-  $('puzzle-title').textContent = 'Recherche : ' + projet.nom;
-  $('puzzle-intro').innerHTML =
-    '<b>Activité de recherche.</b> ' + projet.question +
-    '<br><span class="tiny">Hypothèse : testez une chaîne d’énergie. Elle doit comporter une <b>source</b>, un organe qui la <b>distribue</b>, puis un <b>convertisseur</b> qui produit l’effet de la tourelle.</span>' +
-    '<br><span class="tiny">Indice : ' + projet.indice + '</span>';
+  const verificateur = $('puzzle-verifier');
+  const retour = $('puzzle-retour');
+  const banque = $('puzzle-banque');
+  banque.innerHTML = '';
 
-  const libelles = ['1. Source', '2. Distribuer', '3. Convertir'];
-  $('puzzle-slots').innerHTML = p.choix.map((cle, i) => {
-    const classe = 'puzzle-slot' + (i === p.actif ? ' actif' : '') +
-      (p.faux.includes(i) ? ' faux' : '');
-    const tuile = cle ? TUILES_ENERGIE[cle] : null;
-    return '<button type="button" class="' + classe + '" data-puzzle-slot="' + i + '">' +
-      '<small>' + libelles[i] + '</small>' +
-      (tuile ? '<b>' + tuile.icone + ' ' + tuile.nom + '</b>' : '<b>Choisir une tuile…</b>') +
-      '</button>';
-  }).join('');
+  if (p.resultat) {
+    const r = p.resultat;
+    const def = MODULES[r.turret];
+    const q = QUALITES[r.qualite];
+    $('puzzle-title').textContent = 'Prototype obtenu';
+    $('puzzle-intro').innerHTML =
+      '<b>' + def.icon + ' ' + def.nom + '</b> — qualité <b style="color:' + q.couleur + '">' + q.label + '</b>.' +
+      '<br><span class="tiny">Chaîne : ' + r.source.nom + ' → ' + r.distributeur.nom + ' → ' + r.convertisseur.nom +
+      ' (score de cohérence ' + r.score + '/12).</span>' +
+      '<br><span class="tiny">Les dégâts de cette tourelle sont multipliés par ' + q.mult.toFixed(2) + '. Elle est maintenant constructible.</span>';
+    $('puzzle-slots').innerHTML = '';
+    $('puzzle-message').textContent = p.message;
+    $('puzzle-message').className = 'puzzle-message ' + (p.messageClasse || 'ok');
+    verificateur.textContent = 'Fermer et construire';
+    verificateur.disabled = false;
+    retour.style.display = 'none';
+    return;
+  }
 
-  $('puzzle-banque').innerHTML = p.banque.map((cle) => {
-    const tuile = TUILES_ENERGIE[cle];
-    const pris = p.choix.includes(cle);
-    return '<button type="button" class="puzzle-tuile" data-tuile="' + cle + '"' + (pris ? ' disabled' : '') + '>' +
-      '<b>' + tuile.icone + ' ' + tuile.nom + '</b>' +
-      '<span>' + (tuile.categorie === 'source' ? 'source d’énergie' : tuile.categorie === 'distribuer' ? 'distribuer' : 'convertir') + '</span>' +
-      '</button>';
-  }).join('');
+  const initiation = !state.unlocked.has('helices');
+  const etape = p.etape;
+  let options = '';
+  let question = '';
+  if (etape === 1) {
+    question = 'Étape 1/3 — Choisissez une <b>source d’énergie</b>. Vous ne savez pas encore quelle invention elle permettra de découvrir.';
+    options = Object.entries(SOURCES).map(([cle, def]) => optionComposant(cle, def, 'source')).join('');
+  } else if (etape === 2) {
+    const source = SOURCES[p.source];
+    question = 'Étape 2/3 — Choisissez un organe qui <b>distribue</b> l’énergie de la source <b>' + source.nom + '</b>. Seuls les composants compatibles sont proposés.';
+    options = composantsDistribution(source).map((cle) => optionComposant(cle, DISTRIBUTEURS[cle], 'distributeur')).join('');
+  } else {
+    const source = SOURCES[p.source];
+    question = 'Étape 3/3 — Choisissez un <b>convertisseur</b> compatible avec l’énergie ' + source.forme + '. Le résultat du prototype sera révélé après le test.';
+    options = composantsConversion(source, initiation).map((cle) => optionComposant(cle, CONVERTISSEURS[cle], 'convertisseur')).join('');
+  }
 
-  const message = $('puzzle-message');
-  message.textContent = p.message || 'Choisissez une tuile, puis cliquez sur un emplacement pour la placer.';
-  message.className = 'puzzle-message' + (p.messageClasse ? ' ' + p.messageClasse : '');
+  let recap = [];
+  if (p.source) recap.push('Source : <b>' + SOURCES[p.source].nom + '</b>');
+  if (p.distributeur) recap.push('Distribution : <b>' + DISTRIBUTEURS[p.distributeur].nom + '</b>');
+  if (p.convertisseur) recap.push('Convertisseur : <b>' + CONVERTISSEURS[p.convertisseur].nom + '</b>');
+  const intro = question + (recap.length ? '<br><span class="tiny">' + recap.join(' · ') + '</span>' : '') +
+    (initiation ? '<br><span class="tiny">Premier prototype : les convertisseurs proposés conduisent tous à la même famille de tourelle, mais la cohérence de la chaîne change sa qualité.</span>' : '');
+
+  $('puzzle-title').textContent = 'Laboratoire de prototypes';
+  $('puzzle-intro').innerHTML = intro;
+  $('puzzle-slots').innerHTML = options;
+  $('puzzle-message').textContent = p.message || 'Choisissez un composant compatible pour continuer.';
+  $('puzzle-message').className = 'puzzle-message' + (p.messageClasse ? ' ' + p.messageClasse : '');
+  verificateur.textContent = 'Tester le prototype';
+  verificateur.disabled = !(p.etape === 3 && p.convertisseur);
+  retour.style.display = p.etape > 1 ? '' : 'none';
 }
 
-function choisirTuilePuzzle(cle) {
+function choisirComposant(cle) {
   const p = state.puzzle;
-  if (!p || p.choix.includes(cle)) return;
-  let emplacement = p.choix.indexOf(null);
-  if (emplacement < 0) emplacement = p.actif;
-  p.choix[emplacement] = cle;
-  p.actif = p.choix.indexOf(null);
-  if (p.actif < 0) p.actif = emplacement;
-  p.faux = [];
+  if (!p || p.resultat) return;
+  if (p.etape === 1 && SOURCES[cle]) {
+    p.source = cle;
+    p.distributeur = null;
+    p.convertisseur = null;
+    p.etape = 2;
+  } else if (p.etape === 2 && DISTRIBUTEURS[cle]) {
+    p.distributeur = cle;
+    p.convertisseur = null;
+    p.etape = 3;
+  } else if (p.etape === 3 && CONVERTISSEURS[cle]) {
+    p.convertisseur = cle;
+  }
   p.message = '';
   p.messageClasse = '';
   renderPuzzle();
 }
 
-function viderEmplacementPuzzle(index) {
+function etapePrecedente() {
   const p = state.puzzle;
-  if (!p) return;
-  p.choix[index] = null;
-  p.actif = index;
-  p.faux = [];
+  if (!p || p.resultat) return;
+  if (p.etape === 3) { p.convertisseur = null; p.etape = 2; }
+  else if (p.etape === 2) { p.distributeur = null; p.etape = 1; }
   p.message = '';
   p.messageClasse = '';
   renderPuzzle();
 }
 
-function verifierPuzzle() {
+function testerPrototype() {
   const p = state.puzzle;
   if (!p) return;
-  if (p.choix.includes(null)) {
-    p.message = 'Il manque une tuile : la chaîne doit comporter ses trois maillons.';
+  if (p.resultat) { fermerPuzzle(); return; }
+  if (!p.source || !p.distributeur || !p.convertisseur) {
+    p.message = 'Il manque un composant : la chaîne doit comporter ses trois étapes.';
     p.messageClasse = 'erreur';
     renderPuzzle();
     return;
   }
-  const chaine = CHAINES_TOURELLES[p.type];
-  const attendu = [chaine.source, chaine.distributeur, chaine.convertisseur];
-  p.faux = p.choix.map((cle, i) => (cle === attendu[i] ? -1 : i)).filter((i) => i >= 0);
-  if (p.faux.length) {
-    p.message = 'Cette chaîne ne produit pas l’effet attendu. Les emplacements en rouge ne conviennent pas : vérifiez la source, la distribution et le convertisseur.';
-    p.messageClasse = 'erreur';
-    renderPuzzle();
-    return;
+  const resultat = evaluerPrototype(p.source, p.distributeur, p.convertisseur);
+  const def = MODULES[resultat.turret];
+  const ancienne = state.qualites[resultat.turret];
+  state.unlocked.add(resultat.turret);
+  if (!ancienne || RANGS_QUALITE[resultat.qualite] > RANGS_QUALITE[ancienne]) {
+    state.qualites[resultat.turret] = resultat.qualite;
   }
-  state.unlocked.add(p.type);
-  const projet = RECHERCHES[p.type];
-  logConsole('RECHERCHE : ' + projet.nom + ' découverte !');
-  p.message = '✅ Découverte ! ' + chaine.explication + ' La tourelle « ' + projet.nom + ' » est maintenant constructible.';
+  p.resultat = resultat;
+  p.message = 'Découverte : ' + def.nom + ' (' + QUALITES[resultat.qualite].label.toLowerCase() + ').' +
+    (ancienne ? ' Ancienne qualité : ' + QUALITES[ancienne].label.toLowerCase() + '.' : '');
   p.messageClasse = 'ok';
+  logConsole('RECHERCHE : prototype ' + def.nom + ' obtenu, qualité ' + resultat.qualite + ' (score ' + resultat.score + '/12)');
   renderPuzzle();
-  setTimeout(() => {
-    fermerPuzzle();
-    state.tab = 'armes';
-    document.querySelectorAll('.tab-console').forEach((x) => x.classList.toggle('actif', x.dataset.tab === 'armes'));
-    messageConsole('🔬 ' + projet.nom + ' découverte : retrouvez-la dans l’onglet TOURELLES.');
-    renderConsole();
-  }, 1200);
+}
+
+function reinitialiserRecherche() {
+  const p = state.puzzle;
+  if (!p) return;
+  p.etape = 1;
+  p.source = null;
+  p.distributeur = null;
+  p.convertisseur = null;
+  p.resultat = null;
+  p.message = '';
+  p.messageClasse = '';
+  renderPuzzle();
 }
 
 function ouvrirConsole() {
@@ -2987,6 +3179,7 @@ function updateHUD() {
     ? 'linear-gradient(90deg,#ff7a4f,#ff3d3d)'
     : 'linear-gradient(90deg,#7ee04a,#c8f06a)';
   hudDetected.textContent = state.detectedCount;
+  hudZombies.textContent = zombies.filter((z) => z.alive).length;
   if (state.phase === 'wave') {
     hint.textContent = 'Défense en cours — ouvre la console (C) pour mettre en pause.';
   } else if (state.phase === 'won' || state.phase === 'lost') {
@@ -2994,7 +3187,7 @@ function updateHUD() {
   } else if (state.buildType) {
     hint.textContent = 'Cliquez sur le terrain pour construire. Échap ou clic droit pour annuler.';
   } else if (state.unlocked.size === 0) {
-    hint.textContent = 'Ouvrez la console (C), onglet RECHERCHE : découvrez le moteur à hélices.';
+    hint.textContent = 'Ouvrez la console (C), onglet RECHERCHE : lancez le premier prototype.';
   } else {
     hint.textContent = 'Construisez librement, approchez-vous d’une tourelle et appuyez sur E pour la raccorder.';
   }
@@ -3138,8 +3331,8 @@ function demarrerPartie() {
   document.querySelectorAll('.tab-console').forEach((x) => x.classList.toggle('actif', x.dataset.tab === 'recherche'));
   updateHUD();
   ouvrirConsole();
-  messageConsole('Laboratoire ouvert. Composez la chaîne d’énergie du moteur à hélices pour le découvrir.');
-  logConsole('Console du microcontrôleur initialisée : recherche du moteur à hélices.');
+  messageConsole('Laboratoire ouvert. Composez le premier prototype en trois étapes.');
+  logConsole('Console du microcontrôleur initialisée : premier prototype à découvrir.');
   updateHUD();
 }
 
@@ -3183,6 +3376,9 @@ function lancerVague() {
     return;
   }
   annulerConstruction();
+  /* Cadrage large au lancement : les zombies apparaissent aux quatre bords. */
+  zoom = Math.max(zoom, 80);
+  updateCamera();
   const vague = WAVES[state.waveIndex];
   fermerConsole();
   state.phase = 'wave';
@@ -3285,8 +3481,13 @@ function update(dt) {
   updateParticules(dt);
   updateEffets(dt);
   updateJoueur(dt);
-  cameraTarget.x += (joueur.group.position.x - cameraTarget.x) * Math.min(1, dt * 5);
-  cameraTarget.z += (joueur.group.position.z - cameraTarget.z) * Math.min(1, dt * 5);
+  /* Pendant la vague, la caméra revient au centre de la carte : les quatre
+     côtés d'apparition restent visibles même si le personnage est parti
+     raccorder une tourelle au fond du terrain. */
+  const cibleX = state.phase === 'wave' ? 0 : joueur.group.position.x;
+  const cibleZ = state.phase === 'wave' ? 0 : joueur.group.position.z;
+  cameraTarget.x += (cibleX - cameraTarget.x) * Math.min(1, dt * 3.5);
+  cameraTarget.z += (cibleZ - cameraTarget.z) * Math.min(1, dt * 3.5);
 
   if (state.phase === 'wave') {
     state.waveTime += dt;
@@ -3531,25 +3732,14 @@ slotInfoEl.addEventListener('input', (e) => {
   orienterCapteur(curseur.dataset.orientation, Number(curseur.value));
 });
 
-$('puzzle-verifier').addEventListener('click', verifierPuzzle);
-$('puzzle-reset').addEventListener('click', () => {
-  if (!state.puzzle) return;
-  state.puzzle.choix = [null, null, null];
-  state.puzzle.actif = 0;
-  state.puzzle.faux = [];
-  state.puzzle.message = '';
-  state.puzzle.messageClasse = '';
-  renderPuzzle();
-});
+$('puzzle-verifier').addEventListener('click', testerPrototype);
+$('puzzle-retour').addEventListener('click', etapePrecedente);
+$('puzzle-reset').addEventListener('click', reinitialiserRecherche);
 $('puzzle-close').addEventListener('click', fermerPuzzle);
 
-$('puzzle-banque').addEventListener('click', (e) => {
-  const tuile = e.target.closest('[data-tuile]');
-  if (tuile) choisirTuilePuzzle(tuile.dataset.tuile);
-});
 $('puzzle-slots').addEventListener('click', (e) => {
-  const emplacement = e.target.closest('[data-puzzle-slot]');
-  if (emplacement) viderEmplacementPuzzle(Number(emplacement.dataset.puzzleSlot));
+  const composant = e.target.closest('[data-composant]');
+  if (composant) choisirComposant(composant.dataset.composant);
 });
 
 canvas.addEventListener('wheel', (e) => {
@@ -3708,20 +3898,31 @@ window.__maisonAssiegee = {
   couverture: () => couvertureSensors(),
   orienter: (slotId, degres) => orienterCapteur(slotId, degres),
   puzzleEtat: () => state.puzzle ? {
-    type: state.puzzle.type, choix: state.puzzle.choix.slice(),
-    banque: state.puzzle.banque.slice(), faux: state.puzzle.faux.slice(), message: state.puzzle.message
+    etape: state.puzzle.etape, source: state.puzzle.source,
+    distributeur: state.puzzle.distributeur, convertisseur: state.puzzle.convertisseur,
+    resultat: state.puzzle.resultat ? {
+      turret: state.puzzle.resultat.turret, qualite: state.puzzle.resultat.qualite,
+      score: state.puzzle.resultat.score
+    } : null,
+    message: state.puzzle.message
   } : null,
-  puzzleChoisir: (cle) => choisirTuilePuzzle(cle),
-  puzzleVider: (index) => viderEmplacementPuzzle(index),
-  puzzleVerifier: () => verifierPuzzle(),
-  ouvrirRecherche: (type) => ouvrirRecherche(type),
-  resoudreRecherche: (type) => {
-    ouvrirRecherche(type);
-    if (!state.puzzle) return false;
-    const chaine = CHAINES_TOURELLES[type];
-    state.puzzle.choix = [chaine.source, chaine.distributeur, chaine.convertisseur];
-    verifierPuzzle();
-    return true;
+  puzzleChoisir: (cle) => choisirComposant(cle),
+  puzzleRetour: () => etapePrecedente(),
+  puzzleTester: () => testerPrototype(),
+  ouvrirRecherche: () => ouvrirRechercheLabo(),
+  resoudrePrototype: (source, distributeur, convertisseur) => {
+    ouvrirRechercheLabo();
+    if (!state.puzzle) return null;
+    state.puzzle.source = source;
+    state.puzzle.distributeur = distributeur;
+    state.puzzle.convertisseur = convertisseur;
+    state.puzzle.etape = 3;
+    testerPrototype();
+    return state.puzzle && state.puzzle.resultat ? {
+      turret: state.puzzle.resultat.turret,
+      qualite: state.puzzle.resultat.qualite,
+      score: state.puzzle.resultat.score
+    } : null;
   },
   capteurs: () => sensors.map((s) => ({
     slot: s.slot.id, x: s.slot.x, z: s.slot.z, deg: Math.round(bearingDepuisMonde(s.orientation * 180 / Math.PI)),
@@ -3731,7 +3932,8 @@ window.__maisonAssiegee = {
   })),
   armesInfo: () => weapons.map((w) => ({
     slot: w.slot.id, type: w.type, powered: w.powered, cooldown: Math.round(w.cooldown * 100) / 100,
-    cibles: w.targets().length, portee: w.def.range, source: w.source ? w.source.slot.id : null
+    cibles: w.targets().length, portee: w.portee, source: w.source ? w.source.slot.id : null,
+    qualite: w.qualite, degats: w.degats, dps: w.dps
   })),
   zombiesInfo: () => zombies.filter((z) => z.alive).map((z) => ({
     side: z.side, x: Math.round(z.group.position.x * 10) / 10, z: Math.round(z.group.position.z * 10) / 10,
