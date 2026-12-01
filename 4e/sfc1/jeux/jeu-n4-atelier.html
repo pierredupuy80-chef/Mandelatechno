@@ -1077,30 +1077,30 @@ const CONFIG = {
         id: 'volet',
         icon: '⚙️',
         titre: 'Le volet qui tourne dans le vide',
-        question: "Le relais claque, le moteur du volet ronfle, mais le volet ne s'ouvre plus. Est-ce une panne de distribution, de conversion ou de transmission ?",
-        objectif: "Inspectez les cinq éléments du salon : le coffret du relais, le moteur du volet, la courroie et les poulies, le tablier du volet et la batterie. Dites quelle fonction de la chaîne n'est plus assurée, choisissez les deux causes confirmées, puis notez le code sur la fiche page 2.",
-        lieu: 'Le salon : coffret du relais, moteur dans le caisson du volet, courroie et poulies, tablier, batterie.',
+        question: "Le module d'alimentation du volet est alimenté par le réseau, le microcontrôleur a reçu l'ordre et le moteur tourne, mais le volet ne s'ouvre plus. Est-ce une panne de distribution, de conversion ou de transmission ?",
+        objectif: "Inspectez les cinq éléments du salon : le microcontrôleur, le module d'alimentation relié au tableau électrique, le moteur du volet, la courroie et les poulies, le tablier du volet. Dites quelle fonction de la chaîne n'est plus assurée, choisissez les deux causes confirmées, puis notez le code sur la fiche page 2.",
+        lieu: "Le salon : microcontrôleur, module d'alimentation, moteur dans le caisson du volet, courroie et poulies, tablier.",
         fiche: 'fiche élève N3, page 2',
         phase: 'explore',
         code: 'ENERGIE-VOLET-02',
-        objets: ['relais', 'moteurVolet', 'courroie', 'tablier', 'batterie'],
+        objets: ['microcontroleur', 'moduleAlimentation', 'moteurVolet', 'courroie', 'tablier'],
         indices: {
-          relais: "À la commande, le relais claque : le contact se ferme et le moteur du volet reçoit l'énergie.",
+          microcontroleur: "Le microcontrôleur exécute son programme : il reçoit l'ordre de la commande, puis actionne le module d'alimentation. Sa LED clignote à chaque ordre reçu.",
+          moduleAlimentation: "Le module d'alimentation est relié au tableau électrique de la maison. Son témoin lumineux est vert : il reçoit le réseau et fournit au moteur la tension et le courant adaptés.",
           moteurVolet: "Le moteur ronfle, sa carcasse chauffe légèrement et son axe tourne à vide : l'énergie électrique est bien convertie en mouvement.",
           courroie: "La poulie du moteur tourne, celle du tablier reste immobile ; la courroie est sortie de sa gorge.",
-          tablier: "Le tablier est libre à la main : il coulisse dans ses glissières quand on le pousse.",
-          batterie: "Le coffret de la batterie de la maison affiche un témoin de charge vert : de l'énergie est stockée et le relais du salon est alimenté."
+          tablier: "Le tablier est libre à la main : il coulisse dans ses glissières quand on le pousse."
         },
         causes: [
-          { id: 'relais-defaillant', icon: '🔎', texte: "Le relais est défaillant : il ne distribue plus l'énergie au moteur." },
+          { id: 'module-defaillant', icon: '🔎', texte: "Le module d'alimentation est en panne : il n'adapte plus la tension et le courant du réseau pour le moteur." },
           { id: 'courroie-hors-gorge', icon: '📌', texte: "La courroie est détendue ou rompue : le moteur tourne, mais le mouvement n'arrive plus au tablier (panne de transmission)." },
           { id: 'moteur-panne', icon: '🧩', texte: "Le moteur est en panne : il ne convertit plus l'énergie électrique en mouvement." },
-          { id: 'apres-moteur-ok', icon: '🧪', texte: "Le relais distribue bien l'énergie et le moteur la convertit en mouvement : la panne est après le moteur." },
-          { id: 'batterie-vide', icon: '🗂️', texte: "La batterie est vide : aucune énergie n'est stockée." }
+          { id: 'apres-module-ok', icon: '🧪', texte: "Le module d'alimentation fournit au moteur la tension et le courant adaptés, et le moteur les convertit en mouvement : la panne est après le moteur." },
+          { id: 'microcontroleur-sans-ordre', icon: '🗂️', texte: "Le microcontrôleur n'a pas envoyé l'ordre : le moteur ne devrait pas tourner." }
         ],
-        justes: ['courroie-hors-gorge', 'apres-moteur-ok'],
-        resultat: "La batterie stocke et le relais distribue : le relais claque et le moteur reçoit l'énergie. Le moteur convertit l'énergie électrique en mouvement : son axe tourne. Mais la poulie du tablier reste immobile et la courroie est sortie de sa gorge : le mouvement n'est plus transmis. Fonction en défaut : transmettre. Constituant en cause : la courroie. Il faut remettre la courroie dans sa gorge (ou la remplacer), puis vérifier que le tablier monte et descend.",
-        resultatEchec: "Un maillon qui fonctionne ne peut pas être la cause : vérifiez pour chacun ce que vous avez entendu, vu ou ressenti, et comparez avec la chaîne alimenter → stocker → distribuer → convertir → transmettre → agir. Il faut exactement deux causes."
+        justes: ['courroie-hors-gorge', 'apres-module-ok'],
+        resultat: "Le module d'alimentation reçoit le réseau et fournit au moteur la tension et le courant adaptés : le moteur fonctionne dans des conditions optimales et il est protégé. Le microcontrôleur a commandé le mouvement à partir de son programme (ordre reçu → programme → module d'alimentation → moteur). Le moteur convertit l'énergie électrique en mouvement : son axe tourne. Mais la poulie du tablier reste immobile et la courroie est sortie de sa gorge : le mouvement n'est plus transmis. Fonction en défaut : transmettre. Constituant en cause : la courroie. Il faut remettre la courroie dans sa gorge (ou la remplacer), puis vérifier que le tablier monte et descend.",
+        resultatEchec: "Un maillon qui fonctionne ne peut pas être la cause : vérifiez pour chacun ce que vous avez entendu, vu ou ressenti, et comparez avec la chaîne alimenter → distribuer → convertir → transmettre → agir. Le microcontrôleur commande, le module adapte le courant du réseau, le moteur convertit : cherchez le maillon qui ne fait plus son travail. Il faut exactement deux causes."
       },
       {
         id: 'batterie',
@@ -1379,9 +1379,20 @@ const OBJETS = {
     maison: { pos: [-6.9, 0.98, 3.15], labelY: 1.4, zone: [-6.45, 3.15], rayon: 1.2 }
   },
   /* --- maison, salon (mission volet) --- */
-  relais: {
-    nom: 'Coffret du relais', icon: '🧰', cat: 'DISTRIBUER',
-    maison: { pos: [-7.22, 1.2, 3.35], labelY: 1.82, zone: [-6.7, 3.35], rayon: 1.3 }
+  microcontroleur: {
+    /* Le microcontrôleur porte la chaîne d'information : il reçoit l'ordre,
+       exécute son programme, puis commande le module d'alimentation. Le même
+       objet sert dans l'atelier du refuge (ancre `refuge`). */
+    nom: 'Microcontrôleur', icon: '🧠', cat: 'COMMANDER · PROGRAMMER',
+    maison: { pos: [-7.31, 1.02, 3.72], labelY: 1.56, zone: [-6.7, 3.72], rayon: 1.15 },
+    refuge: { pos: [1.2, 1.05, 0.4], labelY: 1.75, zone: [1.2, 0.4], rayon: 1.4 }
+  },
+  moduleAlimentation: {
+    /* Module d'alimentation du volet roulant : il reçoit le réseau de la
+       maison, adapte la tension et le courant attendus par le moteur et le
+       protège. Il remplace le relais du salon, qui n'existe plus. */
+    nom: "Module d'alimentation", icon: '🔌', cat: 'DISTRIBUER · ADAPTER LE RÉSEAU',
+    maison: { pos: [-7.28, 1.2, 3.35], labelY: 1.92, zone: [-6.7, 3.35], rayon: 1.3 }
   },
   moteurVolet: {
     nom: 'Moteur du volet', icon: '⚙️', cat: 'CONVERTIR',
@@ -1470,10 +1481,6 @@ const OBJETS = {
   reservoir: {
     nom: 'Réservoir surélevé', icon: '🛢️', cat: 'STOCKER · RÉSERVE D’EAU',
     refuge: { pos: [-1.5, 2.0, -2.6], labelY: 2.9, zone: [-1.5, -2.3], rayon: 1.6 }
-  },
-  microcontroleur: {
-    nom: 'Microcontrôleur du refuge', icon: '🧠', cat: 'DISTRIBUER · PROGRAMMER',
-    refuge: { pos: [1.2, 1.05, 0.4], labelY: 1.75, zone: [1.2, 0.4], rayon: 1.4 }
   }
 };
 
@@ -1995,7 +2002,8 @@ function construireMaison() {
   box(0.22, 0.12, 0.16, mat('#c9b47a', { r: .8 }), 0, 0, 0, ampouleObj);
   sph(0.06, mat('#fff3cf', { r: .3, e: '#ffe1a8', ei: .25 }), 0, 0.1, 0, 1, 1.2, 1, ampouleObj);
 
-  /* volet roulant, moteur, courroie, coffret du relais (objets du salon) */
+  /* volet roulant, moteur, courroie, module d'alimentation et microcontrôleur
+     (objets du salon) */
   const voletG = new THREE.Group();
   placeGroupe('tablier', voletG);
   enregistrerObjet('tablier', voletG);
@@ -2026,12 +2034,38 @@ function construireMaison() {
     bandeAvant.rotation.x = 0.52;
   }
 
-  const relaisG = new THREE.Group();
-  placeGroupe('relais', relaisG);
-  enregistrerObjet('relais', relaisG);
-  box(0.28, 0.34, 0.14, mat('#dbe3ea', { r: .5, m: .2 }), 0, 0, 0, relaisG);
-  box(0.22, 0.1, 0.02, M.screen, 0, 0.08, 0.08, relaisG);
-  sph(0.02, M.led, 0.09, -0.07, 0.08, 1, 1, 1, relaisG);
+  /* module d'alimentation du volet : il reçoit le réseau de la maison (câble
+     vers le tableau électrique), adapte la tension et le courant du moteur et
+     le protège. Le relais du salon n'existe plus. */
+  const moduleG = new THREE.Group();
+  placeGroupe('moduleAlimentation', moduleG);
+  enregistrerObjet('moduleAlimentation', moduleG);
+  box(0.28, 0.34, 0.14, mat('#dbe3ea', { r: .5, m: .2 }), 0, 0, 0, moduleG);
+  box(0.22, 0.1, 0.02, M.screen, 0, 0.08, 0.08, moduleG);
+  /* témoin lumineux vert : le module est alimenté par le réseau. */
+  sph(0.02, M.led, 0.09, -0.07, 0.08, 1, 1, 1, moduleG);
+  /* bornier de sortie vers le moteur du volet */
+  box(0.1, 0.05, 0.03, M.darksteel, -0.06, -0.14, 0.08, moduleG);
+
+  /* câble d'alimentation : du module au tableau électrique de la maison, le
+     long du haut des murs (gaine grise). */
+  const gaine = mat('#4b5563', { r: .7, m: .2 });
+  box(0.03, 0.19, 0.03, gaine, -7.30, 1.465, 3.35);      /* départ du module */
+  box(0.03, 0.03, 8.08, gaine, -7.30, 1.56, -0.69);      /* mur gauche du salon */
+  box(9.27, 0.03, 0.03, gaine, -2.695, 1.56, -4.71);     /* mur du fond */
+  box(0.03, 0.03, 6.33, gaine, 1.90, 1.56, -1.565);      /* cloison du couloir */
+  box(0.03, 0.13, 0.03, gaine, 1.90, 1.495, 1.6);        /* arrivée au tableau */
+
+  /* microcontrôleur du volet : petit boîtier sur le mur, à côté du module. Il
+     reçoit l'ordre et actionne le module à partir de son programme ; sa LED
+     signale chaque ordre. */
+  const mcuSalon = new THREE.Group();
+  placeGroupe('microcontroleur', mcuSalon);
+  enregistrerObjet('microcontroleur', mcuSalon);
+  box(0.1, 0.14, 0.18, mat('#1f4d3a', { r: .6, m: .15 }), 0, 0, 0, mcuSalon);
+  box(0.02, 0.03, 0.12, mat('#c9d3dc', { r: .4, m: .3 }), 0.05, 0.04, 0, mcuSalon);
+  sph(0.014, M.led, 0.06, -0.03, 0.05, 1, 1, 1, mcuSalon);
+  box(0.03, 0.03, 0.03, M.darksteel, 0.05, -0.06, -0.06, mcuSalon);
 
   /* ------------------------------- couloir ------------------------------ */
   /* tableau électrique (objet de la mission lampe) */
@@ -2551,9 +2585,10 @@ function updateLabels() {
     if (x < marge || x > w - marge || y < 0 || y > h + 40) { labelEls[id].classList.add('off'); continue; }
     candidats.push({ id, x, y });
   }
-  /* Les objets d'une même mission peuvent être proches (relais, moteur,
-     courroie du salon) : les étiquettes sont écartées verticalement pour ne
-     jamais se recouvrir, en gardant un ordre stable (y puis identifiant). */
+  /* Les objets d'une même mission peuvent être proches (microcontrôleur,
+     module d'alimentation, moteur, courroie du salon) : les étiquettes sont
+     écartées verticalement pour ne jamais se recouvrir, en gardant un ordre
+     stable (y puis identifiant). */
   candidats.sort((a, b) => (a.y - b.y) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const ECART = 30;
   let dernier = -Infinity;
