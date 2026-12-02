@@ -6148,7 +6148,7 @@
             font-size: 0.95rem;
         }
 
-        /* 4. N3 — les trois missions annoncées, puis le lanceur. */
+        /* 4. N3 — les trois étapes annoncées, puis le lanceur. */
         .n3-kicker {
             margin: 0 0 0.35rem;
             font-size: 0.78rem;
@@ -6182,28 +6182,7 @@
             }
         }
 
-        /* 5. N4 — la chaîne du portail, en six maillons. */
-        .n4-chaine {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 0.45rem;
-            margin: 0.7rem 0 0.9rem;
-        }
-        .n4-chaine span {
-            border: 1px solid var(--couleur-primaire);
-            border-radius: 999px;
-            padding: 0.28rem 0.72rem;
-            font-weight: 700;
-            font-size: 0.92rem;
-            color: var(--couleur-primaire);
-        }
-        .n4-chaine b {
-            color: var(--couleur-texte-leger);
-            font-weight: 700;
-        }
-
-        /* 6. Bonus — deux liens lisibles et le tableau des conversions. */
+        /* 5. Bonus — deux liens lisibles et le tableau des conversions. */
         .bonus-liens {
             list-style: none;
             margin: 0.9rem 0 0;
@@ -6242,34 +6221,94 @@
         :where(html[data-theme="sombre"]) .n3-missions li {
             background: #17263a;
         }
-        /* 7. N2 — différenciation : coup de pouce et approfondissement. */
-        .n2-aide {
-            margin: 0.55rem 0 0.3rem;
-            border: 1px dashed var(--couleur-texte-leger);
-            border-radius: 10px;
-            padding: 0.45rem 0.8rem;
-            background: transparent;
+        /* 6. N2 — l'animation « les éléments, un par un » de la modale.
+              Un rail de puces (une par élément), un détail lisible, et un
+              bouton « Voir les éléments » de 44 px. Aucune vidéo, aucun réseau. */
+        .n2-anim {
+            margin: 0 0 1.2rem;
+            padding: 0.9rem 1rem;
+            border: 1px solid var(--couleur-texte-leger);
+            border-radius: 12px;
+            background: var(--couleur-fond);
         }
-        .n2-aide summary {
-            cursor: pointer;
-            font-weight: 800;
-            color: var(--couleur-primaire);
-            min-height: 44px;
+        .n2-anim-entete {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            margin-bottom: 0.6rem;
+        }
+        .n2-anim-label {
+            font-size: 0.78rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-weight: 800;
+            color: var(--couleur-texte-leger);
+        }
+        .n2-anim-revoir {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            padding: 0.35rem 0.9rem;
+            border: 1px solid var(--couleur-primaire);
+            border-radius: 999px;
+            background: transparent;
+            color: var(--couleur-primaire);
+            font: inherit;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .n2-anim-revoir:hover {
+            background: var(--couleur-primaire-fond, #2563eb);
+            border-color: var(--couleur-primaire-fond, #2563eb);
+            color: #fff;
+        }
+        .n2-anim-rail {
+            display: flex;
+            flex-wrap: wrap;
             gap: 0.35rem;
+            margin: 0 0 0.6rem;
         }
-        .n2-aide p {
-            margin: 0.2rem 0 0.35rem;
+        .n2-anim-puce {
+            border: 1px solid var(--couleur-texte-leger);
+            border-radius: 999px;
+            padding: 0.22rem 0.62rem;
+            font-size: 0.82rem;
+            line-height: 1.3;
+            color: var(--couleur-texte-leger);
+            opacity: 1;
+            transition: opacity 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+        }
+        .n2-anim-puce.vu {
+            opacity: 1;
+            color: var(--couleur-primaire);
+        }
+        .n2-anim-puce.actif {
+            opacity: 1;
+            border-color: var(--couleur-primaire);
+            background: var(--couleur-primaire-fond, #2563eb);
+            color: #fff;
+            font-weight: 700;
+        }
+        .n2-anim-detail {
+            margin: 0;
+            min-height: 3.2em;
             line-height: 1.5;
+            font-size: 0.98rem;
         }
-        .n2-plus {
-            margin: 0.35rem 0 0.6rem;
-            font-size: 0.95rem;
-            line-height: 1.5;
+        .n2-anim-liste {
+            margin: 0;
+            padding-left: 1.1rem;
         }
-        :where(html[data-theme="sombre"]) .n2-aide {
-            border-color: #4b5563;
+        .n2-anim-liste li {
+            margin: 0.25rem 0;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .n2-anim-puce {
+                transition: none;
+            }
         }
         /* Un bouton masqué par `hidden` doit l'être vraiment : la règle d'auteur
            `.bouton-action { display: inline-flex }` écrase sinon celle du
@@ -6277,6 +6316,67 @@
         .bouton-action[hidden],
         .bouton-action.cache[hidden] {
             display: none !important;
+        }
+
+        /* 2. Bloc « Les constituants en 3D » du cours N2 : cinq liens vers
+              les animations manipulables (?vue=…, repères au survol). */
+        .n2-constituants {
+            margin: 1.25rem 0 0;
+            padding: 1rem 1.125rem;
+            border: 1px solid var(--couleur-primaire-fond);
+            border-left: 4px solid var(--couleur-primaire);
+            border-radius: var(--rayon-bordure);
+            background: var(--couleur-primaire-fond);
+        }
+        .n2-constituants h3 {
+            margin: 0 0 0.5rem;
+            font-size: 1.05rem;
+            color: var(--couleur-texte);
+        }
+        .n2-constituants > p {
+            margin: 0 0 0.75rem;
+            font-size: 0.95rem;
+            line-height: 1.55;
+            color: var(--couleur-texte);
+        }
+        .n2-constituants-liens {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+            gap: 0.5rem;
+            margin: 0 0 0.75rem;
+            padding: 0;
+            list-style: none;
+        }
+        /* Les liens de ce bloc sont des pavés de deux lignes : la règle
+           « 44 px » du gabarit les étire, on laisse faire ici. */
+        .n2-constituants-liens a[href] {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.15rem;
+            min-height: 44px;
+            padding: 0.55rem 0.75rem;
+            border: 1px solid var(--couleur-primaire-fond);
+            border-radius: calc(var(--rayon-bordure) - 2px);
+            background: var(--couleur-fond);
+            color: var(--couleur-texte);
+            text-decoration: none;
+        }
+        .n2-constituants-liens a[href]:hover,
+        .n2-constituants-liens a[href]:focus-visible {
+            border-color: var(--couleur-primaire);
+            box-shadow: var(--ombre-legere);
+        }
+        .n2-constituants-liens b {
+            font-size: 0.95rem;
+            color: var(--couleur-primaire);
+        }
+        .n2-constituants-liens span {
+            font-size: 0.8rem;
+            color: var(--couleur-texte-leger);
+        }
+        .n2-constituants .note-inline {
+            margin: 0;
         }
     </style>
 </head>
@@ -6400,7 +6500,7 @@
                 N2 - Cours
             </button>
             <button class="bouton-onglet verrouille" id="onglet-n3-enigme" data-niveau="n3-enigme" role="tab" aria-selected="false" tabindex="-1" disabled aria-controls="contenu-n3-enigme">
-                N3 - Enquêtes 3D
+                N3 - Enquête 3D
             </button>
             <button class="bouton-onglet verrouille" id="onglet-n4-probleme" data-niveau="n4-probleme" role="tab" aria-selected="false" tabindex="-1" disabled aria-controls="contenu-n4-probleme">
                 N4 - Énergie 3D
@@ -6443,27 +6543,14 @@
                 <div class="carte-contenu n1-decouverte">
                     <p class="n1-kicker">Niveau 1 · découverte</p>
                     <h2>D’où vient l’énergie qui fait bouger le volet ?</h2>
-                    <p class="n1-lead">Le volet roulant du salon monte dès qu’on le commande. Le film muet suit l’énergie, du réseau électrique de la maison jusqu’au mouvement du volet : module d’alimentation, moteur, courroie et tablier. Il montre aussi comment un refuge de montagne produit son électricité avec l’éolien, le solaire ou l’hydraulique, et pourquoi il lui faut une batterie. Regardez le film, puis répondez aux cinq questions.</p>
-                    <p class="n1-duree">Parcours complet : 1 h 15 (créneau double de 75 min) — N1 10 min · N2 12 min · N3 15 min · N4 28 min (introduction 15 + atelier 13) · synthèse 5 min · transitions 5 min.</p>
+                    <p class="n1-lead">Le volet roulant du salon monte dès qu’on le commande. Le film commenté suit l’énergie, du réseau électrique de la maison jusqu’au mouvement du volet : module d’alimentation, moteur, courroie et tablier. Il montre aussi comment un refuge de montagne produit son électricité avec l’éolien, le solaire ou l’hydraulique, et pourquoi il lui faut une batterie. Regardez le film, puis répondez aux dix questions.</p>
+                    <p class="n1-duree">Parcours complet : 1 h 15 (créneau double de 75 min) — N1 10 min · N2 10 min · N3 20 min · N4 28 min (introduction 15 + atelier 13) · synthèse 5 min · transitions 2 min.</p>
 
                     <div class="n1-video-cadre">
-                        <video src="animations/film-n1.mp4?v=20261201b" poster="animations/film-n1-poster.png?v=20261201b" controls preload="metadata" playsinline aria-label="Film d’introduction muet : le volet roulant, le réseau électrique, le module d’alimentation, le microcontrôleur, le moteur et la courroie, puis un refuge de montagne et sa batterie, et la question finale">
-                            Votre navigateur ne lit pas la vidéo. <a href="animations/film-n1.mp4?v=20261201b">Ouvrir le film</a>.
+                        <video src="animations/film-n1-voix.mp4?v=20261202d" poster="animations/film-n1-poster.png?v=20261201b" controls preload="metadata" playsinline aria-label="Film d’introduction commenté : le volet roulant, le réseau électrique, le module d’alimentation, le microcontrôleur, le moteur et la courroie, puis un refuge de montagne et sa batterie, et la question finale">
+                            Votre navigateur ne lit pas la vidéo. <a href="animations/film-n1-voix.mp4?v=20261202d">Ouvrir le film</a>.
                         </video>
-                        <p class="n1-video-note">Film d’introduction · 2 min 24 · muet · fiches SFC1a et SFC1b · compétence SFC12</p>
-                    </div>
-
-                    <div class="n1-objectifs">
-                        <p><b>Ce que le film montre, dans l’ordre :</b></p>
-                        <ul>
-                            <li>le volet roulant du salon, son caisson et son tablier ;</li>
-                            <li>le fil d’énergie : réseau électrique de la maison, module d’alimentation, moteur, courroie, tablier ;</li>
-                            <li>le module d’alimentation, qui adapte le courant du réseau pour que le moteur fonctionne dans des conditions optimales ;</li>
-                            <li>le microcontrôleur qui donne l’ordre au module à partir de son programme ;</li>
-                            <li>le refuge de montagne : éolienne, panneaux solaires et turbine hydraulique, puis la batterie qui stocke pour la nuit et les jours sans vent ;</li>
-                            <li>la question finale : d’où vient l’énergie, et où peut-elle s’arrêter ?</li>
-                        </ul>
-                        <p class="n1-note">Vous n’avez rien à recopier pendant le film : les vidéos et les fiches ci-dessous sont là pour vérifier le nom d’une forme d’énergie ou d’un constituant, quand vous en avez besoin.</p>
+                        <p class="n1-video-note">Film d’introduction · 2 min 24 · commenté (voix de Camille) · question finale non dite · fiches SFC1a et SFC1b · compétence SFC12</p>
                     </div>
 
                     <p class="n1-partie1">Cette activité est la <b>partie 2</b> du parcours. La partie 1, sur les capteurs et la chaîne d’information, est ici : <a href="https://pierredupuy80-chef.github.io/Mandelatechno/4e/sfc1/activite-maison-connectee-sfc1.html" target="_blank" rel="noopener">partie 1 — les capteurs et la chaîne d’information</a>. Elle n’est pas nécessaire pour faire cette activité.</p>
@@ -6530,7 +6617,7 @@
             <section id="contenu-n1-quiz" class="contenu-onglet" role="tabpanel" aria-labelledby="onglet-n1-quiz">
                 <div class="carte-contenu">
                     <h2>Niveau 1 : vérification des connaissances</h2>
-                    <p>Répondez aux cinq questions, puis cliquez sur « Valider mes réponses » : vous voyez seulement votre score. Avec au moins 4 bonnes réponses sur 5, vous pouvez continuer ; sinon, revenez dans l’onglet « N1 - Découverte », changez vos réponses et validez à nouveau. L’explication du cours reste disponible sous chaque question, derrière le volet « Voir l’explication » : elle ne dit jamais quelle réponse était la bonne.</p>
+                    <p>Répondez aux dix questions, puis cliquez sur « Valider mes réponses » : vous voyez seulement votre score. Avec au moins 8 bonnes réponses sur 10, vous pouvez continuer ; sinon, revenez dans l’onglet « N1 - Découverte », changez vos réponses et validez à nouveau. L’explication du cours reste disponible sous chaque question, derrière le volet « Voir l’explication » : elle ne dit jamais quelle réponse était la bonne.</p>
 
                     <form id="quiz-n1" class="quiz-conteneur">
 
@@ -6609,6 +6696,86 @@
                                 </div>
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="c" data-ost-id="n1-quiz-q5-optc">
                                     <span>Parce que le mouvement produit du froid qui se transforme en chaleur</span>
+                                </div>
+                            </div>
+                            <div class="feedback-reponse" role="alert"></div>
+                        </div>
+
+                        <div class="question-quiz" data-ost-id="n1-quiz-q6" data-question="6" data-explication="La lampe fait partie des cinq constituants de la fiche SFC1b, avec le moteur, le radiateur, la génératrice et le vérin. Sa conversion n’est pas parfaite : une partie de l’énergie part en chaleur, c’est pourquoi une ampoule devient tiède. Rien n’est stocké dans une lampe, et rien ne disparaît : l’énergie change seulement de forme.">
+                            <p>6. Une lampe de bureau est allumée. Que devient l’énergie électrique qu’elle reçoit ?</p>
+                            <div class="options-reponse" role="radiogroup">
+                                <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="a" data-ost-id="n1-quiz-q6-opta">
+                                    <span>Elle est stockée dans la lampe et rendue quand on l’éteint</span>
+                                </div>
+                                <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="b" data-ost-id="n1-quiz-q6-optb">
+                                    <span>Elle disparaît : la lampe la consomme entièrement</span>
+                                </div>
+                                <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="c" data-ost-id="n1-quiz-q6-optc">
+                                    <span>Elle est convertie en énergie lumineuse et en chaleur</span>
+                                </div>
+                            </div>
+                            <div class="feedback-reponse" role="alert"></div>
+                        </div>
+
+                        <div class="question-quiz" data-ost-id="n1-quiz-q7" data-question="7" data-explication="Le vérin est l’un des cinq constituants de la fiche SFC1b. Il travaille avec un fluide sous pression : de l’huile quand il est hydraulique, de l’air quand il est pneumatique. Le bras de la pelleteuse se lève, donc du mouvement sort du vérin. Une pompe, elle, fait l’inverse : elle met le fluide sous pression.">
+                            <p>7. Le vérin d’une pelleteuse soulève son bras. Quelle conversion d’énergie réalise-t-il ?</p>
+                            <div class="options-reponse" role="radiogroup">
+                                <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="a" data-ost-id="n1-quiz-q7-opta">
+                                    <span>L’énergie électrique devient de l’énergie mécanique</span>
+                                </div>
+                                <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="b" data-ost-id="n1-quiz-q7-optb">
+                                    <span>L’énergie hydraulique devient de l’énergie mécanique</span>
+                                </div>
+                                <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="c" data-ost-id="n1-quiz-q7-optc">
+                                    <span>L’énergie mécanique devient de l’énergie hydraulique</span>
+                                </div>
+                            </div>
+                            <div class="feedback-reponse" role="alert"></div>
+                        </div>
+
+                        <div class="question-quiz" data-ost-id="n1-quiz-q8" data-question="8" data-explication="Le panneau solaire travaille avec l’énergie lumineuse : c’est l’une des cinq formes d’énergie de la fiche SFC1a. Éclairer est le rôle d’une lampe, et garder l’énergie pour la nuit celui d’un autre constituant du refuge.">
+                            <p>8. Sur le toit du refuge de montagne, que fait un panneau solaire ?</p>
+                            <div class="options-reponse" role="radiogroup">
+                                <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="a" data-ost-id="n1-quiz-q8-opta">
+                                    <span>Il convertit l’énergie lumineuse en énergie électrique</span>
+                                </div>
+                                <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="b" data-ost-id="n1-quiz-q8-optb">
+                                    <span>Il convertit l’énergie électrique en énergie lumineuse</span>
+                                </div>
+                                <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="c" data-ost-id="n1-quiz-q8-optc">
+                                    <span>Il stocke l’énergie électrique du soleil pour la nuit</span>
+                                </div>
+                            </div>
+                            <div class="feedback-reponse" role="alert"></div>
+                        </div>
+
+                        <div class="question-quiz" data-ost-id="n1-quiz-q9" data-question="9" data-explication="Une chaîne d’énergie se lit dans l’ordre : alimenter, stocker, distribuer, convertir, transmettre, agir. Toutes les fonctions ne sont pas présentes dans tous les objets : le volet de la maison est branché sur le réseau et n’a pas besoin de réserve, alors qu’un refuge isolé doit garder son énergie pour la nuit et les jours sans vent.">
+                            <p>9. Dans le refuge isolé, quel constituant garde l’énergie pour la nuit et les jours sans vent ?</p>
+                            <div class="options-reponse" role="radiogroup">
+                                <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="a" data-ost-id="n1-quiz-q9-opta">
+                                    <span>Le relais</span>
+                                </div>
+                                <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="b" data-ost-id="n1-quiz-q9-optb">
+                                    <span>Le panneau solaire</span>
+                                </div>
+                                <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="c" data-ost-id="n1-quiz-q9-optc">
+                                    <span>La batterie</span>
+                                </div>
+                            </div>
+                            <div class="feedback-reponse" role="alert"></div>
+                        </div>
+
+                        <div class="question-quiz" data-ost-id="n1-quiz-q10" data-question="10" data-explication="La fonction distribuer adapte et laisse passer l’énergie vers le constituant qui la convertit. Ce constituant est commandé par le microcontrôleur : c’est son programme qui décide du passage. Acheminer ensuite le mouvement jusqu’au portail est une autre fonction, la transmission.">
+                            <p>10. Dans la chaîne du portail du jardin, quel constituant laisse passer ou coupe l’énergie vers le moteur ?</p>
+                            <div class="options-reponse" role="radiogroup">
+                                <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="a" data-ost-id="n1-quiz-q10-opta">
+                                    <span>Le moteur</span>
+                                </div>
+                                <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="b" data-ost-id="n1-quiz-q10-optb">
+                                    <span>Le relais</span>
+                                </div>
+                                <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="c" data-ost-id="n1-quiz-q10-optc">
+                                    <span>La batterie</span>
                                 </div>
                             </div>
                             <div class="feedback-reponse" role="alert"></div>
@@ -6695,9 +6862,10 @@ html[data-theme="sombre"] [data-ost-id="bonus-aprofondir"] .env-table thead th{c
                 <div class="carte-contenu n2-cours">
                     <div class="n2-entete">
                         <p class="n2-kicker">Niveau 2 · cours</p>
-                        <h2>L’énergie : quatre notions</h2>
-                        <p class="n2-lead">Ce niveau est un cours : il n’y a pas de quiz. Lisez la notion, ouvrez la question et discutez-en en groupe, puis écrivez la réponse sur votre feuille. Les quatre notions sont celles des fiches SFC1a et SFC1b.</p>
-                        <p class="n2-reperes"><b>4 notions</b> · formes et sources · conversion et pertes · constituants qui convertissent · chaîne d’énergie</p>
+                        <h2>L’énergie : quatre questions</h2>
+                        <p class="n2-lead">Ce niveau est un cours : il n’y a pas de quiz. Lisez le cours, puis la question avec votre groupe ; répondez sur la fiche N2 et ouvrez l’animation pour revoir les éléments. Les trois premières questions suivent les fiches SFC1a et SFC1b ; la quatrième porte sur la chaîne d’énergie (SFC11).</p>
+                        <p class="n2-reperes"><b>4 questions</b> · relier les formes d’énergie · expliquer une perte · relier les constituants · remettre la chaîne dans l’ordre</p>
+                        <p class="note-inline">Fiche papier : <a href="fiches/fiche-eleve-n2.pdf" target="_blank" rel="noopener">fiche élève N2 — quatre questions (2 pages)</a> — répondez dessus, puis gardez-la dans votre classeur.</p>
                     </div>
                     <div class="n2-notions">
 <article class="n2-notion" data-notion="formes">
@@ -6708,12 +6876,6 @@ html[data-theme="sombre"] [data-ost-id="bonus-aprofondir"] .env-table thead th{c
     <p>L’énergie, c’est ce qui permet de réaliser un travail, de produire un mouvement, de modifier la température ou d’éclairer.</p>
     <p>L’énergie se présente sous <b>cinq formes</b> :</p>
     <ul><li><b>Énergie électrique :</b> elle fait fonctionner les appareils électriques. Elle est produite par des centrales qui utilisent le charbon, le gaz naturel, l’eau, le soleil ou l’uranium.</li><li><b>Énergie cinétique :</b> c’est l’énergie d’un objet en mouvement. Plus l’objet est lourd et rapide, plus il en possède.</li><li><b>Énergie potentielle :</b> c’est une réserve d’énergie stockée dans un objet immobile, prête à être libérée quand il bouge ou change de position, comme l’eau d’un barrage.</li><li><b>Énergie thermique :</b> c’est l’énergie associée à la chaleur.</li><li><b>Énergie lumineuse :</b> c’est l’énergie liée à la lumière, utilisée pour éclairer et pour faire fonctionner les panneaux solaires.</li></ul>
-    <div class="n2-retenir">💡 <b>À retenir :</b> pour comprendre un objet technique, on commence par nommer la forme d’énergie qu’il utilise.</div>
-    <details class="n2-aide">
-      <summary>💡 Coup de pouce</summary>
-      <p>Si un mot vous bloque, ouvrez la fiche SFC1a : chaque forme d’énergie y a un exemple simple (un vélo qui roule, l’eau d’un barrage, une lampe).</p>
-    </details>
-    <p class="n2-plus"><b>Pour aller plus loin :</b> Trouvez dans la maison un objet qui utilise deux formes d’énergie à la fois et expliquez lesquelles.</p>
     <button type="button" class="n2-question" data-question="formes" onclick="ouvrirQuestionN2('formes')">
       <span aria-hidden="true">❓</span> Question pour le groupe
     </button>
@@ -6729,11 +6891,6 @@ html[data-theme="sombre"] [data-ost-id="bonus-aprofondir"] .env-table thead th{c
     <p>Pour expliquer une conversion, on identifie :</p>
     <ol><li>l’énergie qui alimente l’objet ;</li><li>les éléments qui la convertissent ;</li><li>les énergies obtenues et les pertes.</li></ol>
     <div class="n2-limite">⚠️ Une conversion n’est jamais parfaite. La perte n’est pas une disparition d’énergie : elle part sous une forme qui n’est pas utile ici, le plus souvent la chaleur.</div>
-    <details class="n2-aide">
-      <summary>💡 Coup de pouce</summary>
-      <p>Pour chaque conversion, posez trois questions : quelle énergie entre ? quel constituant la transforme ? que sort-il, et qu’est-ce qui est perdu ?</p>
-    </details>
-    <p class="n2-plus"><b>Pour aller plus loin :</b> Le radiateur chauffe : sa perte est-elle vraiment une perte ? Discutez-en avec votre groupe.</p>
     <button type="button" class="n2-question" data-question="conversion" onclick="ouvrirQuestionN2('conversion')">
       <span aria-hidden="true">❓</span> Question pour le groupe
     </button>
@@ -6746,12 +6903,6 @@ html[data-theme="sombre"] [data-ost-id="bonus-aprofondir"] .env-table thead th{c
     <h3>Qui convertit quoi : moteur électrique, lampe, radiateur, génératrice, vérin</h3>
     <p>Chaque constituant reçoit une forme d’énergie et en donne une autre :</p>
     <table class="env-table"><caption>La conversion de référence des cinq constituants de la fiche SFC1b.</caption><thead><tr><th scope="col">Constituant</th><th scope="col">Énergie reçue</th><th scope="col">Énergie obtenue</th></tr></thead><tbody><tr><td>Moteur électrique</td><td>électrique</td><td>cinétique (mouvement) et thermique (chaleur)</td></tr><tr><td>Lampe</td><td>électrique</td><td>lumineuse et thermique (chaleur)</td></tr><tr><td>Radiateur</td><td>électrique</td><td>thermique</td></tr><tr><td>Génératrice</td><td>mécanique</td><td>électrique</td></tr><tr><td>Vérin</td><td>hydraulique ou pneumatique</td><td>mécanique (mouvement)</td></tr></tbody></table>
-    <div class="n2-retenir">💡 <b>À retenir :</b> le moteur et la génératrice font l’inverse l’un de l’autre : le moteur transforme l’électricité en mouvement, la génératrice transforme un mouvement en électricité.</div>
-    <details class="n2-aide">
-      <summary>💡 Coup de pouce</summary>
-      <p>La ligne de la génératrice est l’inverse de celle du moteur : si vous hésitez, retournez la flèche.</p>
-    </details>
-    <p class="n2-plus"><b>Pour aller plus loin :</b> Trouvez un objet de la maison qui contient à la fois un moteur et une génératrice (par exemple un vélo avec une dynamo).</p>
     <button type="button" class="n2-question" data-question="constituants" onclick="ouvrirQuestionN2('constituants')">
       <span aria-hidden="true">❓</span> Question pour le groupe
     </button>
@@ -6760,27 +6911,36 @@ html[data-theme="sombre"] [data-ost-id="bonus-aprofondir"] .env-table thead th{c
 <article class="n2-notion" data-notion="chaine">
   <div class="n2-num" aria-hidden="true">4</div>
   <div class="n2-corps">
-    <p class="n2-source">SFC1b · la chaîne d’énergie</p>
+    <p class="n2-source">SFC11 · la chaîne d’énergie</p>
     <h3>La chaîne d’énergie : alimenter, stocker, distribuer, convertir, transmettre, agir</h3>
     <p>Une chaîne d’énergie se lit toujours dans le même ordre :</p>
     <div class="n2-chaine" aria-label="Chaîne d’énergie : alimenter, stocker, distribuer, convertir, transmettre, agir"><span>Alimenter</span><b>→</b><span>Stocker</span><b>→</b><span>Distribuer</span><b>→</b><span>Convertir</span><b>→</b><span>Transmettre</span><b>→</b><span>Agir</span></div>
     <p>Pour le volet roulant de la maison :</p>
     <ul><li><b>Alimenter :</b> le réseau électrique de la maison fournit l’énergie (le volet n’a pas de batterie) ;</li><li><b>Distribuer :</b> le module d’alimentation adapte la tension et le courant du réseau, puis les envoie au moteur ; il est nécessaire pour que le moteur fonctionne dans des conditions optimales ;</li><li><b>Convertir :</b> le moteur électrique transforme l’énergie en mouvement et en chaleur ;</li><li><b>Transmettre :</b> la courroie et l’axe transmettent le mouvement ;</li><li><b>Agir :</b> le tablier du volet se déplace.</li></ul>
     <p>Le <b>microcontrôleur</b> commande ce fonctionnement : son programme reçoit l’ordre (bouton, télécommande ou capteur) et demande au module d’alimentation de faire tourner le moteur. La fonction <b>stocker</b> n’existe pas ici : le volet est branché sur le réseau. Un objet autonome, comme le refuge de montagne, doit stocker son énergie dans une batterie pour la nuit et les jours sans vent.</p>
-    <div class="n2-retenir">💡 <b>À retenir :</b> chaque fonction reçoit l’énergie sous une forme et la donne à la suivante. Si un maillon manque, le mouvement n’arrive plus.</div>
-    <details class="n2-aide">
-      <summary>💡 Coup de pouce</summary>
-      <p>Suivez la chaîne dans l’ordre et nommez un constituant par fonction ; si vous bloquez, repartez de la source et descendez maillon par maillon.</p>
-    </details>
-    <p class="n2-plus"><b>Pour aller plus loin :</b> Que se passe-t-il si le module d’alimentation tombe en panne ? Si la courroie casse ? Classez ces deux pannes.</p>
     <button type="button" class="n2-question" data-question="chaine" onclick="ouvrirQuestionN2('chaine')">
       <span aria-hidden="true">❓</span> Question pour le groupe
     </button>
   </div>
 </article>
                     </div>
+                    <div class="n2-constituants">
+                        <h3>Les constituants en 3D</h3>
+                        <p>Ouvre l’animation d’un constituant : fais glisser l’objet
+                        pour le voir sous tous les angles, règle le curseur, et
+                        <b>survole les repères</b> pour lire leur définition et leur rôle.</p>
+                        <ul class="n2-constituants-liens">
+                        <li><a href="animations/constituants/moteur-electrique.html" target="_blank" rel="noopener"><b>Le moteur électrique</b><span>électrique → cinétique + chaleur</span></a></li>
+                        <li><a href="animations/constituants/generatrice.html" target="_blank" rel="noopener"><b>La génératrice</b><span>mécanique → électrique</span></a></li>
+                        <li><a href="animations/constituants/verin-hydraulique.html" target="_blank" rel="noopener"><b>Le vérin hydraulique</b><span>hydraulique → mécanique</span></a></li>
+                        <li><a href="animations/constituants/radiateur.html" target="_blank" rel="noopener"><b>Le radiateur</b><span>électrique → thermique</span></a></li>
+                        <li><a href="animations/constituants/panneau-solaire.html" target="_blank" rel="noopener"><b>Le panneau solaire</b><span>lumineuse → électrique</span></a></li>
+                        </ul>
+                        <p class="note-inline">Les cinq animations réunies :
+                        <a href="animations/constituants/index.html" target="_blank" rel="noopener">ouvrir l’accueil des constituants</a>.</p>
+                    </div>
                     <button class="bouton-action succes marge-haut" onclick="terminerCoursN2()">
-                        J’ai participé aux quatre questions →
+                        J’ai répondu aux quatre questions →
                     </button>
                 </div>
             </section>
@@ -6799,13 +6959,13 @@ html[data-theme="sombre"] [data-ost-id="bonus-aprofondir"] .env-table thead th{c
         </style>
         <section id="contenu-n3-enigme" class="contenu-onglet" role="tabpanel" aria-labelledby="onglet-n3-enigme">
                 <div class="carte-contenu">
-                    <p class="n3-kicker">Niveau 3 · enquête · compétence SFC2</p>
-                    <h2>Trois pannes d’énergie dans la maison</h2>
-                    <p>Le jeu s’ouvre ci-dessous. En classe, chaque îlot mène une seule mission (la sienne, 15 min) : les trois missions tournent en parallèle. 1. Lisez l’énoncé. 2. Inspectez les objets. 3. Testez votre hypothèse. 4. Recopiez sur la fiche papier le code affiché à la fin. Le jeu ne donne aucune note : c’est la fiche qui fait foi.</p>
+                    <p class="n3-kicker">Niveau 3 · enquête · compétences SFC1 · SFC11 · SFC2 · SFC21</p>
+                    <h2>Une panne dans la chaîne d’énergie du volet</h2>
+                    <p>Le jeu s’ouvre ci-dessous. Tous les îlots mènent la même enquête (20 min). 1. Construisez la chaîne d’énergie du volet : cliquez un élément, puis la fonction qu’il assure ; cinq maillons, cinq constituants. 2. Quand la chaîne est complète, le volet se met en marche, puis une panne survient. 3. Cliquez sur chaque élément pour relever son indice, recopiez-le sur la fiche papier et écrivez votre conclusion. Le jeu ne donne ni la cause ni la fonction en défaut : c’est la fiche qui fait foi.</p>
                     <ul class="n3-missions">
-                            <li><b>La lampe du couloir reste éteinte</b> (fiche p. 1) : l’énergie arrive-t-elle jusqu’à la lampe, et quel constituant coupe le flux ?</li>
-                            <li><b>Le volet qui tourne dans le vide</b> (fiche p. 2) : le module d’alimentation reçoit le réseau et le moteur tourne, mais le volet ne s’ouvre plus : est-ce une panne de distribution, de conversion ou de transmission ?</li>
-                            <li><b>La batterie du portail ne tient plus la journée</b> (fiche p. 3) : quel est le rôle de la batterie dans la chaîne, et que faire pour remettre le portail en état ?</li>
+                            <li><b>Construire la chaîne</b> : cinq fonctions, cinq constituants : alimenter, distribuer, convertir, transmettre, agir.</li>
+                            <li><b>Relever les indices</b> : la panne : cliquez chaque élément, lisez son indice, recopiez-le sur la fiche.</li>
+                            <li><b>Conclure sur la fiche</b> : nommez le constituant en cause, la fonction en défaut, la réparation et le test que vous feriez.</li>
                     </ul>
                     <div class="n3-lancement">
                         <button type="button" class="bouton-action" onclick="lancerCadre(this)">
@@ -6813,12 +6973,12 @@ html[data-theme="sombre"] [data-ost-id="bonus-aprofondir"] .env-table thead th{c
                         </button>
                     </div>
                     <div class="jeu-3d-cadre">
-                        <iframe data-src="jeux/jeu-n3.html" title="Jeu d’enquête 3D N3 — trois pannes d’énergie dans la maison" allowfullscreen></iframe>
+                        <iframe data-src="jeux/jeu-n3.html" title="Jeu d’enquête 3D N3 — construire la chaîne d’énergie du volet et diagnostiquer sa panne" allowfullscreen></iframe>
                     </div>
                     <p class="note-inline">Si le jeu ne s’affiche pas dans le cadre, <a href="jeux/jeu-n3.html" target="_blank" rel="noopener">ouvrez-le dans un nouvel onglet</a>.</p>
-                    <p>Fiche papier : <a href="fiches/fiche-eleve-n3.pdf" target="_blank" rel="noopener">télécharger la fiche N3 (PDF, 3 pages)</a>.</p>
+                    <p>Fiche papier : <a href="fiches/fiche-eleve-n3.pdf" target="_blank" rel="noopener">télécharger la fiche N3 (PDF, 2 pages)</a>.</p>
                     <button class="bouton-action succes marge-haut" onclick="terminerN3()">
-                        L’îlot a terminé sa mission →
+                        L’enquête est terminée →
                     </button>
                 </div>
             </section>
@@ -6835,12 +6995,6 @@ html[data-theme="sombre"] [data-ost-id="bonus-aprofondir"] .env-table thead th{c
 </style>
 <section id="contenu-n4-probleme" class="contenu-onglet" role="tabpanel" aria-labelledby="onglet-n4-probleme">
                 <div class="carte-contenu n4-parcours">
-                    <p class="n4-kicker">Niveau 4 · étape 1 — la chaîne d’énergie · SFC12</p>
-                    <h2>Le portail du jardin et sa chaîne d’énergie</h2>
-                    <p>Le premier jeu N4 sert d’introduction et ne demande aucun code à écrire. 1. Suivez le trajet de l’énergie : le réseau puis le panneau solaire alimentent, la batterie stocke, le relais distribue, le moteur convertit, le pignon et la crémaillère transmettent, le portail agit. Le portail du jardin est autonome : il n’est pas branché sur le réseau, et c’est sa batterie, rechargée par le panneau solaire et l’éolienne, qui fournit l’énergie — contrairement au volet de la maison, branché sur le secteur. 2. Observez l’éolienne : c’est une génératrice qui recharge la batterie. 3. Testez les coupures : couper un maillon indispensable arrête le portail ; couper le réseau ne suffit pas, car la batterie prend le relais ; couper la batterie l’arrête. Un code s’affiche à la fin des trois tests.</p>
-                    <div class="n4-chaine" aria-label="Chaîne d’énergie du portail : réseau puis panneau solaire, batterie, relais, moteur électrique, pignon et crémaillère, portail">
-                        <span>Réseau puis panneau solaire</span><b>→</b><span>Batterie</span><b>→</b><span>Relais</span><b>→</b><span>Moteur électrique</span><b>→</b><span>Pignon et crémaillère</span><b>→</b><span>Portail</span>
-                    </div>
                     <div class="jeu-3d-cadre">
                         <iframe src="jeux/jeu-n4.html" title="Jeu N4 d’introduction — la chaîne d’énergie du portail coulissant" allowfullscreen></iframe>
                     </div>
@@ -6930,7 +7084,7 @@ html[data-theme="sombre"] [data-ost-id="bonus-aprofondir"] .env-table thead th{c
                             </div>
                         </div>
                         <div class="fiche-synthese" data-ost-id="synthese-f3">
-                            <h3>📖 La chaîne d’énergie (SFC1b)</h3>
+                            <h3>📖 La chaîne d’énergie (SFC11)</h3>
                                 <div class="point-cle" data-ost-id="synthese-f3-p1">
                                     <strong>1. Alimenter :</strong>
                                     <p>fournir l’énergie à l’entrée de la chaîne (réseau électrique de la maison, panneau solaire).</p>
@@ -6969,7 +7123,7 @@ html[data-theme="sombre"] [data-ost-id="bonus-aprofondir"] .env-table thead th{c
                                 </div>
                                 <div class="point-cle" data-ost-id="synthese-f4-p3">
                                     <strong>La fiche papier fait foi :</strong>
-                                    <p>le jeu montre le résultat observable et délivre un code ; il ne donne aucune note et aucune valeur de tension ni d’intensité.</p>
+                                    <p>le jeu montre la chaîne et la panne, puis donne les indices ; il ne dit jamais la cause ni la fonction en défaut. C’est la fiche qui fait foi.</p>
                                 </div>
                                 <div class="point-cle" data-ost-id="synthese-f4-p4">
                                     <strong>Le rendement (pour aller plus loin) :</strong>
@@ -6980,7 +7134,7 @@ html[data-theme="sombre"] [data-ost-id="bonus-aprofondir"] .env-table thead th{c
                     </div>
 
                     <div class="info-block marge-haut">
-                        <p><b>🧭 Ce qui reste à faire :</b> terminer les fiches papier des trois missions N3 en y recopiant les codes affichés par le jeu, puis reporter au N4 la chaîne du portail et le bilan des pertes de l’atelier. Le jeu n’attribue aucune note : c’est la fiche papier qui fait foi.</p>
+                        <p><b>🧭 Ce qui reste à faire :</b> terminer la fiche papier de l’enquête N3 (constituant en cause, fonction en défaut, réparation et test), puis reporter au N4 la chaîne du portail et le bilan des pertes de l’atelier. Le jeu ne donne ni la cause ni la fonction : c’est la fiche papier qui fait foi.</p>
                     </div>
 
                     <button class="bouton-action succes marge-haut" onclick="debloquerBonus()">
@@ -7212,6 +7366,11 @@ html[data-theme="sombre"] [data-ost-id="bonus-aprofondir"] .env-table thead th{c
             'q3': 'b',
             'q4': 'a',
             'q5': 'b',
+            'q6': 'c',
+            'q7': 'b',
+            'q8': 'a',
+            'q9': 'c',
+            'q10': 'b',
             }
         };
 
@@ -7270,7 +7429,7 @@ html[data-theme="sombre"] [data-ost-id="bonus-aprofondir"] .env-table thead th{c
         // colorée, aucune bonne réponse n'est désignée. L'explication du cours
         // reste consultable question par question, derrière le volet
         // « Voir l'explication » (elle ne nomme jamais la bonne option).
-        const SEUIL_QUIZ = 4;
+        const SEUIL_QUIZ = 8;
         function validerQuiz(niveau) {
             const formulaire = document.getElementById(`quiz-${niveau}`);
             if (!formulaire) return;
@@ -17642,6 +17801,14 @@ html[data-theme="sombre"] [data-ost-id="bonus-aprofondir"] .env-table thead th{c
     </div>
     <h2 id="question-n2-titre"></h2>
     <p class="n2-dialogue-question" id="question-n2-question"></p>
+    <div class="n2-anim" id="question-n2-anim">
+      <div class="n2-anim-entete">
+        <span class="n2-anim-label" id="question-n2-anim-label">Les éléments, un par un</span>
+        <button type="button" class="n2-anim-revoir" id="question-n2-anim-bouton" onclick="animN2Lire()">▶ Voir les éléments</button>
+      </div>
+      <div class="n2-anim-rail" id="question-n2-anim-rail"></div>
+      <div class="n2-anim-detail" id="question-n2-anim-detail" aria-live="polite">Cliquez sur « Voir les éléments » pour les passer en revue.</div>
+    </div>
     <p class="n2-dialogue-note" id="question-n2-note"></p>
     <button type="button" class="bouton-action" data-close-question>Fermer et noter sur ma feuille</button>
   </div>
@@ -17649,11 +17816,215 @@ html[data-theme="sombre"] [data-ost-id="bonus-aprofondir"] .env-table thead th{c
 
 <script>
 const QUESTIONS_N2 = {
-  "formes": ["Les formes d’énergie et leurs sources", "Dans la maison, le volet monte, la lampe éclaire, le radiateur chauffe : pour chacun, quelle forme d’énergie reçoit-il ? D’où vient l’énergie électrique qui arrive à la maison ?", "L’énergie se présente sous cinq formes : électrique, cinétique (objet en mouvement), potentielle (réserve d’énergie, par exemple l’eau d’un barrage), thermique (chaleur) et lumineuse (lumière). L’énergie électrique est produite par des centrales qui utilisent le charbon, le gaz naturel, l’eau, le soleil ou l’uranium. J’écris la forme d’énergie reçue par le volet, la lampe et le radiateur, et une source de l’énergie électrique."],
-  "conversion": ["La conversion d’énergie et les pertes", "Le moteur du volet chauffe après plusieurs montées. D’où vient cette chaleur, et pourquoi l’appelle-t-on une perte ?", "L’énergie ne peut ni être créée ni détruite : elle se transforme d’une forme à une autre, c’est une conversion d’énergie. Une conversion peut occasionner des pertes : des énergies qui ne sont pas utiles au fonctionnement de l’objet, souvent de la chaleur. Pour expliquer une conversion : identifier l’énergie qui alimente l’objet, les éléments qui la convertissent, les énergies obtenues et les pertes. J’écris ces trois étapes dans l’ordre."],
-  "constituants": ["Qui convertit quoi : moteur électrique, lampe, radiateur, génératrice, vérin", "Dans un refuge de montagne, l’éolienne, les panneaux solaires et la turbine hydraulique produisent de l’électricité : quelle conversion d’énergie fait chacun de ces trois constituants ? Que fait la batterie du refuge, et pourquoi est-elle indispensable la nuit ?", "Moteur électrique : énergie électrique → cinétique (mouvement) et thermique (chaleur). Lampe : électrique → lumineuse et thermique. Radiateur : électrique → thermique. Génératrice : mécanique → électrique. Vérin : hydraulique ou pneumatique → mécanique (mouvement). Je recopie la ligne du moteur et celle de la génératrice et j’écris ce que j’ai remarqué."],
-  "chaine": ["La chaîne d’énergie : alimenter, stocker, distribuer, convertir, transmettre, agir", "Pour le volet roulant, nommez dans l’ordre les constituants qui alimentent, distribuent, convertissent, transmettent et agissent. Quel est le rôle du module d’alimentation et celui du microcontrôleur ? Si le volet ne bouge plus, par quel maillon commencez-vous à chercher, et pourquoi ?", "Une chaîne d’énergie se lit toujours dans le même ordre : alimenter, stocker, distribuer, convertir, transmettre, agir — toutes les fonctions ne sont pas présentes dans tous les objets. Pour le volet de la maison : réseau électrique (alimenter), module d’alimentation (distribuer, conditions optimales du moteur), moteur électrique (convertir), courroie (transmettre), tablier (agir). Le microcontrôleur commande le module à partir de son programme. Pour un refuge isolé, la batterie assure la fonction stocker. J’écris la chaîne du volet avec la forme d’énergie à chaque maillon."]
+  "formes": ["Les formes d’énergie et leurs sources", "Reliez chaque type d’énergie (1 à 5) à sa définition (A à E). Écrivez les lettres sur la fiche N2, question 1.", "Sur la fiche N2, question 1 : j’écris la lettre de la définition qui correspond à chaque type d’énergie."],
+  "conversion": ["La conversion d’énergie et les pertes", "Le moteur du volet chauffe après plusieurs montées. D’où vient cette chaleur, et pourquoi l’appelle-t-on une perte ?", "Sur la fiche N2, question 2 : j’écris d’où vient la chaleur du moteur et pourquoi c’est une perte. Je m’aide des trois temps : énergie qui entre, constituant qui convertit, énergies obtenues et pertes."],
+  "constituants": ["Qui convertit quoi : moteur électrique, lampe, radiateur, génératrice, vérin", "Reliez chaque constituant (1 à 5) à la conversion qu’il réalise (A à E). Écrivez les lettres sur la fiche N2, question 3.", "Sur la fiche N2, question 3 : j’écris la lettre de la conversion qui correspond à chaque constituant."],
+  "chaine": ["La chaîne d’énergie : alimenter, stocker, distribuer, convertir, transmettre, agir", "Remettez les six fonctions de la chaîne d’énergie dans l’ordre, de la source jusqu’à l’action sur le tablier : numérotez-les de 1 à 6 sur la fiche N2, question 4.", "Sur la fiche N2, question 4 : je numérote les six fonctions de 1 à 6 dans l’ordre de la chaîne, puis je vérifie avec mon groupe."]
 };
+
+const ANIMATIONS_N2 = {
+  "formes": {
+    "titre": "Les cinq formes d’énergie",
+    "etapes": [
+      [
+        "Énergie électrique",
+        "Elle arrive par les prises et fait fonctionner les appareils."
+      ],
+      [
+        "Énergie cinétique",
+        "Un vélo qui roule, un volet qui monte : un objet en mouvement en possède."
+      ],
+      [
+        "Énergie potentielle",
+        "Une réserve dans un objet immobile : l’eau d’un barrage, prête à tomber."
+      ],
+      [
+        "Énergie thermique",
+        "La chaleur : un radiateur, une casserole sur le feu."
+      ],
+      [
+        "Énergie lumineuse",
+        "La lumière : une lampe, le soleil qui fait fonctionner un panneau solaire."
+      ]
+    ]
+  },
+  "conversion": {
+    "titre": "Conversion et pertes",
+    "etapes": [
+      [
+        "La conversion d’énergie",
+        "L’énergie ne se crée pas et ne disparaît pas : elle change de forme."
+      ],
+      [
+        "Ce qui entre, ce qui sort",
+        "On repère l’énergie qui alimente, le constituant qui la convertit, les énergies obtenues."
+      ],
+      [
+        "Les pertes",
+        "Ce qui n’est pas utile à l’objet part souvent en chaleur : c’est une perte, pas une disparition."
+      ]
+    ]
+  },
+  "constituants": {
+    "titre": "Les cinq constituants",
+    "etapes": [
+      [
+        "Moteur électrique",
+        "Énergie électrique → mouvement et chaleur."
+      ],
+      [
+        "Lampe",
+        "Énergie électrique → lumière et chaleur."
+      ],
+      [
+        "Radiateur",
+        "Énergie électrique → chaleur."
+      ],
+      [
+        "Génératrice",
+        "Mouvement → énergie électrique : c’est l’inverse du moteur."
+      ],
+      [
+        "Vérin",
+        "Énergie hydraulique ou pneumatique → mouvement."
+      ]
+    ]
+  },
+  "chaine": {
+    "titre": "La chaîne d’énergie, dans l’ordre",
+    "etapes": [
+      [
+        "Alimenter",
+        "Le réseau électrique fournit l’énergie au volet ; le panneau solaire, au refuge."
+      ],
+      [
+        "Stocker",
+        "La batterie garde l’énergie pour plus tard ; le volet de la maison n’en a pas."
+      ],
+      [
+        "Distribuer",
+        "Le module d’alimentation adapte la tension et le courant, puis les laisse passer."
+      ],
+      [
+        "Convertir",
+        "Le moteur électrique transforme l’électricité en mouvement et en chaleur."
+      ],
+      [
+        "Transmettre",
+        "La courroie et l’axe amènent le mouvement jusqu’au tablier."
+      ],
+      [
+        "Agir",
+        "Le tablier du volet se déplace : l’énergie est utilisée."
+      ]
+    ]
+  }
+};
+// ANIMATION-N2:DEBUT — les éléments de la question, un par un.
+// Chaque appui sur « Voir les éléments » (puis « Revoir ») fait défiler les
+// éléments du cours : une puce
+// active, un détail lisible, aucune vidéo, aucun réseau. Le minuteur est
+// arrêté à la fermeture de la modale.
+var animN2Cle = null;
+var animN2Index = 0;
+var animN2Minuteur = null;
+function animN2Arreter() {
+  if (animN2Minuteur) {
+    clearTimeout(animN2Minuteur);
+    animN2Minuteur = null;
+  }
+}
+function animN2Afficher(index) {
+  const anim = ANIMATIONS_N2[animN2Cle];
+  const rail = document.getElementById("question-n2-anim-rail");
+  const detail = document.getElementById("question-n2-anim-detail");
+  if (!anim || !rail || !detail || !anim.etapes.length) return;
+  const i = Math.max(0, Math.min(index, anim.etapes.length - 1));
+  animN2Index = i;
+  Array.prototype.forEach.call(rail.children, function (puce, k) {
+    puce.classList.toggle("actif", k === i);
+    puce.classList.toggle("vu", k < i);
+  });
+  detail.textContent = "";
+  const nom = document.createElement("b");
+  nom.textContent = anim.etapes[i][0];
+  detail.appendChild(nom);
+  detail.appendChild(document.createTextNode(" — " + anim.etapes[i][1]));
+}
+function animN2Vider() {
+  const detail = document.getElementById("question-n2-anim-detail");
+  if (detail) {
+    detail.textContent = "Cliquez sur « Voir les éléments » pour les passer en revue.";
+  }
+}
+function animN2Construire(cle) {
+  animN2Arreter();
+  animN2Cle = cle;
+  const anim = ANIMATIONS_N2[cle];
+  const rail = document.getElementById("question-n2-anim-rail");
+  const detail = document.getElementById("question-n2-anim-detail");
+  const label = document.getElementById("question-n2-anim-label");
+  const bouton = document.getElementById("question-n2-anim-bouton");
+  if (!anim || !rail || !detail) return;
+  if (label) label.textContent = anim.titre;
+  if (bouton) bouton.textContent = "▶ Voir les éléments";
+  rail.textContent = "";
+  anim.etapes.forEach(function (etape, k) {
+    const puce = document.createElement("span");
+    puce.className = "n2-anim-puce";
+    puce.textContent = (k + 1) + " · " + etape[0];
+    rail.appendChild(puce);
+  });
+  animN2Vider();
+}
+function animN2Lire() {
+  const anim = ANIMATIONS_N2[animN2Cle];
+  if (!anim || !anim.etapes.length) return;
+  animN2Arreter();
+  const bouton = document.getElementById("question-n2-anim-bouton");
+  if (bouton) bouton.textContent = "▶ Revoir";
+  const reduire = window.matchMedia
+    ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    : false;
+  if (reduire) {
+    // Mouvement réduit : toutes les étapes sont affichées d'un coup, en liste.
+    const detail = document.getElementById("question-n2-anim-detail");
+    if (detail) {
+      detail.textContent = "";
+      const liste = document.createElement("ul");
+      liste.className = "n2-anim-liste";
+      anim.etapes.forEach(function (etape) {
+        const li = document.createElement("li");
+        const nom = document.createElement("b");
+        nom.textContent = etape[0];
+        li.appendChild(nom);
+        li.appendChild(document.createTextNode(" — " + etape[1]));
+        liste.appendChild(li);
+      });
+      detail.appendChild(liste);
+    }
+    const rail = document.getElementById("question-n2-anim-rail");
+    if (rail) {
+      Array.prototype.forEach.call(rail.children, function (puce) {
+        puce.classList.add("vu");
+        puce.classList.remove("actif");
+      });
+    }
+    animN2Index = anim.etapes.length - 1;
+    return;
+  }
+  animN2Afficher(0);
+  const avancer = function () {
+    if (animN2Index >= anim.etapes.length - 1) {
+      animN2Minuteur = null;
+      return;
+    }
+    animN2Afficher(animN2Index + 1);
+    animN2Minuteur = setTimeout(avancer, 3400);
+  };
+  animN2Minuteur = setTimeout(avancer, 3400);
+}
+// ANIMATION-N2:FIN
 function ouvrirQuestionN2(cle) {
   const q = QUESTIONS_N2[cle];
   const d = document.getElementById("question-n2");
@@ -17661,10 +18032,12 @@ function ouvrirQuestionN2(cle) {
   document.getElementById("question-n2-titre").textContent = q[0];
   document.getElementById("question-n2-question").textContent = q[1];
   document.getElementById("question-n2-note").innerHTML = "<b>À noter sur ma feuille :</b> " + q[2];
+  animN2Construire(cle);
   if (typeof d.showModal === "function") { if (!d.open) d.showModal(); }
   else { d.setAttribute("open", ""); }
 }
 function fermerQuestionN2() {
+  animN2Arreter();
   const d = document.getElementById("question-n2");
   if (!d) return;
   if (typeof d.close === "function") d.close(); else d.removeAttribute("open");
@@ -17832,7 +18205,7 @@ window.lancerCadre = lancerCadre;
 
 // Fin du N3 : confirmation explicite avant d'ouvrir le N4.
 function terminerN3() {
-  const question = "Confirmez-vous que les trois missions de la classe sont terminées (une par îlot) et que chaque code est recopié sur la fiche papier ?";
+  const question = "Confirmez-vous que l’enquête du volet est terminée et que chaque élève a écrit sa conclusion (constituant en cause et fonction en défaut) sur la fiche papier ?";
   if (!window.confirm(question)) return;
   debloquerNiveauSuivant('n3');
 }

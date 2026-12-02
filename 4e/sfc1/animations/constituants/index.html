@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les cinq constituants en 3D — 4e SFC1, l’énergie et les moteurs</title>
+<meta name="description" content="Cinq animations 3D manipulables pour comprendre les conversions d’énergie : génératrice, moteur électrique, vérin hydraulique, radiateur, panneau solaire (4e, SFC1b).">
+<meta name="theme-color" content="#070b11">
+<link rel="icon" href="data:,">
+<style>
+/* =====================================================================
+   Constituants 3D — 4e SFC1, partie 2 « L'énergie et les moteurs »
+   Feuille de style commune aux cinq animations.
+   Thème technique sombre (même famille que le film N1 et les jeux 3D),
+   texte lisible en classe, cibles tactiles ≥ 44 px, aucune police distante.
+   ===================================================================== */
+
+:root{
+  --fond:#070b11;
+  --fond-2:#0b131b;
+  --encre:#eef5fb;
+  --encre-2:#c5d4e1;
+  --muet:#8ea3b6;
+  --trait:rgba(139,190,230,.16);
+  --trait-fort:rgba(139,190,230,.3);
+  --verre:rgba(9,16,23,.86);
+  --accent:#5fe7ff;
+  --accent-2:#9df3ff;
+
+  /* Palette des formes d'énergie — la même sur les cinq pages. */
+  --energie-electrique:#5fe7ff;
+  --energie-mecanique:#86f0ad;
+  --energie-hydraulique:#4f86ff;
+  --energie-thermique:#ff8a5c;
+  --energie-lumineuse:#ffe066;
+
+  --rayon:16px;
+  --ombre:0 24px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.05);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%}
+
+body{
+  margin:0;
+  background:var(--fond);
+  color:var(--encre);
+  font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+
+/* ------------------------------- scène ------------------------------ */
+
+#app{position:fixed;inset:0;overflow:hidden}
+
+.scene{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(120% 90% at 50% 22%,#122132 0%,#0a121b 46%,#05080c 100%);
+}
+.scene canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+.scene canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--accent)}
+
+.voile{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(64% 44% at 0% 0%,rgba(3,6,10,.93),rgba(3,6,10,.5) 58%,transparent 82%),
+    radial-gradient(ellipse at 50% 42%,transparent 30%,rgba(0,0,0,.45) 100%),
+    linear-gradient(to bottom,rgba(4,7,11,.5),transparent 20%,transparent 68%,rgba(4,7,11,.7));
+}
+
+/* ------------------------------ entête ------------------------------ */
+
+.entete{
+  position:absolute;top:0;left:0;z-index:6;max-width:min(560px,52vw);
+  padding:clamp(18px,3vw,34px) clamp(18px,3vw,38px);
+  pointer-events:none;
+}
+.entete .retour{
+  display:inline-flex;align-items:center;min-height:44px;
+  margin:-12px 0 4px -9px;padding:0 9px;border-radius:9px;
+  color:#9db4c8;font-size:13.5px;text-decoration:none;letter-spacing:.01em;
+  pointer-events:auto;transition:color .18s,background .18s;
+}
+.entete .retour:hover{color:#eafaff;background:rgba(95,231,255,.08)}
+.entete .retour:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.entete .sur-titre,.entete .retour{text-shadow:0 1px 10px rgba(2,5,9,.95)}
+.entete .sur-titre{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  color:var(--accent);font-size:11px;font-weight:700;
+  letter-spacing:.2em;text-transform:uppercase;
+}
+.entete .sur-titre .filet{width:26px;height:1px;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.entete h1{
+  margin:14px 0 10px;font-size:clamp(30px,4.2vw,54px);line-height:.98;
+  letter-spacing:-.045em;font-weight:600;
+  text-shadow:0 3px 18px rgba(2,5,9,.92),0 1px 3px rgba(2,5,9,.9);
+}
+.entete h1 span{color:var(--accent)}
+.entete .question{margin:0;max-width:44ch;color:var(--encre-2);font-size:clamp(14px,1.15vw,17px);line-height:1.55;
+  text-shadow:0 1px 10px rgba(2,5,9,.95),0 1px 2px rgba(2,5,9,.9)}
+.entete .question b{color:#fff;font-weight:600}
+
+.pastille-code{
+  display:inline-flex;align-items:center;gap:8px;margin-top:16px;
+  border:1px solid var(--trait);background:rgba(7,13,20,.5);
+  border-radius:999px;padding:7px 12px;
+  font-size:11.5px;letter-spacing:.06em;color:var(--muet);
+}
+.pastille-code b{color:var(--encre-2);font-weight:600;letter-spacing:.1em}
+
+/* ------------------------------ panneau ----------------------------- */
+
+.panneau{
+  position:absolute;z-index:8;top:clamp(14px,2vw,26px);right:clamp(14px,2vw,30px);
+  width:min(410px,calc(100vw - 28px));
+  max-height:calc(100vh - 2 * clamp(14px,2vw,26px));
+  display:flex;flex-direction:column;
+  border:1px solid var(--trait);border-radius:20px;
+  background:linear-gradient(180deg,rgba(11,19,27,.9),rgba(6,11,16,.94));
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:var(--ombre);
+  overflow:hidden;
+}
+.panneau-entete{
+  display:flex;align-items:center;gap:9px;
+  padding:13px 16px 11px;border-bottom:1px solid var(--trait);
+  font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#a9bdcf;
+}
+.panneau-entete .temoin{
+  width:7px;height:7px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 12px var(--accent);animation:temoin 2.4s ease-in-out infinite;
+}
+@keyframes temoin{0%,100%{opacity:1}50%{opacity:.45}}
+.panneau-corps{overflow-y:auto;overscroll-behavior:contain;padding:0 0 14px}
+
+.bloc{padding:14px 16px 2px}
+.bloc + .bloc{border-top:1px solid rgba(139,190,230,.09)}
+.bloc h2,.bloc summary{
+  margin:0 0 11px;font-size:11px;font-weight:700;letter-spacing:.14em;
+  text-transform:uppercase;color:#8fa5b8;
+}
+.bloc summary{
+  display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;
+  min-height:44px;margin:-8px 0 6px;padding:8px 0;
+}
+.bloc summary::-webkit-details-marker{display:none}
+.bloc summary::after{
+  content:"";width:7px;height:7px;margin-left:auto;
+  border-right:2px solid currentColor;border-bottom:2px solid currentColor;
+  transform:rotate(45deg);transition:transform .2s;opacity:.7;
+}
+.bloc-bilan[open] summary::after{transform:rotate(-135deg)}
+.bloc-bilan[open] summary{margin-bottom:4px}
+
+/* Bilan d'énergie : entrée → constituant → sortie (+ pertes) */
+.bilan{display:grid;gap:0}
+.bilan-etape{display:flex;gap:11px;align-items:flex-start;padding:9px 0}
+.bilan-etape + .bilan-etape{border-top:1px dashed rgba(139,190,230,.13)}
+.bilan-role{
+  flex:0 0 74px;font-size:10px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:#7f95a8;padding-top:2px;
+}
+.bilan-contenu{flex:1 1 auto;min-width:0}
+.bilan-forme{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:13.5px;font-weight:600;color:var(--encre);
+}
+.bilan-forme .point{width:8px;height:8px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 9px currentColor}
+.bilan-detail{margin:3px 0 0;font-size:13px;line-height:1.5;color:var(--muet)}
+.bilan-machine{
+  font-size:15.5px;font-weight:600;color:#fff;letter-spacing:-.01em;
+}
+.bilan-machine .sous{display:block;font-size:12.5px;font-weight:400;color:var(--muet);letter-spacing:0}
+.fiche-src{
+  margin:12px 0 0;padding:9px 11px;border-radius:9px;
+  border:1px solid rgba(95,231,255,.14);background:rgba(95,231,255,.05);
+  font-size:12px;line-height:1.5;color:#b4cfdd;
+}
+.fiche-src b{color:var(--accent);font-weight:700;letter-spacing:.06em}
+
+/* Réglages */
+.reglage + .reglage{margin-top:14px}
+.reglage-tete{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.reglage-tete label{font-size:13.5px;color:var(--encre-2)}
+.reglage-tete output{
+  font:600 17px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color:#fff;letter-spacing:-.02em;
+}
+.reglage-tete output small{font-size:11px;color:var(--muet);font-weight:400;margin-left:3px;letter-spacing:0}
+.reglage input[type="range"]{
+  -webkit-appearance:none;appearance:none;
+  display:block;width:100%;height:44px;margin:2px 0 0;padding:0;
+  background:transparent;cursor:pointer;touch-action:pan-y;
+}
+.reglage input[type="range"]::-webkit-slider-runnable-track{
+  height:6px;border-radius:99px;
+  background:linear-gradient(90deg,var(--accent) var(--remplissage,50%),rgba(255,255,255,.12) var(--remplissage,50%));
+}
+.reglage input[type="range"]::-moz-range-track{
+  height:6px;border-radius:99px;background:rgba(255,255,255,.12);
+}
+.reglage input[type="range"]::-moz-range-progress{
+  height:6px;border-radius:99px;background:var(--accent);
+}
+.reglage input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+  margin-top:-8px;background:#f2fcff;border:2px solid #0a1620;
+  box-shadow:0 0 0 4px rgba(95,231,255,.16),0 0 14px rgba(95,231,255,.4);
+}
+.reglage input[type="range"]::-moz-range-thumb{
+  width:20px;height:20px;border-radius:50%;background:#f2fcff;
+  border:2px solid #0a1620;box-shadow:0 0 0 4px rgba(95,231,255,.16);
+}
+.reglage input[type="range"]:focus-visible{outline:2px solid var(--accent);outline-offset:6px;border-radius:6px}
+.reglage-extremes{
+  display:flex;justify-content:space-between;margin-top:-6px;
+  font-size:10.5px;letter-spacing:.04em;color:#6d8296;
+}
+
+/* Mesures */
+.mesures{display:grid;gap:12px}
+.mesure-tete{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mesure-tete .nom{font-size:13px;color:var(--encre-2)}
+.mesure-tete .valeur{
+  font:600 15.5px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#fff;
+}
+.mesure-tete .valeur small{font-size:11px;color:var(--muet);font-weight:400;margin-left:3px}
+.jauge{height:5px;border-radius:99px;background:rgba(255,255,255,.09);margin-top:6px;overflow:hidden}
+.jauge i{
+  display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,rgba(95,231,255,.55),var(--accent));
+  transition:width .25s ease-out;
+}
+
+/* Boutons du panneau */
+.actions{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px 0;border-top:1px solid rgba(139,190,230,.09)}
+.bouton{
+  appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:44px;padding:9px 13px;border-radius:11px;
+  border:1px solid var(--trait-fort);background:rgba(255,255,255,.035);
+  color:var(--encre-2);font:600 13px/1.2 inherit;letter-spacing:.02em;
+  cursor:pointer;transition:background .18s,border-color .18s,color .18s;
+}
+.bouton:hover{color:#eafaff;border-color:rgba(95,231,255,.45);background:rgba(95,231,255,.09)}
+.bouton:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bouton[aria-pressed="true"]{
+  color:#e9fdff;border-color:rgba(95,231,255,.55);background:rgba(95,231,255,.14);
+}
+.bouton svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.bouton-large{flex:1 1 100%}
+
+/* Vues caméra */
+.vues{display:flex;gap:7px;padding:12px 16px 0}
+.vues .bouton{flex:1 1 auto;min-width:0;padding:8px 6px;font-size:12.5px}
+.vues .bouton .cle{display:block;font-size:10px;color:#7f95a8;font-weight:500;margin-top:2px}
+
+/* ------------------------------ repères ----------------------------- */
+
+.reperes{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.repere{
+  position:absolute;top:0;left:0;display:inline-flex;align-items:center;gap:7px;
+  max-width:min(240px,42vw);padding:5px 9px 5px 7px;border-radius:999px;
+  border:1px solid rgba(139,190,230,.22);background:rgba(5,12,19,.82);
+  color:#cfe0ee;font-size:12.5px;line-height:1.25;text-align:left;
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  will-change:transform;opacity:0;transition:opacity .25s;
+  white-space:normal;
+}
+.repere.pret{opacity:1}
+.repere i{
+  width:7px;height:7px;border-radius:50%;background:currentColor;
+  box-shadow:0 0 7px currentColor;flex:0 0 auto;
+}
+.repere.focus{
+  color:#f2fdff;border-color:rgba(95,231,255,.6);background:rgba(8,24,34,.94);
+  box-shadow:0 0 18px rgba(95,231,255,.16);
+}
+.reperes svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.reperes svg line{stroke:rgba(190,225,245,.35);stroke-width:1}
+.reperes svg circle{fill:rgba(120,220,255,.85);stroke:rgba(4,10,16,.9);stroke-width:1.5}
+body.sans-reperes .reperes{opacity:0}
+
+/* --------------------------- bulle d'aide --------------------------- */
+
+.repere.a-bulle{pointer-events:auto;cursor:help}
+.repere.a-bulle:hover,.repere.a-bulle:focus-visible{
+  color:#f4fdff;border-color:rgba(95,231,255,.5);
+  background:rgba(8,24,34,.94);
+}
+.repere.a-bulle:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+.bulle{
+  position:fixed;left:0;top:0;z-index:40;
+  width:max-content;max-width:min(330px,88vw);
+  transform:translate(-50%,0);
+  padding:11px 13px;border-radius:13px;
+  border:1px solid rgba(139,190,230,.3);
+  background:rgba(5,11,17,.97);
+  box-shadow:0 18px 44px rgba(0,0,0,.55);
+  color:var(--encre-2);font-size:13.5px;line-height:1.45;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .16s,visibility .16s;
+}
+.bulle.visible{opacity:1;visibility:visible}
+.bulle b{display:block;margin-bottom:6px;color:#fff;font-size:14px;letter-spacing:-.01em}
+.bulle .bulle-l{display:block}
+.bulle .bulle-l i{
+  display:block;font-style:normal;font-size:10px;font-weight:700;
+  letter-spacing:.13em;text-transform:uppercase;color:var(--accent);margin-top:6px;
+}
+.bulle .bulle-l:first-of-type i{margin-top:0}
+
+/* ------------------------------- aide ------------------------------- */
+
+.aide{
+  position:absolute;z-index:5;left:clamp(18px,3vw,38px);bottom:clamp(14px,2vw,24px);
+  display:flex;align-items:center;gap:9px;
+  font-size:12px;color:#7f95a8;letter-spacing:.01em;pointer-events:none;
+  max-width:min(430px,46vw);
+}
+.aide svg{width:17px;height:17px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.6;
+  stroke-linecap:round;stroke-linejoin:round}
+
+/* --------------------------- mode observation ------------------------ */
+
+body.observation .entete{opacity:.14;pointer-events:none;transition:opacity .3s}
+body.observation .panneau .bloc-reglages,
+body.observation .panneau .bloc-mesures{display:none}
+body.observation .aide{opacity:0}
+body.observation .panneau{width:min(340px,86vw)}
+.quitter-observation{
+  position:absolute;z-index:12;bottom:clamp(14px,2vw,24px);left:clamp(14px,2vw,30px);
+  display:none;
+}
+body.observation .quitter-observation{display:inline-flex}
+
+/* ------------------------------ secours ----------------------------- */
+
+.secours{
+  position:absolute;inset:0;z-index:20;display:grid;place-items:center;
+  background:var(--fond);padding:24px;text-align:center;
+}
+.secours[hidden]{display:none}
+.secours .boite{max-width:560px;border:1px solid var(--trait);border-radius:18px;
+  padding:26px 28px;background:rgba(11,19,27,.9)}
+.secours h2{margin:0 0 10px;font-size:20px}
+.secours p{margin:0 0 10px;color:var(--encre-2);font-size:14.5px;line-height:1.55}
+
+/* ------------------------------- pied ------------------------------- */
+
+.mention{
+  margin:14px 16px 0;padding:10px 0 0;border-top:1px solid rgba(139,190,230,.09);
+  font-size:11px;line-height:1.5;letter-spacing:.01em;color:#61788c;
+}
+.mention b{color:#8499ac;font-weight:600}
+
+/* ------------------------------- accueil ---------------------------- */
+
+.accueil{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain}
+.accueil-contenu{
+  position:relative;z-index:3;max-width:1120px;margin:0 auto;
+  padding:clamp(26px,5vh,64px) clamp(18px,4vw,40px) 56px;
+}
+.accueil .sur-titre{
+  display:flex;align-items:center;gap:10px;color:var(--accent);
+  font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
+}
+.accueil .sur-titre .filet{width:28px;height:1px;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.accueil h1{
+  margin:16px 0 12px;font-size:clamp(30px,4.6vw,52px);line-height:1;
+  letter-spacing:-.045em;font-weight:600;
+}
+.accueil h1 span{color:var(--accent)}
+.accueil .chapeau{max-width:70ch;margin:0;color:var(--encre-2);font-size:clamp(14.5px,1.3vw,17px);line-height:1.6}
+.accueil .chapeau b{color:#fff;font-weight:600}
+.grille{
+  display:grid;gap:16px;margin-top:30px;
+  grid-template-columns:repeat(auto-fit,minmax(268px,1fr));
+}
+.carte{
+  position:relative;display:flex;flex-direction:column;gap:10px;
+  min-height:172px;padding:19px 19px 17px;border-radius:18px;
+  border:1px solid var(--trait);background:linear-gradient(180deg,rgba(14,23,32,.86),rgba(8,14,20,.92));
+  color:inherit;text-decoration:none;overflow:hidden;
+  transition:border-color .2s,transform .2s,box-shadow .2s;
+}
+.carte::after{
+  content:"";position:absolute;inset:auto -30% -55% -30%;height:120px;
+  background:radial-gradient(60% 100% at 50% 100%,var(--teinte,rgba(95,231,255,.22)),transparent 70%);
+  pointer-events:none;
+}
+.carte:hover,.carte:focus-visible{
+  border-color:rgba(95,231,255,.45);transform:translateY(-2px);
+  box-shadow:0 16px 40px rgba(0,0,0,.4);
+}
+.carte:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.carte .num{
+  font:600 11px/1 ui-monospace,monospace;letter-spacing:.12em;color:#7f95a8;
+}
+.carte h2{margin:0;font-size:20px;letter-spacing:-.02em;font-weight:600}
+.carte h2 .fleche{color:var(--accent);margin-left:6px}
+.carte p{margin:0;font-size:13px;line-height:1.5;color:var(--muet)}
+.carte .conversion{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:8px;
+  font-size:12px;font-weight:600;letter-spacing:.01em;
+}
+.carte .conversion .forme{display:inline-flex;align-items:center;gap:5px;color:var(--encre-2)}
+.carte .conversion .point{width:7px;height:7px;border-radius:50%;box-shadow:0 0 8px currentColor}
+.carte .conversion .sens{color:#6d8296;font-weight:400}
+
+.legende{
+  display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:30px;padding-top:20px;
+  border-top:1px solid var(--trait);font-size:12.5px;color:var(--muet);
+}
+.legende .forme{display:inline-flex;align-items:center;gap:7px}
+.legende .point{width:9px;height:9px;border-radius:50%;box-shadow:0 0 9px currentColor}
+.accueil .pied{margin-top:22px;font-size:12px;color:#6d8296;line-height:1.6}
+
+/* ------------------------------ responsive -------------------------- */
+
+@media (max-width:1120px){
+  .panneau{width:min(372px,calc(100vw - 28px))}
+  .entete{max-width:46vw}
+}
+
+@media (max-width:900px){
+  /* En colonne : un bandeau de titre, la scène 3D, puis le panneau.
+     La scène garde ainsi une vraie zone libre au-dessus du panneau. */
+  #app{display:flex;flex-direction:column}
+  .entete{
+    order:0;flex:0 0 auto;position:static;max-width:none;width:100%;
+    padding:14px 16px 10px;
+  }
+  .entete h1{font-size:clamp(25px,7.2vw,36px);margin:8px 0 6px}
+  .entete .question{font-size:13.5px;max-width:none;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .entete .sur-titre,.entete .retour{text-shadow:0 1px 10px rgba(2,5,9,.95)}
+.entete .sur-titre{font-size:10px}
+  .pastille-code{display:none}
+  .scene{order:1;position:relative;flex:1 1 auto;min-height:200px}
+  .panneau{
+    order:2;position:static;flex:0 0 auto;
+    margin:0 10px 10px;width:auto;
+    max-height:min(52vh,460px);border-radius:18px;
+  }
+  .panneau-entete{padding:11px 14px 9px}
+  .bloc{padding:12px 14px 2px}
+  .vues{padding:10px 14px 0}
+  .actions{padding:12px 14px 0}
+  .aide{display:none}
+  .mention{display:none}
+  .repere{font-size:12px;max-width:44vw}
+  .quitter-observation{top:12px}
+  body.observation .panneau{max-height:none}
+  body.observation .scene{min-height:44vh}
+}
+
+@media (max-width:520px){
+  .bilan-role{flex-basis:62px;font-size:9px}
+  .bilan-forme{font-size:13px}
+  .bilan-detail{font-size:12.5px}
+  .vues .bouton{font-size:12px}
+}
+
+@media (max-height:640px) and (min-width:901px){
+  .entete .question{display:none}
+  .panneau{max-height:calc(100vh - 28px)}
+}
+
+/* Respecte le réglage système « réduire les animations ». */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="accueil">
+    <div class="accueil-contenu">
+      <div class="sur-titre"><span class="filet" aria-hidden="true"></span>4e · SFC1 · Conversions d’énergie</div>
+      <h1>Les cinq <span>constituants</span> en 3D</h1>
+      <p class="chapeau">Chaque animation montre un constituant qui transforme l’énergie.
+      <b>Fais glisser la scène</b> pour tourner autour de l’objet, <b>pince ou molette</b> pour zoomer,
+      puis <b>règle avec le curseur</b> : tu vois ce qui entre, ce qui sort, et ce qui se perd en chaleur.</p>
+
+      <div class="grille">
+        <a class="carte" href="generatrice.html" style="--teinte:rgba(134,240,173,.22)">
+          <span class="num">01</span>
+          <h2>La génératrice <span class="fleche" aria-hidden="true">→</span></h2>
+          <p>Le vent fait tourner les pales ; dans la nacelle, un rotor à aimants tourne devant des bobines de cuivre.</p>
+          <span class="conversion">
+            <span class="forme"><i class="point" style="color:var(--energie-mecanique);background:var(--energie-mecanique)"></i>mécanique</span>
+            <span class="sens">→</span>
+            <span class="forme"><i class="point" style="color:var(--energie-electrique);background:var(--energie-electrique)"></i>électrique</span>
+          </span>
+        </a>
+
+        <a class="carte" href="moteur-electrique.html" style="--teinte:rgba(95,231,255,.22)">
+          <span class="num">02</span>
+          <h2>Le moteur électrique <span class="fleche" aria-hidden="true">→</span></h2>
+          <p>Le courant arrive par les bornes, l’induit tourne entre les aimants et entraîne une poulie ; le bobinage chauffe.</p>
+          <span class="conversion">
+            <span class="forme"><i class="point" style="color:var(--energie-electrique);background:var(--energie-electrique)"></i>électrique</span>
+            <span class="sens">→</span>
+            <span class="forme"><i class="point" style="color:var(--energie-mecanique);background:var(--energie-mecanique)"></i>cinétique</span>
+            <span class="sens">+</span>
+            <span class="forme"><i class="point" style="color:var(--energie-thermique);background:var(--energie-thermique)"></i>chaleur</span>
+          </span>
+        </a>
+
+        <a class="carte" href="verin-hydraulique.html" style="--teinte:rgba(79,134,255,.24)">
+          <span class="num">03</span>
+          <h2>Le vérin hydraulique <span class="fleche" aria-hidden="true">→</span></h2>
+          <p>L’huile sous pression entre dans une chambre, pousse le piston, la tige sort et lève la charge.</p>
+          <span class="conversion">
+            <span class="forme"><i class="point" style="color:var(--energie-hydraulique);background:var(--energie-hydraulique)"></i>hydraulique</span>
+            <span class="sens">→</span>
+            <span class="forme"><i class="point" style="color:var(--energie-mecanique);background:var(--energie-mecanique)"></i>mécanique</span>
+          </span>
+        </a>
+
+        <a class="carte" href="radiateur.html" style="--teinte:rgba(255,138,92,.24)">
+          <span class="num">04</span>
+          <h2>Le radiateur <span class="fleche" aria-hidden="true">→</span></h2>
+          <p>La résistance chauffe, l’air monte le long des ailettes, la pièce se réchauffe ; le thermostat coupe quand la consigne est atteinte.</p>
+          <span class="conversion">
+            <span class="forme"><i class="point" style="color:var(--energie-electrique);background:var(--energie-electrique)"></i>électrique</span>
+            <span class="sens">→</span>
+            <span class="forme"><i class="point" style="color:var(--energie-thermique);background:var(--energie-thermique)"></i>thermique</span>
+          </span>
+        </a>
+
+        <a class="carte" href="panneau-solaire.html" style="--teinte:rgba(255,224,102,.22)">
+          <span class="num">05</span>
+          <h2>Le panneau solaire <span class="fleche" aria-hidden="true">→</span></h2>
+          <p>Les cellules reçoivent la lumière du soleil et produisent un courant qui part vers la batterie.</p>
+          <span class="conversion">
+            <span class="forme"><i class="point" style="color:var(--energie-lumineuse);background:var(--energie-lumineuse)"></i>lumineuse</span>
+            <span class="sens">→</span>
+            <span class="forme"><i class="point" style="color:var(--energie-electrique);background:var(--energie-electrique)"></i>électrique</span>
+          </span>
+        </a>
+      </div>
+
+      <div class="legende" aria-label="Légende des formes d’énergie">
+        <span class="forme"><i class="point" style="color:var(--energie-electrique);background:var(--energie-electrique)"></i>énergie électrique</span>
+        <span class="forme"><i class="point" style="color:var(--energie-mecanique);background:var(--energie-mecanique)"></i>énergie mécanique (mouvement)</span>
+        <span class="forme"><i class="point" style="color:var(--energie-hydraulique);background:var(--energie-hydraulique)"></i>énergie hydraulique</span>
+        <span class="forme"><i class="point" style="color:var(--energie-thermique);background:var(--energie-thermique)"></i>énergie thermique (chaleur)</span>
+        <span class="forme"><i class="point" style="color:var(--energie-lumineuse);background:var(--energie-lumineuse)"></i>énergie lumineuse</span>
+      </div>
+
+      <p class="pied">D’après la fiche de connaissances <b>SFC1b</b> (cycle 4, BO n° 9 du 29 février 2024) et la fiche <b>SFC1a</b> pour les formes d’énergie.
+      Modèles stylisés, valeurs indicatives : ce sont des repères pour comprendre, pas des mesures.
+      Aucune donnée personnelle, rien n’est enregistré.</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>
