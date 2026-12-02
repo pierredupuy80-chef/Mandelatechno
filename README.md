@@ -37,13 +37,11 @@ chronometre.html                    Chronomètre de classe — page du professeu
 3e/ost3/activite-3e-ost3-orale.html                OST 3 — diaporama tableau blanc (interacteurs, comparaison trottinette / VAE)
 3e/ost3/documentation-3e-ost3.html                 OST 3 — la documentation (viewer PDF, cible de l'unique QR code)
 3e/ost3/documentation-3e-ost3/*.pdf|jpg            OST 3 — les 8 fiches en PDF et les images de leurs pages
-3e/rnr/app-tracker-solaire.html     RNR — tracker solaire
 3e/tp-ia/                           TP d'apprentissage IA
     tp-ia.html
     atelier-ia-exemples.html        atelier « L'IA apprend avec des exemples »
     CREDITS-SONS.md                 crédits et licences des sons de l'atelier
     donnees/*.csv                   6 fichiers à ouvrir dans un tableur
-3e/ost13/activite-defi-chatgpt.html            Défi — l'IA générative, 5 défis (sans quiz)
 
 4e/ost1/activite-securite-donnees.html            Séquence 1 — sécurité des données
 4e/ost2/activite-evolution-drones.html            Séquence 2 — les drones
@@ -55,7 +53,6 @@ chronometre.html                    Chronomètre de classe — page du professeu
 4e/ost4/activite-chauffage-choix-tapo.html        Séquence 4 — choisir un chauffage (choix de l'OST)
 
 5e/sfc1/activite-composants-ordinateur.html        Progression — séance 1 : les composants internes
-5e/sfc1/activite-demarrage-systeme-exploitation.html  Progression — séance 2 : démarrage et système d'exploitation
 5e/ost2/activite-peripheriques.html                Progression — séance 3 : les périphériques
 5e/sfc1/activite-reseau.html                      SFC 1 — exploiter le réseau informatique
 5e/ost2/activite-outils-numeriques.html           Séquence 2 — outils numériques
