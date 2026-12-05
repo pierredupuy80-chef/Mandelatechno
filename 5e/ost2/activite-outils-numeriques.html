@@ -3873,6 +3873,31 @@
             animation: atelierSecousse .3s;
         }
 
+        /* Glisser-déposer d'un atelier « liaison » (appareils[].cible) : une
+           tuile sans `cible` se prend à la souris ou au stylet et se dépose sur
+           un dossier. Le toucher garde le clic (le glissement ferait défiler la
+           page) : rien ne disparaît, le geste s'ajoute. */
+        .reseau-appareil[data-source="1"] {
+            cursor: grab;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .reseau-appareil[data-cible="1"] {
+            border-style: dashed;
+        }
+
+        .reseau-appareil.glisse {
+            opacity: .45;
+            cursor: grabbing;
+        }
+
+        .reseau-appareil.survol {
+            border-color: #2e74b5;
+            border-style: solid;
+            background: #eaf1f8;
+        }
+
         .reseau-icone {
             font-size: 1.35rem;
             line-height: 1;
@@ -5916,7 +5941,7 @@
         :where(html[data-theme="sombre"]) .atelier-carte{background:#1c2534;border:1px solid #2b3a52;border-left:5px solid #3b82f6}
         :where(html[data-theme="sombre"]) .atelier-jeton,:where(html[data-theme="sombre"]) .atelier-option,:where(html[data-theme="sombre"]) .reseau-appareil,:where(html[data-theme="sombre"]) .montage-composant,:where(html[data-theme="sombre"]) .montage-machine,:where(html[data-theme="sombre"]) .atelier-fleche,:where(html[data-theme="sombre"]) .atelier-champ input,:where(html[data-theme="sombre"]) .env-interacteur{background:#1c2534;border:2px solid #2b3a52}
         :where(html[data-theme="sombre"]) .atelier-jeton:hover,:where(html[data-theme="sombre"]) .atelier-option:hover,:where(html[data-theme="sombre"]) .reseau-appareil:hover,:where(html[data-theme="sombre"]) .montage-composant:hover,:where(html[data-theme="sombre"]) .atelier-champ input:focus,:where(html[data-theme="sombre"]) .rotor-btn:hover,:where(html[data-theme="sombre"]) .env-interacteur:hover{border-color:#3b82f6}
-        :where(html[data-theme="sombre"]) .atelier-jeton.choisi,:where(html[data-theme="sombre"]) .atelier-option.choisi,:where(html[data-theme="sombre"]) .reseau-appareil.choisi,:where(html[data-theme="sombre"]) .montage-composant.choisi,:where(html[data-theme="sombre"]) .atelier-fleche:hover,:where(html[data-theme="sombre"]) .env-interacteur.choisi{border-color:#3b82f6;background:#1a2740}
+        :where(html[data-theme="sombre"]) .atelier-jeton.choisi,:where(html[data-theme="sombre"]) .atelier-option.choisi,:where(html[data-theme="sombre"]) .reseau-appareil.choisi,:where(html[data-theme="sombre"]) .reseau-appareil.survol,:where(html[data-theme="sombre"]) .montage-composant.choisi,:where(html[data-theme="sombre"]) .atelier-fleche:hover,:where(html[data-theme="sombre"]) .env-interacteur.choisi{border-color:#3b82f6;background:#1a2740}
         :where(html[data-theme="sombre"]) .atelier-jeton.apparie,:where(html[data-theme="sombre"]) .atelier-option.correcte,:where(html[data-theme="sombre"]) .reseau-appareil.relie,:where(html[data-theme="sombre"]) .rotor-btn.anti-couple{border-color:#22c55e;background:#16301f}
         :where(html[data-theme="sombre"]) .atelier-jeton.erreur,:where(html[data-theme="sombre"]) .atelier-option.erreur,:where(html[data-theme="sombre"]) .atelier-option.fausse,:where(html[data-theme="sombre"]) .reseau-appareil.erreur,:where(html[data-theme="sombre"]) .rotor-btn.mauvais-sens{border-color:#ef4444;background:#2b1a1c}
         :where(html[data-theme="sombre"]) .atelier-retour.succes{background:#16301f;color:#86efac}
@@ -6835,71 +6860,71 @@
                         </div>
                     </article>
 
-                    <article class="atelier-carte" data-ost-bloc="n2-atelier-organise-les-fichiers" data-type="liaison" data-atelier="organise-les-fichiers" data-liens="[{&quot;de&quot;: &quot;photo-vacances&quot;, &quot;vers&quot;: &quot;images&quot;, &quot;pourquoi&quot;: &quot;L'extension .jpg est celle d'une image : la photo se range avec les autres images.&quot;}, {&quot;de&quot;: &quot;selfie&quot;, &quot;vers&quot;: &quot;images&quot;, &quot;pourquoi&quot;: &quot;L'extension .png est aussi celle d'une image : ce fichier va avec les photos.&quot;}, {&quot;de&quot;: &quot;devoir-maths&quot;, &quot;vers&quot;: &quot;documents&quot;, &quot;pourquoi&quot;: &quot;Un document de traitement de texte (.docx) est un travail écrit : il se range avec les documents.&quot;}, {&quot;de&quot;: &quot;presentation-hist&quot;, &quot;vers&quot;: &quot;documents&quot;, &quot;pourquoi&quot;: &quot;Un .pdf est un document à lire : il va avec les travaux écrits.&quot;}, {&quot;de&quot;: &quot;recette-gateau&quot;, &quot;vers&quot;: &quot;documents&quot;, &quot;pourquoi&quot;: &quot;Un fichier texte (.txt) est un écrit : il se range avec les documents.&quot;}, {&quot;de&quot;: &quot;musique-ete&quot;, &quot;vers&quot;: &quot;musique&quot;, &quot;pourquoi&quot;: &quot;L'extension .mp3 désigne un fichier son : il rejoint la musique.&quot;}, {&quot;de&quot;: &quot;film-anniversaire&quot;, &quot;vers&quot;: &quot;videos&quot;, &quot;pourquoi&quot;: &quot;L'extension .mp4 désigne une vidéo : elle va dans le dossier des vidéos.&quot;}]" data-messages="{&quot;selection&quot;: &quot;{nom} est choisi. Clique maintenant le dossier dans lequel il se range.&quot;, &quot;annulation&quot;: &quot;Sélection annulée.&quot;, &quot;refus&quot;: &quot;❌ {a} ne se range pas dans {b} : regarde son extension, elle dit ce que contient le fichier.&quot;, &quot;dejaRelies&quot;: &quot;Ce fichier est déjà rangé dans ce dossier.&quot;, &quot;liaison&quot;: &quot;✅ Rangé : {a} → {b}. Il reste {reste} fichier(s) à ranger.&quot;, &quot;complet&quot;: &quot;🎉 Tous les fichiers sont rangés : {total} rangements effectués.&quot;, &quot;verifierComplet&quot;: &quot;🎉 Rangement complet : les {total} fichiers sont dans leurs dossiers.&quot;, &quot;incomplet&quot;: &quot;Il reste des fichiers à ranger : {faits} sur {total}. Clique un fichier, puis son dossier.&quot;, &quot;verrouille&quot;: &quot;Tout est déjà rangé : clique « Vérifier mes rangements ».&quot;, &quot;compteurComplet&quot;: &quot;Tous les fichiers sont rangés.&quot;, &quot;aucunFil&quot;: &quot;aucun rangement&quot;, &quot;unFil&quot;: &quot;{n} rangement&quot;, &quot;desFils&quot;: &quot;{n} rangements&quot;}" aria-labelledby="atelier-titre-organise-les-fichiers">
+                    <article class="atelier-carte" data-ost-bloc="n2-atelier-organise-les-fichiers" data-type="liaison" data-atelier="organise-les-fichiers" data-liens="[{&quot;de&quot;: &quot;photo-vacances&quot;, &quot;vers&quot;: &quot;images&quot;, &quot;pourquoi&quot;: &quot;L'extension .jpg est celle d'une image : la photo se range avec les autres images.&quot;}, {&quot;de&quot;: &quot;selfie&quot;, &quot;vers&quot;: &quot;images&quot;, &quot;pourquoi&quot;: &quot;L'extension .png est aussi celle d'une image : ce fichier va avec les photos.&quot;}, {&quot;de&quot;: &quot;devoir-maths&quot;, &quot;vers&quot;: &quot;documents&quot;, &quot;pourquoi&quot;: &quot;Un document de traitement de texte (.docx) est un travail écrit : il se range avec les documents.&quot;}, {&quot;de&quot;: &quot;presentation-hist&quot;, &quot;vers&quot;: &quot;documents&quot;, &quot;pourquoi&quot;: &quot;Un .pdf est un document à lire : il va avec les travaux écrits.&quot;}, {&quot;de&quot;: &quot;recette-gateau&quot;, &quot;vers&quot;: &quot;documents&quot;, &quot;pourquoi&quot;: &quot;Un fichier texte (.txt) est un écrit : il se range avec les documents.&quot;}, {&quot;de&quot;: &quot;musique-ete&quot;, &quot;vers&quot;: &quot;musique&quot;, &quot;pourquoi&quot;: &quot;L'extension .mp3 désigne un fichier son : il rejoint la musique.&quot;}, {&quot;de&quot;: &quot;film-anniversaire&quot;, &quot;vers&quot;: &quot;videos&quot;, &quot;pourquoi&quot;: &quot;L'extension .mp4 désigne une vidéo : elle va dans le dossier des vidéos.&quot;}]" data-messages="{&quot;selection&quot;: &quot;{nom} est choisi. Clique maintenant le dossier dans lequel il se range.&quot;, &quot;annulation&quot;: &quot;Sélection annulée.&quot;, &quot;refus&quot;: &quot;❌ {a} ne se range pas dans {b} : regarde son extension, elle dit ce que contient le fichier.&quot;, &quot;dejaRelies&quot;: &quot;Ce fichier est déjà rangé dans ce dossier.&quot;, &quot;liaison&quot;: &quot;✅ Rangé : {a} → {b}. Il reste {reste} fichier(s) à ranger.&quot;, &quot;complet&quot;: &quot;🎉 Tous les fichiers sont rangés : {total} rangements effectués.&quot;, &quot;verifierComplet&quot;: &quot;🎉 Rangement complet : les {total} fichiers sont dans leurs dossiers.&quot;, &quot;incomplet&quot;: &quot;Il reste des fichiers à ranger : {faits} sur {total}. Glisse un fichier sur son dossier, ou clique-le puis clique le dossier.&quot;, &quot;verrouille&quot;: &quot;Tout est déjà rangé : clique « Vérifier mes rangements ».&quot;, &quot;compteurComplet&quot;: &quot;Tous les fichiers sont rangés.&quot;, &quot;aucunFil&quot;: &quot;aucun rangement&quot;, &quot;unFil&quot;: &quot;{n} rangement&quot;, &quot;desFils&quot;: &quot;{n} rangements&quot;}" data-glisser="1" aria-labelledby="atelier-titre-organise-les-fichiers">
                         <h3 id="atelier-titre-organise-les-fichiers">🗂️ Atelier 2 — Range chaque fichier dans son dossier</h3>
-                        <p class="atelier-consigne">Clique sur un fichier, puis sur le dossier où il se range.</p>
+                        <p class="atelier-consigne">Glisse un fichier sur le dossier où il se range — ou clique le fichier, puis le dossier.</p>
                         <div class="atelier-reseau" role="group" aria-label="Fichiers à ranger">
-                            <button type="button" class="reseau-appareil" data-appareil="photo-vacances" aria-pressed="false" onclick="reseauChoisirAppareil(this)">
+                            <button type="button" class="reseau-appareil" data-appareil="photo-vacances" aria-pressed="false" data-source="1" onpointerdown="reseauDebutGlisser(event, this)" onclick="reseauChoisirAppareil(this)">
                                 <span class="reseau-icone" aria-hidden="true">🖼️</span>
                                 <span class="reseau-nom">photo_vacances.jpg</span>
                                 <span class="reseau-role">Image compressée</span>
                                 <span class="reseau-compteur" data-role="fils-appareil">aucun rangement</span>
                             </button>
-                            <button type="button" class="reseau-appareil" data-appareil="selfie" aria-pressed="false" onclick="reseauChoisirAppareil(this)">
+                            <button type="button" class="reseau-appareil" data-appareil="selfie" aria-pressed="false" data-source="1" onpointerdown="reseauDebutGlisser(event, this)" onclick="reseauChoisirAppareil(this)">
                                 <span class="reseau-icone" aria-hidden="true">🤳</span>
                                 <span class="reseau-nom">selfie.png</span>
                                 <span class="reseau-role">Image nette, transparence possible</span>
                                 <span class="reseau-compteur" data-role="fils-appareil">aucun rangement</span>
                             </button>
-                            <button type="button" class="reseau-appareil" data-appareil="devoir-maths" aria-pressed="false" onclick="reseauChoisirAppareil(this)">
+                            <button type="button" class="reseau-appareil" data-appareil="devoir-maths" aria-pressed="false" data-source="1" onpointerdown="reseauDebutGlisser(event, this)" onclick="reseauChoisirAppareil(this)">
                                 <span class="reseau-icone" aria-hidden="true">📄</span>
                                 <span class="reseau-nom">devoir_maths.docx</span>
                                 <span class="reseau-role">Document de traitement de texte</span>
                                 <span class="reseau-compteur" data-role="fils-appareil">aucun rangement</span>
                             </button>
-                            <button type="button" class="reseau-appareil" data-appareil="presentation-hist" aria-pressed="false" onclick="reseauChoisirAppareil(this)">
+                            <button type="button" class="reseau-appareil" data-appareil="presentation-hist" aria-pressed="false" data-source="1" onpointerdown="reseauDebutGlisser(event, this)" onclick="reseauChoisirAppareil(this)">
                                 <span class="reseau-icone" aria-hidden="true">📑</span>
                                 <span class="reseau-nom">presentation_hist.pdf</span>
                                 <span class="reseau-role">Document à lire, figé</span>
                                 <span class="reseau-compteur" data-role="fils-appareil">aucun rangement</span>
                             </button>
-                            <button type="button" class="reseau-appareil" data-appareil="recette-gateau" aria-pressed="false" onclick="reseauChoisirAppareil(this)">
+                            <button type="button" class="reseau-appareil" data-appareil="recette-gateau" aria-pressed="false" data-source="1" onpointerdown="reseauDebutGlisser(event, this)" onclick="reseauChoisirAppareil(this)">
                                 <span class="reseau-icone" aria-hidden="true">📝</span>
                                 <span class="reseau-nom">recette_gateau.txt</span>
                                 <span class="reseau-role">Texte simple</span>
                                 <span class="reseau-compteur" data-role="fils-appareil">aucun rangement</span>
                             </button>
-                            <button type="button" class="reseau-appareil" data-appareil="musique-ete" aria-pressed="false" onclick="reseauChoisirAppareil(this)">
+                            <button type="button" class="reseau-appareil" data-appareil="musique-ete" aria-pressed="false" data-source="1" onpointerdown="reseauDebutGlisser(event, this)" onclick="reseauChoisirAppareil(this)">
                                 <span class="reseau-icone" aria-hidden="true">🎵</span>
                                 <span class="reseau-nom">musique_ete.mp3</span>
                                 <span class="reseau-role">Fichier son</span>
                                 <span class="reseau-compteur" data-role="fils-appareil">aucun rangement</span>
                             </button>
-                            <button type="button" class="reseau-appareil" data-appareil="film-anniversaire" aria-pressed="false" onclick="reseauChoisirAppareil(this)">
+                            <button type="button" class="reseau-appareil" data-appareil="film-anniversaire" aria-pressed="false" data-source="1" onpointerdown="reseauDebutGlisser(event, this)" onclick="reseauChoisirAppareil(this)">
                                 <span class="reseau-icone" aria-hidden="true">🎬</span>
                                 <span class="reseau-nom">film_anniversaire.mp4</span>
                                 <span class="reseau-role">Fichier vidéo</span>
                                 <span class="reseau-compteur" data-role="fils-appareil">aucun rangement</span>
                             </button>
-                            <button type="button" class="reseau-appareil" data-appareil="images" aria-pressed="false" onclick="reseauChoisirAppareil(this)">
+                            <button type="button" class="reseau-appareil" data-appareil="images" aria-pressed="false" data-cible="1" onclick="reseauChoisirAppareil(this)">
                                 <span class="reseau-icone" aria-hidden="true">📁</span>
                                 <span class="reseau-nom">Dossier Images</span>
                                 <span class="reseau-role">Les photos et les dessins</span>
                                 <span class="reseau-compteur" data-role="fils-appareil">aucun rangement</span>
                             </button>
-                            <button type="button" class="reseau-appareil" data-appareil="documents" aria-pressed="false" onclick="reseauChoisirAppareil(this)">
+                            <button type="button" class="reseau-appareil" data-appareil="documents" aria-pressed="false" data-cible="1" onclick="reseauChoisirAppareil(this)">
                                 <span class="reseau-icone" aria-hidden="true">📁</span>
                                 <span class="reseau-nom">Dossier Documents</span>
                                 <span class="reseau-role">Les travaux écrits</span>
                                 <span class="reseau-compteur" data-role="fils-appareil">aucun rangement</span>
                             </button>
-                            <button type="button" class="reseau-appareil" data-appareil="musique" aria-pressed="false" onclick="reseauChoisirAppareil(this)">
+                            <button type="button" class="reseau-appareil" data-appareil="musique" aria-pressed="false" data-cible="1" onclick="reseauChoisirAppareil(this)">
                                 <span class="reseau-icone" aria-hidden="true">📁</span>
                                 <span class="reseau-nom">Dossier Sons et musiques</span>
                                 <span class="reseau-role">Les fichiers son</span>
                                 <span class="reseau-compteur" data-role="fils-appareil">aucun rangement</span>
                             </button>
-                            <button type="button" class="reseau-appareil" data-appareil="videos" aria-pressed="false" onclick="reseauChoisirAppareil(this)">
+                            <button type="button" class="reseau-appareil" data-appareil="videos" aria-pressed="false" data-cible="1" onclick="reseauChoisirAppareil(this)">
                                 <span class="reseau-icone" aria-hidden="true">📁</span>
                                 <span class="reseau-nom">Dossier Vidéos</span>
                                 <span class="reseau-role">Les films</span>
@@ -6909,7 +6934,7 @@
                         <p class="atelier-compteur" data-role="compteur">0 / 7 liaison(s) établie(s).</p>
                         <div class="atelier-fils-cadre">
                             <h4>Tes rangements, l'un après l'autre</h4>
-                            <ol class="atelier-fils" data-role="fils"><li class="atelier-fils-vide">Aucun rangement pour l'instant : clique un fichier, puis son dossier.</li></ol>
+                            <ol class="atelier-fils" data-role="fils"><li class="atelier-fils-vide">Aucun rangement pour l'instant : glisse un fichier sur son dossier, ou clique le fichier puis le dossier.</li></ol>
                         </div>
                         <div class="atelier-actions">
                             <button type="button" class="bouton-action" onclick="reseauVerifier(this)">Vérifier mes rangements</button>
@@ -12160,6 +12185,14 @@
         //    les jetons {nom}, {a}, {b}, {reste}, {faits}, {total}, {bouton},
         //    {n} sont remplacés à l'affichage. Sans attribut, les fragments de
         //    repli ci-dessous prennent le relais — le moteur ne se taît jamais.
+        //
+        //    Certains ateliers se jouent aussi au GLISSER-DÉPOSER
+        //    (`appareils[].cible` dans la configuration : le dossier d'un
+        //    rangement) : la tuile se prend à la souris ou au stylet et se
+        //    dépose sur une cible. Le clic reste le chemin de tout le monde —
+        //    au doigt le glissement appartient au défilement de la page, et au
+        //    clavier il n'existe pas — et le dépôt passe par la même
+        //    vérification que le clic, donc les mêmes phrases et la même liste.
         const RESEAU_PHRASES_REPLI = {
             selection: '{nom} choisi. Clique maintenant le second élément à relier.',
             annulation: 'Sélection annulée.',
@@ -12270,56 +12303,38 @@
             reseauRafraichirAppareils(carte);
         }
 
-        function reseauChoisirAppareil(bouton) {
-            const carte = bouton && bouton.closest ? bouton.closest('.atelier-carte') : null;
-            if (!carte) return;
-            const etat = reseauEtat(carte);
-            if (etat.verrouille) {
-                atelierRetour(carte, reseauPhrase(carte, 'verrouille', {
-                    bouton: reseauLibelleVerifier(carte)
-                }), 'info');
-                return;
-            }
-            const cle = bouton.getAttribute('data-appareil');
-            const attente = etat.attente;
-
-            if (!attente) {
-                bouton.classList.add('choisi');
-                bouton.setAttribute('aria-pressed', 'true');
-                etat.attente = bouton;
-                atelierRetour(carte, reseauPhrase(carte, 'selection', {
-                    nom: reseauNom(carte, cle)
-                }), 'info');
-                return;
-            }
-
-            if (attente === bouton) {
-                attente.classList.remove('choisi');
-                attente.setAttribute('aria-pressed', 'false');
-                etat.attente = null;
-                atelierRetour(carte, reseauPhrase(carte, 'annulation', {}), 'info');
-                return;
-            }
-
-            const cleAttente = attente.getAttribute('data-appareil');
-            attente.classList.remove('choisi');
-            attente.setAttribute('aria-pressed', 'false');
+        // La sélection au clic se retire : une seule tuile « choisi » à la fois.
+        function reseauDeselectionner(carte) {
+            const etat = carte.__reseau;
+            if (!etat || !etat.attente) return;
+            etat.attente.classList.remove('choisi');
+            etat.attente.setAttribute('aria-pressed', 'false');
             etat.attente = null;
+        }
+
+        // Une paire d'éléments : c'est ici que la liaison est jugée, que le
+        // geste vienne du clic ou du glisser-déposer. `depuisGlissement` ne
+        // change qu'une chose : la tuile signalée en rouge quand la paire est
+        // fausse — c'est le fichier qu'on tient, pas le dossier visé.
+        function reseauTenterLiaison(carte, de, vers, depuisGlissement) {
+            const etat = reseauEtat(carte);
+            const cleDe = de.getAttribute('data-appareil');
+            const cleVers = vers.getAttribute('data-appareil');
 
             let lienTrouve = null;
             etat.liens.forEach(function (lien) {
                 if (lienTrouve) return;
-                if ((lien.de === cleAttente && lien.vers === cle) ||
-                    (lien.de === cle && lien.vers === cleAttente)) {
+                if ((lien.de === cleDe && lien.vers === cleVers) ||
+                    (lien.de === cleVers && lien.vers === cleDe)) {
                     lienTrouve = lien;
                 }
             });
 
             if (!lienTrouve) {
-                atelierSignaler([bouton], 'erreur');
+                atelierSignaler([depuisGlissement ? de : vers], 'erreur');
                 atelierRetour(carte, reseauPhrase(carte, 'refus', {
-                    a: reseauNom(carte, cleAttente),
-                    b: reseauNom(carte, cle)
+                    a: reseauNom(carte, cleDe),
+                    b: reseauNom(carte, cleVers)
                 }), 'echec');
                 return;
             }
@@ -12360,6 +12375,137 @@
                     reste: etat.liens.length - etat.paires
                 }), 'succes');
             }
+        }
+
+        function reseauChoisirAppareil(bouton) {
+            const carte = bouton && bouton.closest ? bouton.closest('.atelier-carte') : null;
+            if (!carte) return;
+            const etat = reseauEtat(carte);
+            // Le clic qui suit un glissement (le relâchement du pointeur) ne
+            // doit pas sélectionner : l'élève vient de déposer un fichier, il
+            // ne veut pas le relier. Même garde que l'atelier de câblage.
+            if (Date.now() - (etat.finGlissement || 0) < 350) return;
+            if (etat.verrouille) {
+                atelierRetour(carte, reseauPhrase(carte, 'verrouille', {
+                    bouton: reseauLibelleVerifier(carte)
+                }), 'info');
+                return;
+            }
+            const cle = bouton.getAttribute('data-appareil');
+            const attente = etat.attente;
+
+            if (!attente) {
+                bouton.classList.add('choisi');
+                bouton.setAttribute('aria-pressed', 'true');
+                etat.attente = bouton;
+                atelierRetour(carte, reseauPhrase(carte, 'selection', {
+                    nom: reseauNom(carte, cle)
+                }), 'info');
+                return;
+            }
+
+            if (attente === bouton) {
+                atelierRetour(carte, reseauPhrase(carte, 'annulation', {}), 'info');
+                reseauDeselectionner(carte);
+                return;
+            }
+
+            reseauDeselectionner(carte);
+            reseauTenterLiaison(carte, attente, bouton, false);
+        }
+
+        // ── Glisser-déposer d'un atelier « liaison » (`appareils[].cible`) ──
+        //    L'élève prend un fichier à la souris ou au stylet et le dépose sur
+        //    un dossier. Le dépôt passe par reseauTenterLiaison : MÊME
+        //    vérification, mêmes phrases, même liste que le clic — le
+        //    glissement ajoute un geste, il ne crée pas un second moteur.
+        //
+        //    Au doigt, on ne glisse pas (le geste appartient au défilement de
+        //    la page) : le clic reste le chemin, comme pour les tuiles du N4.
+        //    Au clavier non plus — ce sont de vrais boutons.
+        //
+        //    Les écouteurs de déplacement sont posés sur `document`, pas sur la
+        //    tuile : le dossier visé reçoit le pointeur, et une capture de
+        //    pointeur qui échouerait laisserait sinon le dépôt sans effet. Le
+        //    `pointerId` filtre les autres pointeurs (doigts, stylets).
+        let RESEAU_GLISSE = null;   // {carte, bouton, pointerId, departX, departY, deplace}
+
+        function reseauDebutGlisser(evenement, bouton) {
+            if (!bouton || bouton.getAttribute('data-source') !== '1') return;
+            if (evenement.pointerType === 'touch') return;
+            if (evenement.pointerType === 'mouse' && evenement.button !== 0) return;
+            const carte = bouton.closest ? bouton.closest('.atelier-carte') : null;
+            if (!carte || RESEAU_GLISSE) return;
+            const etat = reseauEtat(carte);
+            if (etat.verrouille) return;
+            RESEAU_GLISSE = {
+                carte: carte,
+                bouton: bouton,
+                pointerId: evenement.pointerId,
+                departX: evenement.clientX,
+                departY: evenement.clientY,
+                deplace: false
+            };
+            document.addEventListener('pointermove', reseauPendantGlisser);
+            document.addEventListener('pointerup', reseauFinGlisser);
+            document.addEventListener('pointercancel', reseauFinGlisser);
+        }
+
+        // Dossier sous le pointeur (jamais la tuile déplacée elle-même : elle
+        // n'est pas une cible).
+        function reseauCibleSous(carte, clientX, clientY) {
+            if (typeof clientX !== 'number' || typeof clientY !== 'number') return null;
+            const sous = document.elementFromPoint(clientX, clientY);
+            const tuile = sous && sous.closest
+                ? sous.closest('.reseau-appareil[data-cible="1"]') : null;
+            return tuile && carte.contains(tuile) ? tuile : null;
+        }
+
+        function reseauSurvoler(carte, cible) {
+            const etat = carte.__reseau;
+            if (!etat || etat.survol === (cible || null)) return;
+            if (etat.survol) etat.survol.classList.remove('survol');
+            etat.survol = cible || null;
+            if (etat.survol) etat.survol.classList.add('survol');
+        }
+
+        function reseauPendantGlisser(evenement) {
+            const glisse = RESEAU_GLISSE;
+            if (!glisse || evenement.pointerId !== glisse.pointerId) return;
+            const carte = glisse.carte;
+            if (!carte.__reseau) return;
+            if (!glisse.deplace) {
+                const ecart = Math.abs(evenement.clientX - glisse.departX) +
+                              Math.abs(evenement.clientY - glisse.departY);
+                if (ecart < 8) return;   // un tremblement n'est pas un glissement
+                glisse.deplace = true;
+                glisse.bouton.classList.add('glisse');
+                // Un fichier choisi au clic perd sa sélection : on le dépose,
+                // on ne le relie pas.
+                reseauDeselectionner(carte);
+            }
+            evenement.preventDefault();
+            reseauSurvoler(carte, reseauCibleSous(carte,
+                evenement.clientX, evenement.clientY));
+        }
+
+        function reseauFinGlisser(evenement) {
+            const glisse = RESEAU_GLISSE;
+            if (!glisse || evenement.pointerId !== glisse.pointerId) return;
+            document.removeEventListener('pointermove', reseauPendantGlisser);
+            document.removeEventListener('pointerup', reseauFinGlisser);
+            document.removeEventListener('pointercancel', reseauFinGlisser);
+            RESEAU_GLISSE = null;
+            const carte = glisse.carte;
+            const bouton = glisse.bouton;
+            bouton.classList.remove('glisse');
+            const etat = carte.__reseau;
+            if (!etat) return;
+            reseauSurvoler(carte, null);
+            if (!glisse.deplace) return;   // simple clic : reseauChoisirAppareil s'en charge
+            etat.finGlissement = Date.now();
+            const cible = reseauCibleSous(carte, evenement.clientX, evenement.clientY);
+            if (cible) reseauTenterLiaison(carte, bouton, cible, true);
         }
 
         function reseauVerifier(bouton) {
