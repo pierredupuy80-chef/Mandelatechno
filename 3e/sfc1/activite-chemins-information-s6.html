@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les chemins de l'information — 3e SFC séquence 6</title>
+<style>
+  :root{
+    --bleu:#1f3864; --bleu-clair:#dbe7f6; --accent:#2e74b5; --fond:#f6f8fb;
+    --texte:#1b1f24; --gris:#5b6472; --bord:#cfd8e3; --vert:#1e7d43;
+    --vert-fond:#e6f4ea; --rouge:#a3231c; --rouge-fond:#fbe9e7;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--fond);color:var(--texte);
+    font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  header{background:var(--bleu);color:#fff;padding:1rem 1rem .9rem}
+  header .bandeau{max-width:820px;margin:0 auto}
+  header h1{margin:0;font-size:1.45rem;line-height:1.25}
+  header p{margin:.35rem 0 0;font-size:.95rem;color:#d6e2f3}
+  header .parcours{margin:.55rem 0 0;font-size:.85rem;color:#b9cdea;letter-spacing:.01em}
+  main{max-width:820px;margin:0 auto;padding:0 1rem 3rem}
+  section{background:#fff;border:1px solid var(--bord);border-radius:10px;
+    padding:1rem;margin:1rem 0}
+  h2{font-size:1.15rem;color:var(--bleu);margin:.1rem 0 .6rem}
+  h3{font-size:1rem;color:var(--bleu);margin:1.1rem 0 .4rem}
+  p{margin:.45rem 0}
+  .duree{float:right;font-size:.8rem;color:var(--gris);font-weight:600}
+  .intro{color:#2b3440}
+  textarea, input{width:100%;font:inherit;font-size:16px;
+    border:1px solid var(--bord);border-radius:8px;padding:.6rem;background:#fff;color:inherit}
+  textarea{min-height:84px;resize:vertical}
+  label{display:block;margin:.6rem 0 .25rem;font-weight:600;font-size:.95rem}
+  .question{border-top:1px solid #e7edf5;padding:.75rem 0 0;margin-top:.75rem}
+  .question:first-of-type{border-top:0;margin-top:.3rem}
+  .enonce{margin:.1rem 0 .5rem}
+  .options{display:grid;gap:.4rem}
+  .option{display:flex;gap:.5rem;align-items:flex-start;text-align:left;
+    min-height:44px;padding:.55rem .7rem;border:1px solid var(--bord);
+    border-radius:8px;background:#fff;font:inherit;color:inherit;cursor:pointer}
+  .option:hover{border-color:var(--accent)}
+  .option[aria-pressed="true"]{border-color:var(--accent);background:var(--bleu-clair)}
+  .option.juste{border-color:var(--vert);background:var(--vert-fond)}
+  .option.fausse{border-color:var(--rouge);background:var(--rouge-fond)}
+  .option .lettre{font-weight:700;color:var(--gris);min-width:1.1rem}
+  .actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.7rem}
+  button.principal{min-height:44px;padding:.6rem 1rem;border:0;border-radius:8px;
+    background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+  button.secondaire{min-height:44px;padding:.6rem 1rem;border:1px solid var(--bord);
+    border-radius:8px;background:#fff;color:inherit;font:inherit;cursor:pointer}
+  .ressource{display:flex;gap:.6rem;align-items:baseline;flex-wrap:wrap;
+    padding:.5rem .7rem;margin:.35rem 0;border-left:3px solid var(--accent);
+    background:#f2f7fd;border-radius:0 8px 8px 0}
+  .ressource .tag{font-size:.78rem;font-weight:700;color:#fff;background:var(--bleu);
+    border-radius:6px;padding:.12rem .45rem;white-space:nowrap}
+  .ressource a{color:var(--accent);font-weight:600;display:inline-flex;align-items:center;min-height:44px;padding:.2rem 0}
+  .ressource .quoi{color:var(--gris);font-size:.9rem}
+  .retour{font-weight:700;margin-top:.5rem}
+  .retour.ok{color:var(--vert)}
+  .retour.ko{color:var(--rouge)}
+  details{margin-top:.5rem}
+  summary{cursor:pointer;color:var(--accent);font-weight:600;min-height:44px;
+    display:flex;align-items:center}
+  details p{background:#f4f7fb;border-radius:8px;padding:.6rem;margin:.3rem 0 0}
+  table{border-collapse:collapse;width:100%;font-size:.95rem}
+  th,td{border:1px solid var(--bord);padding:.4rem;text-align:left}
+  th{background:var(--bleu-clair);color:var(--bleu)}
+  .ip{display:flex;gap:.25rem;align-items:center;flex-wrap:wrap}
+  .ip input{width:58px!important;min-height:44px;text-align:center;padding:.35rem!important;font-size:16px}
+  .paires{display:grid;gap:.5rem;grid-template-columns:1fr}
+  @media(min-width:640px){.paires{grid-template-columns:1fr 1fr}}
+  .paires h4{margin:.2rem 0 .4rem;font-size:.95rem;color:var(--gris)}
+  .jeton{display:block;width:100%;min-height:44px;text-align:left;padding:.55rem .7rem;
+    border:1px solid var(--bord);border-radius:8px;background:#fff;font:inherit;
+    color:inherit;cursor:pointer;margin:.3rem 0}
+  .jeton[aria-pressed="true"]{border-color:var(--accent);background:var(--bleu-clair)}
+  .jeton.fait{border-color:var(--vert);background:var(--vert-fond);opacity:.85}
+  .plan{display:grid;gap:.4rem}
+  .cps{margin-top:.8rem;font-weight:600;color:var(--bleu)}
+  /* ── N3, étape 2 : zone de dessin du réseau ─────────────────────────── */
+  .palette{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0 .2rem}
+  .palette .jeton{width:auto;margin:0;padding:.5rem .7rem;font-size:.9rem}
+  .palette .jeton[disabled]{opacity:.45;cursor:default}
+  .zone-schema{position:relative;min-height:340px;margin:.6rem 0;border:1px solid var(--bord);
+    border-radius:10px;overflow:hidden;touch-action:manipulation;background:
+      linear-gradient(#eaf0f8 1px,transparent 1px) 0 0/22px 22px,
+      linear-gradient(90deg,#eaf0f8 1px,transparent 1px) 0 0/22px 22px,
+      #fff}
+  .zone-schema:focus-within{box-shadow:0 0 0 2px var(--bleu-clair)}
+  .zone-schema .fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+  .zone-schema .fils line{stroke:var(--accent);stroke-width:3;stroke-linecap:round}
+  .zone-schema .fils line.faux{stroke:var(--rouge);stroke-dasharray:6 5}
+  .zone-schema.teste .fils line{stroke:var(--vert);stroke-dasharray:7 6;animation:flux 1.1s linear infinite}
+  @keyframes flux{to{stroke-dashoffset:-26}}
+  .appareil{position:absolute;transform:translate(-50%,-50%);z-index:2;
+    min-width:96px;max-width:150px;min-height:44px;padding:.35rem .5rem;
+    border:1px solid var(--bord);border-radius:10px;background:#fff;color:inherit;
+    font:inherit;font-size:.8rem;font-weight:600;line-height:1.15;text-align:center;
+    cursor:pointer;box-shadow:0 1px 2px rgba(31,56,100,.1)}
+  .appareil .picto{display:block;font-size:1.15rem;line-height:1.15}
+  .appareil .nom{display:block}
+  .appareil .ip-chip{display:block;margin-top:.1rem;font-size:.7rem;font-weight:600;
+    color:var(--gris);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .appareil[aria-pressed="true"]{border-color:var(--accent);background:var(--bleu-clair);
+    box-shadow:0 0 0 2px var(--accent) inset}
+  .appareil.erreur{border-color:var(--rouge);background:var(--rouge-fond)}
+  .appareil .alerte{display:block;margin-top:.1rem;font-size:.68rem;font-weight:700;color:var(--rouge)}
+  .legende{display:flex;gap:1rem;flex-wrap:wrap;margin:.2rem 0 .1rem;font-size:.8rem;color:var(--gris)}
+  .legende span{display:inline-flex;align-items:center;gap:.35rem}
+  .legende i{width:26px;height:0;border-top:3px solid var(--accent)}
+  .legende i.faux{border-top:3px dashed var(--rouge)}
+  @media(max-width:420px){.appareil{min-width:88px;max-width:126px;font-size:.74rem}}
+  /* Onglets */
+  .onglets{display:flex;gap:.4rem;overflow-x:auto;margin:1rem 0 .2rem;padding:.2rem;
+    position:sticky;top:0;background:var(--fond);z-index:5;-webkit-overflow-scrolling:touch}
+  .onglet{min-height:44px;padding:.5rem .9rem;border:1px solid var(--bord);
+    border-radius:999px;background:#fff;font:inherit;font-weight:600;
+    color:var(--bleu);cursor:pointer;white-space:nowrap}
+  .onglet[aria-selected="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+  [role="tabpanel"][hidden]{display:none}
+  footer{max-width:820px;margin:0 auto;padding:0 1rem 2rem;color:var(--gris);font-size:.85rem}
+  @media print{.onglets{display:none}[role="tabpanel"][hidden]{display:block}
+    header{background:#fff;color:#000}header p,header .parcours{color:#333}
+    section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bandeau">
+    <h1>Les chemins de l'information</h1>
+    <p>3e — SFC séquence 6 · Activité 1 · durée 3 h · T10 La circulation de l'information dans un réseau informatique</p>
+    <p class="parcours">N1 découvrir · N2 expliquer · N3 construire et configurer · N4 analyser le chemin</p>
+  </div>
+</header>
+
+<main>
+
+<section id="demarrage">
+  <h2>Situation déclenchante<span class="duree">2 min</span></h2>
+  <p>Le collège vient de recevoir une nouvelle salle informatique et tous les ordinateurs sont bien reliés au réseau.</p>
+  <p>Pourtant, certains élèves arrivent à ouvrir Pronote, à accéder à leur espace de travail ou au serveur vidéo, alors que d'autres obtiennent un message d'erreur. Parfois, Internet fonctionne mais les pages mettent beaucoup de temps à s'afficher.</p>
+  <p>Le chef d'établissement demande au professeur de technologie et ses élèves de comprendre pourquoi les informations n'arrivent pas toujours à destination.</p>
+  <label for="constats">Mes constats, mes observations (5 min)</label>
+  <textarea id="constats" placeholder="Ce que je vois dans la situation…"></textarea>
+  <label for="probleme">Mon problème à résoudre (3 min)</label>
+  <textarea id="probleme" placeholder="La question que je me pose…"></textarea>
+  <label for="idees">Mes idées pour le résoudre (5 min)</label>
+  <textarea id="idees" placeholder="Mes hypothèses…"></textarea>
+</section>
+
+<div class="onglets" role="tablist" aria-label="Les quatre niveaux de l'activité">
+  <button class="onglet" role="tab" id="onglet-n1" aria-controls="panneau-n1" aria-selected="true">N1 · Connaissance</button>
+  <button class="onglet" role="tab" id="onglet-n2" aria-controls="panneau-n2" aria-selected="false">N2 · Compréhension</button>
+  <button class="onglet" role="tab" id="onglet-n3" aria-controls="panneau-n3" aria-selected="false">N3 · Application</button>
+  <button class="onglet" role="tab" id="onglet-n4" aria-controls="panneau-n4" aria-selected="false">N4 · Maîtrise</button>
+</div>
+
+<section role="tabpanel" id="panneau-n1" aria-labelledby="onglet-n1" tabindex="0">
+  <h2>N1 — Connaissance : les ressources du cours<span class="duree">35 min avec N2</span></h2>
+  <p class="intro">Lis les fiches, regarde les deux vidéos, puis vérifie tes connaissances avec les questions ci-dessous et les quiz auto-correctifs.</p>
+
+  <h3>Fiches de connaissances</h3>
+  <p class="ressource">
+    <span class="tag">Fiche 1 · SFC1p</span>
+    <a href="https://edurl.fr/GXcP5jen" target="_blank" rel="noopener noreferrer">Le rôle et la structure d'une adresse IP, des tables de routage</a>
+  </p>
+  <p class="ressource">
+    <span class="tag">Fiche 2 · SFC1q</span>
+    <a href="https://edurl.fr/gIOgcXl7" target="_blank" rel="noopener noreferrer">Le débit et les ordres de grandeur associés</a>
+  </p>
+
+  <h3>Vidéos de cours</h3>
+  <p class="ressource">
+    <span class="tag">Vidéo 1</span>
+    <a href="https://edurl.fr/aWWQO13c" target="_blank" rel="noopener noreferrer">Le rôle et la structure d'une adresse IP, des tables de routage</a>
+  </p>
+  <p class="ressource">
+    <span class="tag">Vidéo 2</span>
+    <a href="https://edurl.fr/wh4paTKF" target="_blank" rel="noopener noreferrer">Le débit et les ordres de grandeur associés</a>
+  </p>
+
+  <h3>Quiz auto-correctifs</h3>
+  <p class="ressource">
+    <span class="tag">Quiz SFC1p</span>
+    <a href="https://edurl.fr/kA8KRUvy" target="_blank" rel="noopener noreferrer">Adresse IP et tables de routage</a>
+    <span class="quoi">5 minutes, à faire seul</span>
+  </p>
+  <p class="ressource">
+    <span class="tag">Quiz SFC1q</span>
+    <a href="https://edurl.fr/v7rvRP5L" target="_blank" rel="noopener noreferrer">Le débit et ses ordres de grandeur</a>
+    <span class="quoi">5 minutes, à faire seul</span>
+  </p>
+
+  <h3>Questions de connaissance</h3>
+
+  <div class="question" data-quiz="n1a">
+    <p class="enonce"><strong>N1a.</strong> Comment appelle-t-on le numéro qui identifie de façon unique l'ordinateur de Léa sur le réseau ?</p>
+    <div class="options">
+      <button class="option" data-bonne="0"><span class="lettre">a</span><span>Son mot de passe</span></button>
+      <button class="option" data-bonne="1"><span class="lettre">b</span><span>Son adresse IP</span></button>
+      <button class="option" data-bonne="0"><span class="lettre">c</span><span>Son nom d'utilisateur</span></button>
+      <button class="option" data-bonne="0"><span class="lettre">d</span><span>Sa clé Wi-Fi</span></button>
+    </div>
+    <div class="actions"><button class="principal" data-verifier>Vérifier ma réponse</button></div>
+    <p class="retour" role="status" aria-live="polite"></p>
+    <details><summary>Voir l'explication</summary><p>L'adresse IP est le numéro d'identification unique d'un appareil sur un réseau. Le mot de passe protège un compte, la clé Wi-Fi protège l'accès au réseau sans fil : aucun des deux n'identifie l'appareil.</p></details>
+  </div>
+
+  <div class="question" data-quiz="n1b">
+    <p class="enonce"><strong>N1b.</strong> Quelle structure utilise un routeur pour savoir vers quel prochain routeur envoyer une information ?</p>
+    <div class="options">
+      <button class="option" data-bonne="1"><span class="lettre">a</span><span>Une table de routage</span></button>
+      <button class="option" data-bonne="0"><span class="lettre">b</span><span>Un tableur</span></button>
+      <button class="option" data-bonne="0"><span class="lettre">c</span><span>Un antivirus</span></button>
+      <button class="option" data-bonne="0"><span class="lettre">d</span><span>Un moteur de recherche</span></button>
+    </div>
+    <div class="actions"><button class="principal" data-verifier>Vérifier ma réponse</button></div>
+    <p class="retour" role="status" aria-live="polite"></p>
+    <details><summary>Voir l'explication</summary><p>La table de routage associe à chaque destination un prochain saut. C'est elle qui permet au paquet d'avancer, routeur après routeur, jusqu'à la destination.</p></details>
+  </div>
+
+  <div class="question" data-quiz="n1c">
+    <p class="enonce"><strong>N1c.</strong> Parmi ces unités, lesquelles servent à exprimer un débit ?</p>
+    <div class="options">
+      <button class="option" data-bonne="1"><span class="lettre">a</span><span>bps</span></button>
+      <button class="option" data-bonne="0"><span class="lettre">b</span><span>Mo</span></button>
+      <button class="option" data-bonne="1"><span class="lettre">c</span><span>Mbps</span></button>
+      <button class="option" data-bonne="1"><span class="lettre">d</span><span>Gb/s</span></button>
+    </div>
+    <div class="actions"><button class="principal" data-verifier>Vérifier mes réponses</button></div>
+    <p class="retour" role="status" aria-live="polite"></p>
+    <details><summary>Voir l'explication</summary><p>Un débit est une quantité de données par unité de temps : bps, Mbps et Gb/s en sont. Le Mo (mégaoctet) mesure un volume de données, pas une vitesse de transmission.</p></details>
+  </div>
+
+  <div class="question" data-quiz="n1d">
+    <p class="enonce"><strong>N1d.</strong> Associe chaque terme à sa définition.</p>
+    <div class="paires">
+      <div>
+        <h4>Termes</h4>
+        <button class="jeton" data-terme="ip">Adresse IP</button>
+        <button class="jeton" data-terme="privee">Adresse IP privée</button>
+        <button class="jeton" data-terme="table">Table de routage</button>
+        <button class="jeton" data-terme="debit">Débit</button>
+      </div>
+      <div>
+        <h4>Définitions</h4>
+        <button class="jeton" data-def="table">Ce qui donne, pour chaque destination, le prochain saut</button>
+        <button class="jeton" data-def="debit">La quantité de données transmise par seconde</button>
+        <button class="jeton" data-def="ip">Le numéro qui identifie un appareil sur un réseau</button>
+        <button class="jeton" data-def="privee">L'adresse d'un appareil à l'intérieur d'un réseau local</button>
+      </div>
+    </div>
+    <div class="actions"><button class="secondaire" data-recommencer-paire>Recommencer</button></div>
+    <p class="retour" role="status" aria-live="polite"></p>
+    <details><summary>Voir l'explication</summary><p>L'adresse IP identifie, l'adresse privée situe dans le réseau local, la table de routage choisit le prochain saut, le débit donne la vitesse.</p></details>
+  </div>
+</section>
+
+<section role="tabpanel" id="panneau-n2" aria-labelledby="onglet-n2" tabindex="0" hidden>
+  <h2>N2 — Compréhension : expliquer le routage</h2>
+  <p class="intro">Chaque question n'affiche que la vidéo dont elle a besoin.</p>
+
+  <h3>N2a — À quoi sert une table de routage ?</h3>
+  <p class="ressource">
+    <span class="tag">Vidéo 1 · pour N2a</span>
+    <a href="https://edurl.fr/aWWQO13c" target="_blank" rel="noopener noreferrer">Le rôle et la structure d'une adresse IP, des tables de routage</a>
+  </p>
+  <label for="n2a">Explique avec tes mots à quoi sert une table de routage pour un routeur.</label>
+  <textarea id="n2a" placeholder="Une table de routage sert à…"></textarea>
+
+  <h3>N2b — Pourquoi une vidéo met-elle du temps à se charger ?</h3>
+  <p class="ressource">
+    <span class="tag">Vidéo 2 · pour N2b</span>
+    <a href="https://edurl.fr/wh4paTKF" target="_blank" rel="noopener noreferrer">Le débit et les ordres de grandeur associés</a>
+  </p>
+  <label for="n2b">Explique pourquoi une vidéo peut mettre du temps à se charger si le débit d'une connexion est faible.</label>
+  <textarea id="n2b" placeholder="Si le débit est faible…"></textarea>
+
+  <h3>N2c — Adresse privée et adresse publique</h3>
+  <label for="n2c">Explique la différence entre l'adresse IP privée du PC de Léa (192.168.1.25) et l'adresse IP publique du serveur vidéo (203.0.113.10).</label>
+  <textarea id="n2c" placeholder="L'adresse 192.168.1.25 est… L'adresse 203.0.113.10 est…"></textarea>
+</section>
+
+<section role="tabpanel" id="panneau-n3" aria-labelledby="onglet-n3" tabindex="0" hidden>
+  <h2>N3 — Application : construire, configurer, tester le réseau</h2>
+  <p class="intro">C'est le travail que faisait le logiciel Filius, refait ici dans la page : même architecture, mêmes adresses, mêmes passerelles, même test de communication.</p>
+
+  <h3>Étape 1 — L'outil</h3>
+  <p>Un réseau virtuel sert à créer, configurer et tester des réseaux locaux et étendus. Ici, l'outil est cette page.</p>
+
+  <h3>Étape 2 — Construire l'architecture</h3>
+  <p class="enonce">Trace le schéma du réseau dans la zone de dessin. Ajoute les cinq appareils, place-les, puis relie-les : touche un appareil, puis un autre, pour tendre un fil. Leur adresse IP s'affichera sur le schéma à l'étape 3.</p>
+  <!-- Zone de dessin native (SVG + clics, sans glisser-déposer) : aucune
+       bibliothèque testée ne couvre dessin + adressage IP + détection d'erreurs
+       en mode tactile et hors ligne ; la page reste autonome, sans dépendance. -->
+  <div class="palette" id="palette" aria-label="Appareils à ajouter au schéma"></div>
+  <p class="quoi" id="palette-aide">Touche un appareil pour l'ajouter au schéma ; touche-le ensuite et touche une place vide pour le déplacer.</p>
+  <div class="zone-schema" id="cablage" aria-label="Zone de dessin du réseau"></div>
+  <p class="legende"><span><i></i>fil tendu</span><span><i class="faux"></i>fil à revoir</span></p>
+  <div class="actions">
+    <button class="principal" id="cablage-verifier">Vérifier le réseau</button>
+    <button class="secondaire" id="cablage-recommencer">Recommencer</button>
+  </div>
+  <p class="retour" id="cablage-retour" role="status" aria-live="polite"></p>
+  <p class="retour" id="schema-ip-etat" role="status" aria-live="polite"></p>
+  <details><summary>Voir l'explication</summary><p>Tout le réseau local passe par le commutateur, et le routeur est la seule porte vers les autres réseaux. Un poste branché ailleurs qu'au commutateur ne voit pas les autres.</p></details>
+  <p class="ressource">
+    <span class="tag">Vidéo Filius · étape 2</span>
+    <a href="https://urlz.fr/nqHU" target="_blank" rel="noopener noreferrer">Créer l'architecture d'un réseau</a>
+  </p>
+
+  <h3>Étape 3 — Configurer les adresses IP</h3>
+  <p class="enonce">Le réseau du collège est 192.168.1.0. Complète le dernier nombre de chaque appareil : toutes ces adresses doivent être différentes et appartenir à ce réseau.</p>
+  <table>
+    <thead><tr><th>Appareil</th><th>Adresse IP</th></tr></thead>
+    <tbody>
+      <tr><td>💻 Poste 1 (salle de technologie)</td><td class="ip">192.168.1.<input type="text" inputmode="numeric" maxlength="3" data-ip="poste1" aria-label="dernier nombre de l'adresse du poste 1"></td></tr>
+      <tr><td>🖥️ Poste 2 (salle multimédia)</td><td class="ip">192.168.1.<input type="text" inputmode="numeric" maxlength="3" data-ip="poste2" aria-label="dernier nombre de l'adresse du poste 2"></td></tr>
+      <tr><td>🗄️ Serveur de fichiers</td><td class="ip">192.168.1.<input type="text" inputmode="numeric" maxlength="3" data-ip="serveur" aria-label="dernier nombre de l'adresse du serveur"></td></tr>
+      <tr><td>📶 Routeur (la box du collège)</td><td class="ip">192.168.1.<input type="text" inputmode="numeric" maxlength="3" data-ip="routeur" aria-label="dernier nombre de l'adresse du routeur"></td></tr>
+    </tbody>
+  </table>
+  <p class="ressource">
+    <span class="tag">Vidéo Filius · étape 3</span>
+    <a href="https://urlz.fr/nqJy" target="_blank" rel="noopener noreferrer">Configurer des adresses IP</a>
+  </p>
+
+  <h3>Étape 4 — Configurer les passerelles</h3>
+  <p class="enonce">La passerelle est l'adresse du routeur par laquelle un poste sort de son réseau. Écris-la pour les deux postes.</p>
+  <table>
+    <thead><tr><th>Appareil</th><th>Passerelle</th></tr></thead>
+    <tbody>
+      <tr><td>💻 Poste 1</td><td class="ip">192.168.1.<input type="text" inputmode="numeric" maxlength="3" data-gw="poste1" aria-label="dernier nombre de la passerelle du poste 1"></td></tr>
+      <tr><td>🖥️ Poste 2</td><td class="ip">192.168.1.<input type="text" inputmode="numeric" maxlength="3" data-gw="poste2" aria-label="dernier nombre de la passerelle du poste 2"></td></tr>
+    </tbody>
+  </table>
+  <div class="actions"><button class="principal" id="config-verifier">Vérifier la configuration</button></div>
+  <p class="retour" id="config-retour" role="status" aria-live="polite"></p>
+  <details><summary>Voir l'explication</summary><p>Chaque poste doit avoir une adresse unique dans le réseau 192.168.1.0, et la passerelle 192.168.1.1 : c'est l'adresse du routeur, la seule porte vers les autres réseaux. Sans elle, les paquets destinés à Internet se perdent.</p></details>
+  <p class="ressource">
+    <span class="tag">Vidéo Filius · étape 4</span>
+    <a href="https://urlz.fr/nqJB" target="_blank" rel="noopener noreferrer">Configurer les passerelles sur le réseau</a>
+  </p>
+
+  <h3>Étape 5 — Tester la communication</h3>
+  <p class="enonce">Retiens les trois actions qui prouvent que le réseau est correctement configuré. Les autres sont inutiles, ou aggravent le problème.</p>
+  <div class="plan" id="plan"></div>
+  <div class="actions">
+    <button class="principal" id="plan-verifier">Vérifier mes actions</button>
+    <button class="secondaire" id="plan-recommencer">Recommencer</button>
+  </div>
+  <p class="retour" id="plan-retour" role="status" aria-live="polite"></p>
+  <details><summary>Voir l'explication</summary><p>Un test de réseau se fait du plus proche au plus loin : un poste voisin, puis le serveur du collège, puis un site Internet. La comparaison avec une salle qui fonctionne désigne la valeur fausse sans rien démonter.</p></details>
+  <p class="ressource">
+    <span class="tag">Vidéo Filius · étape 5</span>
+    <a href="https://urlz.fr/nqJQ" target="_blank" rel="noopener noreferrer">Tester la configuration du réseau</a>
+  </p>
+</section>
+
+<section role="tabpanel" id="panneau-n4" aria-labelledby="onglet-n4" tabindex="0" hidden>
+  <h2>N4 — Maîtrise : pourquoi ce chemin ?</h2>
+  <p class="intro">Le réseau fonctionne. Reste à comprendre ce que fait vraiment le routeur : dans quel réseau tombe une adresse, par où passe un fichier, comment le chemin change avec le trafic ou une panne, et comment lire une table de routage.</p>
+  <p class="ressource">
+    <span class="tag">Simulation · N4a à N4d</span>
+    <a href="https://edurl.fr/FDewHUNM" target="_blank" rel="noopener noreferrer">Réseau virtuel : onglets Trajet &amp; routage, Débit, Trafic</a>
+  </p>
+  <p class="intro">Convention : dans une table de routage, le prochain saut est le voisin vers qui envoyer l'information. Quand la destination est directement reliée au routeur, on écrit « livraison directe ».</p>
+
+  <label for="n4a"><strong>N4a.</strong> Réseau du collège → 192.168.1.___ ; serveur vidéo → 203.0.113.___ ; serveur Pronote → 198.51.100.___. Indique à quel réseau appartient chaque adresse, ou barre-la si elle est impossible : 192.168.1.42 · 203.0.113.7 · 198.51.100.12 · 192.168.1.300 · 203.0.114.10 · 10.0.0.5</label>
+  <textarea id="n4a" placeholder="192.168.1.42 → …&#10;203.0.113.7 → …&#10;198.51.100.12 → …&#10;192.168.1.300 → …&#10;203.0.114.10 → …&#10;10.0.0.5 → …"></textarea>
+
+  <label for="n4b"><strong>N4b.</strong> Un nouvel ordinateur reçoit l'adresse 192.168.1.10. Léa (192.168.1.25) veut lui envoyer un fichier. En observant l'onglet, explique si l'information devra ou non passer par la Box et le FAI, et pourquoi.</label>
+  <textarea id="n4b" placeholder="Oui / non, parce que…"></textarea>
+
+  <label for="n4c"><strong>N4c.</strong> Dans l'onglet « Trafic », trois chemins relient la source au serveur : A (2 sauts), B (3 sauts), C (4 sauts). Fais varier le volume de trafic, puis active la panne du routeur R1. Le chemin le plus court est-il toujours choisi ? Pourquoi C passe-t-il devant B à trafic élevé ? Que fait la panne de R1 ?</label>
+  <textarea id="n4c" placeholder="Trafic faible : … · moyen : … · élevé : …&#10;Le chemin le plus court…&#10;À trafic élevé…&#10;Après la panne de R1…"></textarea>
+
+  <label for="n4d"><strong>N4d.</strong> Relève les voisins directs de chaque routeur en suivant les trois chemins, puis retrouve de quel routeur (R1 à R6) il s'agit pour les trois tables mystères de la simulation. Justifie.</label>
+  <textarea id="n4d" placeholder="Table 1 → … Justification : …&#10;Table 2 → …&#10;Table 3 → …"></textarea>
+</section>
+
+<p class="cps">➤ Je développe mes compétences CPS : Atteindre ses buts — Maîtrise de soi</p>
+
+</main>
+
+<footer>
+  <p>Fiches de connaissances et quiz : académie de Bordeaux. 5 minutes de quiz par fiche. Aucune donnée personnelle : les réponses restent dans la page, rien n'est enregistré ni envoyé.</p>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* Identifiant de publication sur le site Mandelatechno. Le suffixe -s6
+     distingue cette page du module 4 homonyme, qui déclare déjà l'identifiant
+     « 3e/sfc1/activite-chemins-information.html ». */
+  var ACTIVITE_PUBLICATION = "3e/sfc1/activite-chemins-information-s6.html";
+
+  /* ── Onglets ─────────────────────────────────────────────────────────── */
+  var onglets = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  function ouvrirOnglet(onglet){
+    onglets.forEach(function(o){
+      var panneau = document.getElementById(o.getAttribute("aria-controls"));
+      var actif = o === onglet;
+      o.setAttribute("aria-selected", actif ? "true" : "false");
+      o.setAttribute("tabindex", actif ? "0" : "-1");
+      if(panneau){ panneau.hidden = !actif; }
+    });
+  }
+  onglets.forEach(function(onglet, index){
+    onglet.addEventListener("click", function(){ ouvrirOnglet(onglet); });
+    onglet.addEventListener("keydown", function(evenement){
+      var suivant = null;
+      if(evenement.key === "ArrowRight"){ suivant = onglets[(index + 1) % onglets.length]; }
+      if(evenement.key === "ArrowLeft"){ suivant = onglets[(index - 1 + onglets.length) % onglets.length]; }
+      if(suivant){ evenement.preventDefault(); ouvrirOnglet(suivant); suivant.focus(); }
+    });
+  });
+
+  /* ── Quiz à choix unique ou multiple ─────────────────────────────────── */
+  function verifierQuiz(bloc){
+    var options = Array.prototype.slice.call(bloc.querySelectorAll(".option"));
+    var retour = bloc.querySelector(".retour");
+    var choix = options.filter(function(o){ return o.getAttribute("aria-pressed") === "true"; });
+    options.forEach(function(o){ o.classList.remove("juste","fausse"); });
+    if(!choix.length){ retour.textContent = "Choisis au moins une proposition."; retour.className="retour ko"; return; }
+    var attendues = options.filter(function(o){ return o.dataset.bonne === "1"; });
+    var juste = choix.length === attendues.length && choix.every(function(o){ return o.dataset.bonne === "1"; });
+    // On ne montre que la proposition de l'élève : la bonne réponse n'est jamais désignée.
+    choix.forEach(function(o){ o.classList.add(o.dataset.bonne === "1" ? "juste" : "fausse"); });
+    if(juste){ retour.textContent = "C'est exact."; retour.className="retour ok"; }
+    else { retour.textContent = "Ce n'est pas encore ça : relis la question, puis essaie une autre proposition."; retour.className="retour ko"; }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-quiz]"), function(bloc){
+    var options = Array.prototype.slice.call(bloc.querySelectorAll(".option"));
+    var nbBonnes = options.filter(function(o){ return o.dataset.bonne === "1"; }).length;
+    options.forEach(function(option){
+      option.addEventListener("click", function(){
+        // Une seule bonne réponse : le choix est exclusif. Plusieurs : on peut en cocher plusieurs.
+        if(nbBonnes === 1 && option.getAttribute("aria-pressed") !== "true"){
+          options.forEach(function(o){ o.setAttribute("aria-pressed","false"); });
+        }
+        option.setAttribute("aria-pressed", option.getAttribute("aria-pressed") === "true" ? "false" : "true");
+        options.forEach(function(o){ o.classList.remove("juste","fausse"); });
+        bloc.querySelector(".retour").textContent = "";
+      });
+    });
+    var bouton = bloc.querySelector("[data-verifier]");
+    if(bouton){ bouton.addEventListener("click", function(){ verifierQuiz(bloc); }); }
+  });
+
+  /* ── Association terme / définition ─────────────────────────────────── */
+  var association = document.querySelector('[data-quiz="n1d"]');
+  if(association){
+    var termes = Array.prototype.slice.call(association.querySelectorAll("[data-terme]"));
+    var defs = Array.prototype.slice.call(association.querySelectorAll("[data-def]"));
+    var retour = association.querySelector(".retour");
+    var selection = null;
+    var restants = termes.length;
+
+    termes.forEach(function(t){
+      t.addEventListener("click", function(){
+        if(t.classList.contains("fait")) return;
+        termes.forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+        t.setAttribute("aria-pressed","true");
+        selection = t;
+      });
+    });
+    defs.forEach(function(d){
+      d.addEventListener("click", function(){
+        if(d.classList.contains("fait")) return;
+        if(!selection){ retour.textContent = "Choisis d'abord un terme à gauche."; retour.className="retour ko"; return; }
+        termes.forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+        var bon = selection.dataset.terme === d.dataset.def;
+        if(bon){
+          selection.classList.add("fait"); d.classList.add("fait");
+          selection.disabled = true; d.disabled = true;
+          restants -= 1;
+          retour.textContent = restants === 0 ? "Les quatre paires sont formées." : "Bien vu, une paire de plus.";
+          retour.className = "retour ok";
+        } else {
+          d.classList.add("fausse");
+          setTimeout(function(){ d.classList.remove("fausse"); }, 900);
+          retour.textContent = "Ce n'est pas cette définition : essaie une autre.";
+          retour.className = "retour ko";
+        }
+        selection = null;
+      });
+    });
+    var recommencer = association.querySelector("[data-recommencer-paire]");
+    if(recommencer){
+      recommencer.addEventListener("click", function(){
+        termes.concat(defs).forEach(function(x){
+          x.classList.remove("fait","fausse");
+          x.disabled = false;
+          x.setAttribute("aria-pressed","false");
+        });
+        restants = termes.length; selection = null;
+        retour.textContent = ""; retour.className = "retour";
+      });
+    }
+  }
+
+  /* ── N3, étape 2 : zone de dessin du réseau ──────────────────────────── */
+  /* Interaction au toucher, sans glisser-déposer : on touche un appareil
+     puis un autre pour tendre un fil, un appareil puis une place vide pour
+     le déplacer. Le schéma porte les adresses IP saisies aux étapes 3 et 4
+     et signale les erreurs de configuration. */
+  var appareils = {
+    poste1:      {nom:"Poste 1", icone:"💻"},
+    poste2:      {nom:"Poste 2", icone:"🖥️"},
+    serveur:     {nom:"Serveur", icone:"🗄️"},
+    commutateur: {nom:"Commutateur", icone:"🔀"},
+    routeur:     {nom:"Routeur", icone:"📶"}
+  };
+  var ordreAppareils = ["poste1","poste2","serveur","commutateur","routeur"];
+  var clesIp = ["poste1","poste2","serveur","routeur"];
+  var liensAttendus = [
+    ["poste1","commutateur"], ["poste2","commutateur"],
+    ["serveur","commutateur"], ["commutateur","routeur"]
+  ];
+  var emplacements = [[25,16],[75,16],[25,50],[75,50],[50,84]];
+  var zoneSchema = document.getElementById("cablage");
+  var palette = document.getElementById("palette");
+  var retourCablage = document.getElementById("cablage-retour");
+  var etatIp = document.getElementById("schema-ip-etat");
+  var svgFils = null;
+  var place = {};
+  var boutonsAppareils = {};
+  var liensFaits = [];
+  var choisi = null;
+  var cablageOk = false, configOk = false, planOk = false;
+
+  function clePaire(a,b){ return [a,b].sort().join("|"); }
+  function lienAttendu(paire){
+    return liensAttendus.some(function(lien){ return clePaire(lien[0], lien[1]) === paire; });
+  }
+  function positionLibre(){
+    for(var i = 0; i < emplacements.length; i++){
+      var pris = Object.keys(place).some(function(cle){
+        return place[cle].x === emplacements[i][0] && place[cle].y === emplacements[i][1];
+      });
+      if(!pris){ return emplacements[i]; }
+    }
+    return emplacements[emplacements.length - 1];
+  }
+  function creerSvg(){
+    zoneSchema.insertAdjacentHTML("afterbegin", '<svg class="fils" aria-hidden="true"></svg>');
+    svgFils = zoneSchema.querySelector("svg.fils");
+  }
+  function dessinerFils(){
+    if(!zoneSchema || !svgFils){ return; }
+    var rect = zoneSchema.getBoundingClientRect();
+    svgFils.setAttribute("viewBox", "0 0 " + Math.max(1, Math.round(rect.width)) + " " + Math.max(1, Math.round(rect.height)));
+    var markup = "";
+    if(rect.width >= 1 && rect.height >= 1){
+      liensFaits.forEach(function(paire){
+        var extremites = paire.split("|");
+        var a = place[extremites[0]], b = place[extremites[1]];
+        if(!a || !b){ return; }
+        markup += '<line x1="' + Math.round(a.x / 100 * rect.width) + '" y1="' + Math.round(a.y / 100 * rect.height) +
+                  '" x2="' + Math.round(b.x / 100 * rect.width) + '" y2="' + Math.round(b.y / 100 * rect.height) +
+                  '" class="' + (lienAttendu(paire) ? "fil" : "fil faux") + '"></line>';
+      });
+    }
+    svgFils.innerHTML = markup;
+  }
+
+  function rafraichirPalette(){
+    if(!palette){ return; }
+    Array.prototype.forEach.call(palette.children, function(bouton){
+      bouton.disabled = !!place[bouton.getAttribute("data-ajouter")];
+    });
+  }
+
+  function majEtatSchema(){
+    if(!zoneSchema){ return; }
+    zoneSchema.classList.toggle("teste", cablageOk && configOk && planOk);
+  }
+
+  function lirePasserelle(cle){
+    var champ = document.querySelector('[data-gw="' + cle + '"]');
+    return champ ? champ.value.trim() : "";
+  }
+
+  /* Adresses saisies et erreurs, relues à chaque frappe : le schéma est la
+     vue d'ensemble du réseau, pas seulement le dessin des fils. */
+  function analyseIp(){
+    var valeurs = {}, pass = {}, vus = {}, erreurs = {};
+    clesIp.forEach(function(cle){
+      var champ = document.querySelector('[data-ip="' + cle + '"]');
+      var brut = champ ? champ.value.trim() : "";
+      valeurs[cle] = /^\d{1,3}$/.test(brut) ? parseInt(brut, 10) : null;
+    });
+    ["poste1","poste2"].forEach(function(cle){
+      var brut = lirePasserelle(cle);
+      pass[cle] = /^\d{1,3}$/.test(brut) ? parseInt(brut, 10) : null;
+    });
+    clesIp.forEach(function(cle){
+      var valeur = valeurs[cle];
+      if(valeur === null){ return; }
+      if(valeur < 1 || valeur > 254){ erreurs[cle] = "hors plage"; return; }
+      if(vus[valeur] !== undefined){
+        erreurs[cle] = "doublon";
+        if(!erreurs[vus[valeur]]){ erreurs[vus[valeur]] = "doublon"; }
+      } else { vus[valeur] = cle; }
+    });
+    if(valeurs.routeur !== null && valeurs.routeur !== 1){ erreurs.routeur = "routeur ≠ .1"; }
+    ["poste1","poste2"].forEach(function(cle){
+      if(pass[cle] !== null && pass[cle] !== 1 && !erreurs[cle]){ erreurs[cle] = "passerelle ≠ .1"; }
+    });
+    return {valeurs:valeurs, pass:pass, erreurs:erreurs};
+  }
+
+  function majEtiquettesIp(){
+    var analyse = analyseIp();
+    var completes = clesIp.every(function(cle){ return analyse.valeurs[cle] !== null; }) &&
+                    analyse.pass.poste1 !== null && analyse.pass.poste2 !== null;
+    Object.keys(boutonsAppareils).forEach(function(cle){
+      var bouton = boutonsAppareils[cle];
+      var puce = bouton.querySelector(".ip-chip");
+      var alerte = bouton.querySelector(".alerte");
+      var valeur = analyse.valeurs[cle];
+      if(cle === "commutateur"){ puce.textContent = "sans IP"; }
+      else { puce.textContent = valeur === null ? "IP ?" : "192.168.1." + valeur; }
+      var message = analyse.erreurs[cle] || "";
+      bouton.classList.toggle("erreur", !!message);
+      alerte.textContent = message ? "⚠ " + message : "";
+      if(message){ bouton.setAttribute("title", message); } else { bouton.removeAttribute("title"); }
+    });
+    var liste = clesIp.filter(function(cle){ return analyse.erreurs[cle]; }).map(function(cle){
+      return appareils[cle].nom + " : " + analyse.erreurs[cle];
+    });
+    if(liste.length){
+      etatIp.textContent = "Adressage à corriger — " + liste.join(" ; ") + ".";
+      etatIp.className = "retour ko";
+    } else if(completes){
+      etatIp.textContent = "Adressage cohérent : le schéma affiche les bonnes adresses.";
+      etatIp.className = "retour ok";
+    } else {
+      etatIp.textContent = "";
+      etatIp.className = "retour";
+    }
+    majEtatSchema();
+  }
+
+  function rendreAppareils(){
+    Object.keys(boutonsAppareils).forEach(function(cle){
+      if(!place[cle]){
+        boutonsAppareils[cle].parentNode.removeChild(boutonsAppareils[cle]);
+        delete boutonsAppareils[cle];
+      }
+    });
+    ordreAppareils.forEach(function(cle){
+      if(!place[cle]){ return; }
+      var bouton = boutonsAppareils[cle];
+      if(!bouton){
+        bouton = document.createElement("button");
+        bouton.type = "button";
+        bouton.className = "appareil";
+        bouton.setAttribute("data-cle", cle);
+        bouton.innerHTML = '<span class="picto" aria-hidden="true">' + appareils[cle].icone + '</span>' +
+                           '<span class="nom">' + appareils[cle].nom + '</span>' +
+                           '<span class="ip-chip"></span><span class="alerte"></span>';
+        bouton.addEventListener("click", function(evenement){
+          evenement.stopPropagation();
+          toucherAppareil(cle);
+        });
+        zoneSchema.appendChild(bouton);
+        boutonsAppareils[cle] = bouton;
+      }
+      bouton.style.left = place[cle].x + "%";
+      bouton.style.top = place[cle].y + "%";
+      bouton.setAttribute("aria-pressed", choisi === cle ? "true" : "false");
+    });
+    rafraichirPalette();
+    dessinerFils();
+    majEtiquettesIp();
+  }
+
+  function ajouterAppareil(cle){
+    if(place[cle]){ return; }
+    var position = positionLibre();
+    place[cle] = {x:position[0], y:position[1]};
+    choisi = null;
+    retourCablage.textContent = "";
+    retourCablage.className = "retour";
+    rendreAppareils();
+  }
+
+  function toucherAppareil(cle){
+    if(choisi === null){
+      choisi = cle;
+      rendreAppareils();
+      retourCablage.textContent = "Touche maintenant un autre appareil pour tendre un fil, ou une place vide pour déplacer celui-ci.";
+      retourCablage.className = "retour";
+      return;
+    }
+    if(choisi === cle){
+      choisi = null;
+      rendreAppareils();
+      retourCablage.textContent = "";
+      retourCablage.className = "retour";
+      return;
+    }
+    var paire = clePaire(choisi, cle);
+    var rang = liensFaits.indexOf(paire);
+    var nomA = appareils[choisi].nom, nomB = appareils[cle].nom;
+    if(rang === -1){
+      liensFaits.push(paire);
+      retourCablage.textContent = "Fil tendu entre " + nomA + " et " + nomB + ".";
+    } else {
+      liensFaits.splice(rang, 1);
+      retourCablage.textContent = "Fil retiré entre " + nomA + " et " + nomB + ".";
+    }
+    retourCablage.className = "retour";
+    cablageOk = false;
+    choisi = null;
+    rendreAppareils();
+  }
+
+  function verifierCablage(){
+    if(Object.keys(place).length < ordreAppareils.length){
+      retourCablage.textContent = "Place d'abord les cinq appareils dans la zone de dessin.";
+      retourCablage.className = "retour ko";
+      cablageOk = false;
+      majEtatSchema();
+      return;
+    }
+    var corrects = 0, faux = 0;
+    liensFaits.forEach(function(paire){
+      if(lienAttendu(paire)){ corrects += 1; } else { faux += 1; }
+    });
+    var manquants = liensAttendus.filter(function(lien){
+      return liensFaits.indexOf(clePaire(lien[0], lien[1])) === -1;
+    }).length;
+    if(!faux && !manquants){
+      retourCablage.textContent = "Le schéma est complet : chaque appareil passe par le commutateur, et le routeur est la seule sortie.";
+      retourCablage.className = "retour ok";
+      cablageOk = true;
+    } else {
+      retourCablage.textContent = corrects + " fil(s) juste(s), " + faux + " fil(s) à revoir, " + manquants + " liaison(s) encore à tendre.";
+      retourCablage.className = "retour ko";
+      cablageOk = false;
+    }
+    dessinerFils();
+    majEtatSchema();
+  }
+
+  function recommencerSchema(){
+    place = {}; boutonsAppareils = {}; liensFaits = []; choisi = null;
+    cablageOk = false; configOk = false; planOk = false;
+    while(zoneSchema.firstChild){ zoneSchema.removeChild(zoneSchema.firstChild); }
+    creerSvg();
+    retourCablage.textContent = ""; retourCablage.className = "retour";
+    etatIp.textContent = ""; etatIp.className = "retour";
+    rendreAppareils();
+    majEtatSchema();
+  }
+
+  if(zoneSchema && palette){
+    creerSvg();
+    ordreAppareils.forEach(function(cle){
+      var bouton = document.createElement("button");
+      bouton.type = "button";
+      bouton.className = "jeton";
+      bouton.setAttribute("data-ajouter", cle);
+      bouton.textContent = appareils[cle].icone + " " + appareils[cle].nom;
+      bouton.addEventListener("click", function(){ ajouterAppareil(cle); });
+      palette.appendChild(bouton);
+    });
+    zoneSchema.addEventListener("click", function(evenement){
+      if(evenement.target !== zoneSchema){ return; }
+      if(choisi === null){
+        if(Object.keys(place).length){
+          retourCablage.textContent = "Touche d'abord un appareil pour le déplacer ou le relier.";
+          retourCablage.className = "retour ko";
+        }
+        return;
+      }
+      var rect = zoneSchema.getBoundingClientRect();
+      var bouton = boutonsAppareils[choisi];
+      var margeX = (bouton ? bouton.offsetWidth : 100) / 2 + 6;
+      var margeY = (bouton ? bouton.offsetHeight : 60) / 2 + 6;
+      var x = Math.max(margeX, Math.min(rect.width - margeX, evenement.clientX - rect.left));
+      var y = Math.max(margeY, Math.min(rect.height - margeY, evenement.clientY - rect.top));
+      place[choisi] = {x:x / rect.width * 100, y:y / rect.height * 100};
+      choisi = null;
+      retourCablage.textContent = "";
+      retourCablage.className = "retour";
+      rendreAppareils();
+    });
+    document.getElementById("cablage-verifier").addEventListener("click", verifierCablage);
+    document.getElementById("cablage-recommencer").addEventListener("click", recommencerSchema);
+    window.addEventListener("resize", dessinerFils);
+    window.addEventListener("beforeprint", dessinerFils);
+    onglets.forEach(function(onglet){
+      onglet.addEventListener("click", function(){ setTimeout(dessinerFils, 0); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-ip], [data-gw]"), function(champ){
+      champ.addEventListener("input", function(){
+        configOk = false;
+        majEtiquettesIp();
+      });
+    });
+    rendreAppareils();
+  }
+
+  /* ── N3, étapes 3 et 4 : adresses et passerelles ─────────────────────── */
+  function verifierConfiguration(){
+    var retour = document.getElementById("config-retour");
+    var champs = Array.prototype.slice.call(document.querySelectorAll("[data-ip], [data-gw]"));
+    var vides = champs.filter(function(c){ return !/^\d{1,3}$/.test(c.value.trim()); });
+    if(vides.length){ retour.textContent = "Complète les huit cases : un nombre de 1 à 254 dans chacune."; retour.className = "retour ko"; configOk = false; majEtiquettesIp(); return; }
+
+    var adresses = ["poste1","poste2","serveur","routeur"].map(function(cle){
+      return parseInt(document.querySelector('[data-ip="' + cle + '"]').value, 10);
+    });
+    var pass = ["poste1","poste2"].map(function(cle){
+      return parseInt(document.querySelector('[data-gw="' + cle + '"]').value, 10);
+    });
+    var uniques = adresses.every(function(a){ return a >= 1 && a <= 254; });
+    var differentes = new Set(adresses).size === adresses.length;
+    var routeurUn = adresses[3] === 1;
+    var passerellesOk = pass.every(function(p){ return p === 1; });
+
+    if(uniques && differentes && routeurUn && passerellesOk){
+      retour.textContent = "Configuration correcte : chaque appareil a sa propre adresse dans 192.168.1.0, et la passerelle des postes est bien l'adresse du routeur (192.168.1.1).";
+      retour.className = "retour ok";
+      configOk = true;
+    } else {
+      var causes = [];
+      if(!uniques) causes.push("une adresse sort de la plage 1 à 254");
+      if(!differentes) causes.push("deux appareils portent la même adresse");
+      if(!routeurUn) causes.push("le routeur doit être le premier appareil du réseau (192.168.1.1)");
+      if(!passerellesOk) causes.push("la passerelle des postes doit être l'adresse du routeur (192.168.1.1)");
+      retour.textContent = "Pas encore : " + causes.join(" ; ") + ".";
+      retour.className = "retour ko";
+      configOk = false;
+    }
+    majEtiquettesIp();
+  }
+  var configBouton = document.getElementById("config-verifier");
+  if(configBouton){ configBouton.addEventListener("click", verifierConfiguration); }
+
+  /* ── N3, étape 5 : plan de test ──────────────────────────────────────── */
+  var actions = [
+    {texte:"Envoyer un paquet d'un poste vers un autre poste de la salle", bonne:true},
+    {texte:"Débrancher le routeur pour voir si Internet revient", bonne:false},
+    {texte:"Changer les adresses IP des six postes au hasard", bonne:false},
+    {texte:"Envoyer un paquet d'un poste vers un site sur Internet", bonne:true},
+    {texte:"Réinstaller le navigateur des postes", bonne:false},
+    {texte:"Éteindre puis rallumer le commutateur sans rien vérifier", bonne:false},
+    {texte:"Comparer la passerelle des postes avec celle d'une salle qui fonctionne", bonne:true},
+    {texte:"Modifier la table de routage du routeur sans savoir où aller", bonne:false},
+    {texte:"Remplacer le câble du serveur de fichiers", bonne:false}
+  ];
+  var zonePlan = document.getElementById("plan");
+  var retenues = [];
+  if(zonePlan){
+    actions.forEach(function(action, index){
+      var bouton = document.createElement("button");
+      bouton.type = "button";
+      bouton.className = "jeton";
+      bouton.setAttribute("aria-pressed","false");
+      bouton.textContent = action.texte;
+      bouton.addEventListener("click", function(){
+        var rang = retenues.indexOf(index);
+        if(rang === -1){
+          if(retenues.length === 3){ document.getElementById("plan-retour").textContent = "Trois actions au maximum : décoche une action pour en choisir une autre."; document.getElementById("plan-retour").className = "retour ko"; return; }
+          retenues.push(index);
+        } else { retenues.splice(rang,1); }
+        bouton.setAttribute("aria-pressed", retenues.indexOf(index) === -1 ? "false" : "true");
+      });
+      zonePlan.appendChild(bouton);
+    });
+  }
+  function verifierPlan(){
+    var retour = document.getElementById("plan-retour");
+    if(retenues.length !== 3){ retour.textContent = "Retiens exactement trois actions."; retour.className = "retour ko"; planOk = false; majEtatSchema(); return; }
+    var bons = retenues.filter(function(i){ return actions[i].bonne; });
+    var mauvais = retenues.filter(function(i){ return !actions[i].bonne; });
+    var boutons = Array.prototype.slice.call(zonePlan.children);
+    if(bons.length === 3){
+      retour.textContent = "Les trois actions sont justes : un poste voisin, un site Internet, et la comparaison avec une salle qui fonctionne.";
+      if(!(cablageOk && configOk)){
+        retour.textContent += " Termine d'abord le schéma du réseau et l'adressage : le test se fait sur un réseau construit et configuré.";
+      }
+      retour.className = "retour ok";
+      planOk = true;
+    } else {
+      mauvais.forEach(function(i){ boutons[i].classList.add("fausse"); });
+      retour.textContent = "Ce plan ne prouve pas encore que le réseau fonctionne : retire les actions inutiles ou aggravantes.";
+      retour.className = "retour ko";
+      planOk = false;
+    }
+    majEtatSchema();
+  }
+  var planBouton = document.getElementById("plan-verifier");
+  if(planBouton){ planBouton.addEventListener("click", verifierPlan); }
+  var planReset = document.getElementById("plan-recommencer");
+  if(planReset){
+    planReset.addEventListener("click", function(){
+      retenues = [];
+      Array.prototype.forEach.call(zonePlan.children, function(b){ b.setAttribute("aria-pressed","false"); b.classList.remove("fausse"); });
+      var retour = document.getElementById("plan-retour");
+      retour.textContent = ""; retour.className = "retour";
+      planOk = false;
+      majEtatSchema();
+    });
+  }
+})();
+</script>
+<a href="https://pierredupuy80-chef.github.io/Mandelatechno" class="retour-accueil" style="position:fixed;left:14px;bottom:14px;z-index:9999;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:9px 16px;border-radius:999px;background:#1f4e79;color:#fff;text-decoration:none;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:.92rem;font-weight:700;line-height:1;box-shadow:0 2px 10px rgba(0,0,0,.28);border:2px solid #fff;" aria-label="Retour à l'accueil du site">← Retour à l’accueil</a>
+</body>
+</html>
