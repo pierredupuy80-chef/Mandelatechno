@@ -283,6 +283,63 @@
             margin-left: var(--espacement-xs);
         }
 
+        /* ── Bandes de couleur d'un onglet de quiz (mode « score seul ») ──
+           Barème demandé par le professeur : 100 % vert, plus de 75 % vert
+           clair, 50 à 75 % jaune, 25 à 50 % orange, moins de 25 % rouge. La
+           couleur ne porte jamais seule l'information : le pourcentage est
+           écrit dans l'onglet (::after) et répété dans son aria-label.
+           Ces règles sont déclarées INVARIANTES dans mode_sombre.py : leurs
+           couples fond/texte sont contrastés en clair comme en sombre (5,5:1
+           au minimum), la feuille sombre n'a donc rien à y traduire. Le
+           préfixe `.navigation-onglets` leur donne la spécificité nécessaire
+           pour l'emporter sur les règles, claire et sombre, de l'onglet actif
+           ou validé. */
+        .navigation-onglets .bouton-onglet.bande-vert,
+        .navigation-onglets .bouton-onglet.bande-vert-clair,
+        .navigation-onglets .bouton-onglet.bande-jaune,
+        .navigation-onglets .bouton-onglet.bande-orange,
+        .navigation-onglets .bouton-onglet.bande-rouge {
+            font-weight: 700;
+        }
+        .navigation-onglets .bouton-onglet.bande-vert {
+            background-color: #047857;
+            border-color: #047857;
+            color: #ffffff;
+        }
+        .navigation-onglets .bouton-onglet.bande-vert-clair {
+            background-color: #a7f3d0;
+            border-color: #34d399;
+            color: #064e3b;
+        }
+        .navigation-onglets .bouton-onglet.bande-jaune {
+            background-color: #fbbf24;
+            border-color: #d97706;
+            color: #422006;
+        }
+        .navigation-onglets .bouton-onglet.bande-orange {
+            background-color: #fb923c;
+            border-color: #c2410c;
+            color: #431407;
+        }
+        .navigation-onglets .bouton-onglet.bande-rouge {
+            background-color: #f87171;
+            border-color: #b91c1c;
+            color: #450a0a;
+        }
+        .navigation-onglets .bouton-onglet[data-score]::after {
+            content: attr(data-score) " %";
+            margin-left: var(--espacement-xs);
+            font-weight: 700;
+        }
+        .navigation-onglets .bouton-onglet.bande-vert.actif,
+        .navigation-onglets .bouton-onglet.bande-vert-clair.actif,
+        .navigation-onglets .bouton-onglet.bande-jaune.actif,
+        .navigation-onglets .bouton-onglet.bande-orange.actif,
+        .navigation-onglets .bouton-onglet.bande-rouge.actif {
+            outline: 3px solid var(--couleur-primaire);
+            outline-offset: 2px;
+        }
+
         /* ============================================
            CONTENU DES ONGLETS
            ============================================ */
@@ -5792,15 +5849,16 @@
         :where(html[data-theme="sombre"]) .bouton-onglet.valide,:where(html[data-theme="sombre"]) .bouton-action.succes{background-color:var(--couleur-succes-fond)}
         :where(html[data-theme="sombre"]) .carte-contenu,:where(html[data-theme="sombre"]) .atelier-question,:where(html[data-theme="sombre"]) .env-catalogue li,:where(html[data-theme="sombre"]) .glossaire-entree{background:#1c2534;border:1px solid #2b3a52}
         :where(html[data-theme="sombre"]) .bouton-action:disabled{background-color:#4a5872}
-        :where(html[data-theme="sombre"]) .question-quiz{background-color:#16202e}
+        :where(html[data-theme="sombre"]) .question-quiz,:where(html[data-theme="sombre"]) .chaine-glossaire .element-chaine.revele{background-color:#16202e}
         :where(html[data-theme="sombre"]) .option-reponse{background-color:#1c2534;border:2px solid #2b3a52}
         :where(html[data-theme="sombre"]) .option-reponse:hover,:where(html[data-theme="sombre"]) .objet-explorable:hover,:where(html[data-theme="sombre"]) .choix-contrainte[aria-pressed="true"],:where(html[data-theme="sombre"]) .etape-piece[aria-pressed="true"],:where(html[data-theme="sombre"]) .etape-slot.cible,:where(html[data-theme="sombre"]) .tuile-contrainte.tuile-glissee,:where(html[data-theme="sombre"]) .contraintes-recap,:where(html[data-theme="sombre"]) .puzzle-piece[aria-pressed="true"],:where(html[data-theme="sombre"]) .puzzle-slot.cible{background-color:#1a2740}
         :where(html[data-theme="sombre"]) .option-reponse.selectionnee,:where(html[data-theme="sombre"]) .modele-valeurs tbody tr:nth-child(6n + 1){background-color:#1c2c4a}
         :where(html[data-theme="sombre"]) .option-reponse.correcte,:where(html[data-theme="sombre"]) .feedback-reponse.correct,:where(html[data-theme="sombre"]) .objet-explorable.explore,:where(html[data-theme="sombre"]) .modele-valeurs tbody tr:nth-child(6n + 2){background-color:#17452f}
         :where(html[data-theme="sombre"]) .option-reponse.incorrecte,:where(html[data-theme="sombre"]) .feedback-reponse.incorrect{background-color:#3a1e20}
         :where(html[data-theme="sombre"]) .chaine-interactive,:where(html[data-theme="sombre"]) .chaine-etoile{background-color:#111a27}
-        :where(html[data-theme="sombre"]) .element-chaine,:where(html[data-theme="sombre"]) .info-element,:where(html[data-theme="sombre"]) .etape-conception,:where(html[data-theme="sombre"]) .cablage-bilan,:where(html[data-theme="sombre"]) .point-cle{background-color:#1c2534}
+        :where(html[data-theme="sombre"]) .element-chaine,:where(html[data-theme="sombre"]) .info-element,:where(html[data-theme="sombre"]) .chaine-glossaire .element-chaine:hover,:where(html[data-theme="sombre"]) .etape-conception,:where(html[data-theme="sombre"]) .cablage-bilan,:where(html[data-theme="sombre"]) .point-cle{background-color:#1c2534}
         :where(html[data-theme="sombre"]) .element-chaine.revele{background-color:var(--couleur-secondaire-fond)}
+        :where(html[data-theme="sombre"]) .chaine-glossaire .element-chaine .info-element{border-top:1px solid #2b3a52}
         :where(html[data-theme="sombre"]) .ce-lien[data-type="information"],:where(html[data-theme="sombre"]) .fil-reseau:focus .fil-trait,:where(html[data-theme="sombre"]) .schema-cable .schema-trait,:where(html[data-theme="sombre"]) .schema-cable.survol .schema-trait,:where(html[data-theme="sombre"]) .schema-cable.survol-focus .schema-trait{stroke:#9ecbfd}
         :where(html[data-theme="sombre"]) .ce-lien[data-type="commande"]{stroke:#fcd34d}
         :where(html[data-theme="sombre"]) .ce-lien[data-type="energie"]{stroke:#86efac}
@@ -6393,13 +6451,13 @@
                             <div class="options-reponse" role="radiogroup">
                                 
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="a" data-ost-id="n1-quiz-q1-opta">
-                                    <span>À garder la même mise en page partout, sans être modifié</span>
+                                    <span>À garder la même mise en page partout</span>
                                 </div>
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="b" data-ost-id="n1-quiz-q1-optb">
                                     <span>À être modifié facilement par plusieurs personnes</span>
                                 </div>
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="c" data-ost-id="n1-quiz-q1-optc">
-                                    <span>À enregistrer un son ou une vidéo</span>
+                                    <span>À enregistrer un son ou une vidéo, puis à les relire</span>
                                 </div>
                             </div>
                             <div class="feedback-reponse" role="alert"></div>
@@ -6427,13 +6485,13 @@
                             <div class="options-reponse" role="radiogroup">
                                 
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="a" data-ost-id="n1-quiz-q3-opta">
-                                    <span>Un logiciel de dessin</span>
+                                    <span>Un logiciel de dessin et de retouche photo</span>
                                 </div>
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="b" data-ost-id="n1-quiz-q3-optb">
-                                    <span>Un espace de stockage en ligne accessible via internet</span>
+                                    <span>Un espace de stockage en ligne</span>
                                 </div>
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="c" data-ost-id="n1-quiz-q3-optc">
-                                    <span>Un réseau social</span>
+                                    <span>Un réseau social pour discuter avec ses amis</span>
                                 </div>
                             </div>
                             <div class="feedback-reponse" role="alert"></div>
@@ -6444,13 +6502,13 @@
                             <div class="options-reponse" role="radiogroup">
                                 
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="a" data-ost-id="n1-quiz-q4-opta">
-                                    <span>Pour remplir le disque dur</span>
+                                    <span>Pour libérer de la place sur le disque dur</span>
                                 </div>
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="b" data-ost-id="n1-quiz-q4-optb">
-                                    <span>Parce que l'ordinateur peut tomber en panne ou être perdu</span>
+                                    <span>Parce qu'il peut tomber en panne</span>
                                 </div>
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="c" data-ost-id="n1-quiz-q4-optc">
-                                    <span>Pour ralentir l'ordinateur</span>
+                                    <span>Pour accélérer le démarrage de l'ordinateur</span>
                                 </div>
                             </div>
                             <div class="feedback-reponse" role="alert"></div>
@@ -6461,13 +6519,13 @@
                             <div class="options-reponse" role="radiogroup">
                                 
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="a" data-ost-id="n1-quiz-q5-opta">
-                                    <span>Le prix du fichier</span>
+                                    <span>Le prix à payer pour télécharger le fichier partagé</span>
                                 </div>
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="b" data-ost-id="n1-quiz-q5-optb">
-                                    <span>La permission de lire, modifier ou supprimer un fichier</span>
+                                    <span>Le droit de lire, modifier ou supprimer</span>
                                 </div>
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="c" data-ost-id="n1-quiz-q5-optc">
-                                    <span>La taille du fichier</span>
+                                    <span>La taille maximale du fichier que l'on partage</span>
                                 </div>
                             </div>
                             <div class="feedback-reponse" role="alert"></div>
@@ -6495,13 +6553,13 @@
                             <div class="options-reponse" role="radiogroup">
                                 
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="a" data-ost-id="n1-quiz-q7-opta">
-                                    <span>Une information qui permet d'identifier une personne</span>
+                                    <span>Une information qui identifie quelqu'un</span>
                                 </div>
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="b" data-ost-id="n1-quiz-q7-optb">
-                                    <span>Un fichier système de l'ordinateur</span>
+                                    <span>Un fichier système de l'ordinateur, caché</span>
                                 </div>
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="c" data-ost-id="n1-quiz-q7-optc">
-                                    <span>Un programme installé</span>
+                                    <span>Un programme installé par le professeur</span>
                                 </div>
                             </div>
                             <div class="feedback-reponse" role="alert"></div>
@@ -6512,13 +6570,13 @@
                             <div class="options-reponse" role="radiogroup">
                                 
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="a" data-ost-id="n1-quiz-q8-opta">
-                                    <span>Un antivirus</span>
+                                    <span>Un antivirus qui bloque les fichiers dangereux</span>
                                 </div>
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="b" data-ost-id="n1-quiz-q8-optb">
-                                    <span>Une technique pour voler des informations en se faisant passer pour un site de confiance</span>
+                                    <span>Une technique pour voler des informations</span>
                                 </div>
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="c" data-ost-id="n1-quiz-q8-optc">
-                                    <span>Un type de connexion wifi</span>
+                                    <span>Un type de connexion wifi sécurisée</span>
                                 </div>
                             </div>
                             <div class="feedback-reponse" role="alert"></div>
@@ -6529,13 +6587,13 @@
                             <div class="options-reponse" role="radiogroup">
                                 
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="a" data-ost-id="n1-quiz-q9-opta">
-                                    <span>Répondre par une insulte</span>
+                                    <span>Répondre par une insulte pour se défendre</span>
                                 </div>
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="b" data-ost-id="n1-quiz-q9-optb">
-                                    <span>Le supprimer et ne rien dire</span>
+                                    <span>Le supprimer et ne rien dire à personne</span>
                                 </div>
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="c" data-ost-id="n1-quiz-q9-optc">
-                                    <span>Le signaler, en parler à un adulte, conserver les preuves</span>
+                                    <span>Le signaler et en parler à un adulte</span>
                                 </div>
                             </div>
                             <div class="feedback-reponse" role="alert"></div>
@@ -6991,7 +7049,7 @@
                                     <span>Pour que l'ordinateur démarre plus vite</span>
                                 </div>
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="b" data-ost-id="n2-quiz-q2-optb">
-                                    <span>Pour classer par thème et retrouver chaque fichier avec un chemin clair</span>
+                                    <span>Pour classer et retrouver chaque fichier</span>
                                 </div>
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="c" data-ost-id="n2-quiz-q2-optc">
                                     <span>Pour compresser les fichiers et gagner de la place</span>
@@ -7008,7 +7066,7 @@
                                     <span>Le .pdf est toujours plus léger</span>
                                 </div>
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="b" data-ost-id="n2-quiz-q3-optb">
-                                    <span>Le .pdf garde la même mise en page partout et ne se modifie pas à la lecture</span>
+                                    <span>Le .pdf garde sa mise en page partout</span>
                                 </div>
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="c" data-ost-id="n2-quiz-q3-optc">
                                     <span>Le .odt ne peut pas être ouvert par un professeur</span>
@@ -7042,7 +7100,7 @@
                                     <span>Le fichier devient un fichier son</span>
                                 </div>
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="b" data-ost-id="n2-quiz-q5-optb">
-                                    <span>Le fichier reste une image, mais plus rien ne sait l'ouvrir correctement</span>
+                                    <span>Le fichier reste une image, illisible</span>
                                 </div>
                                 <div class="option-reponse" role="radio" aria-checked="false" tabindex="0" data-value="c" data-ost-id="n2-quiz-q5-optc">
                                     <span>Le fichier se compresse automatiquement</span>
@@ -7671,7 +7729,15 @@
         // Onglets libres : tous les onglets sont accessibles dès le chargement,
         // sans le panneau de correction du mode développement. Déclaré par
         // `metadata.ongletsLibres` ; personnaliser.py remplace la valeur.
-        const ONGLETS_LIBRES = false;
+        const ONGLETS_LIBRES = true;
+
+        // Quiz « score seul » : le questionnaire ne donne AUCUN retour par
+        // question — ni vert, ni rouge, ni verdict, ni explication. L'élève ne
+        // voit que son score, et l'onglet du quiz prend la couleur de ce score
+        // (cinq bandes : 100 %, plus de 75 %, 50 à 75 %, 25 à 50 %, moins de
+        // 25 %). Déclaré par `metadata.quizScoreSeul` ; personnaliser.py
+        // remplace la valeur.
+        const QUIZ_SCORE_SEUL = true;
 
         // ============================================
         // GESTION DES ONGLETS
@@ -7902,6 +7968,22 @@
 
                 if (valeurReponse === bonneReponse) {
                     score++;
+                }
+
+                // Mode « score seul » : la page ne dit JAMAIS, question par
+                // question, si la réponse est bonne. Aucune proposition n'est
+                // coloriée (ni verte, ni rouge), aucun verdict n'est écrit,
+                // aucune explication n'est créée : l'élève ne voit que son
+                // score à la fin de la validation.
+                if (QUIZ_SCORE_SEUL) {
+                    if (feedback) {
+                        feedback.innerHTML = '';
+                        feedback.className = 'feedback-reponse';
+                    }
+                    return;
+                }
+
+                if (valeurReponse === bonneReponse) {
                     optionChoisie.classList.add('correcte');
                     feedback.innerHTML = construireFeedback(question, '\u2705 Correct ! Bien jou\u00e9.');
                     feedback.className = 'feedback-reponse visible correct';
@@ -7928,6 +8010,17 @@
             
             resultatDiv.style.display = 'block';
             
+            if (QUIZ_SCORE_SEUL) {
+                // Score seul : un score, rien d'autre. On n'écrit ni les
+                // réponses fausses, ni un conseil de correction.
+                messageResultat.innerHTML = `<strong>📊 Score : ${score} / ${questions.length}</strong>`;
+                messageResultat.style.color = '';
+                colorerOngletScore(niveau, score, questions.length);
+                // Onglets libres : la suite est accessible de toute façon.
+                boutonSuite.classList.remove('cache');
+                return;
+            }
+            
             if (score === questions.length) {
                 messageResultat.innerHTML = `<strong>🎉 Parfait !</strong> Vous avez obtenu ${score}/${questions.length}. Vous maîtrisez ce niveau !`;
                 messageResultat.style.color = 'var(--couleur-succes)';
@@ -7937,6 +8030,75 @@
                 messageResultat.style.color = 'var(--couleur-alerte)';
                 boutonSuite.classList.add('cache');
             }
+        }
+
+        // ============================================
+        // BANDES DE COULEUR DES ONGLETS (quiz « score seul »)
+        // ============================================
+
+        // Barème demandé par le professeur : 100 % vert, plus de 75 % vert
+        // clair, 50 à 75 % jaune, 25 à 50 % orange, moins de 25 % rouge.
+        // `minimum` est le seuil bas de chaque bande (bornes basses incluses :
+        // 75 % est donc jaune, 50 % jaune, 25 % orange).
+        const BANDES_SCORE = [
+            { minimum: 100, classe: 'bande-vert' },
+            { minimum: 76, classe: 'bande-vert-clair' },
+            { minimum: 50, classe: 'bande-jaune' },
+            { minimum: 25, classe: 'bande-orange' },
+            { minimum: 0, classe: 'bande-rouge' }
+        ];
+
+        function bandeDeScore(pourcentage) {
+            return BANDES_SCORE.find(bande => pourcentage >= bande.minimum) ||
+                   BANDES_SCORE[BANDES_SCORE.length - 1];
+        }
+
+        // Colore l'onglet d'un quiz selon le score et y écrit le pourcentage.
+        // La couleur ne porte jamais seule l'information : `data-score`
+        // alimente l'affichage « N % » (::after) et l'aria-label de l'onglet.
+        function colorerOngletScore(niveau, score, total) {
+            const bouton = document.querySelector(
+                `.navigation-onglets [data-niveau="${niveau}-quiz"]`);
+            if (!bouton || !total) return;
+            const pourcentage = Math.round((score / total) * 100);
+            BANDES_SCORE.forEach(bande => bouton.classList.remove(bande.classe));
+            bouton.classList.add(bandeDeScore(pourcentage).classe);
+            bouton.setAttribute('data-score', String(pourcentage));
+            if (!bouton.getAttribute('data-libelle')) {
+                bouton.setAttribute('data-libelle', String(bouton.textContent).trim());
+            }
+            bouton.setAttribute('aria-label',
+                `${bouton.getAttribute('data-libelle')} — ${pourcentage} % de réussite`);
+        }
+
+        // Relit le score d'un quiz terminé à partir de ses réponses cochées.
+        // Sert à remettre la couleur de l'onglet après l'import d'une
+        // progression, sans jamais réafficher de verdict (mode « score seul »).
+        function scoreQuizDepuisLEtat(niveau) {
+            const formulaire = document.getElementById(`quiz-${niveau}`);
+            if (!formulaire) return null;
+            const questions = formulaire.querySelectorAll('.question-quiz');
+            let score = 0;
+            questions.forEach((question, index) => {
+                const choisie = question.querySelector('.option-reponse.selectionnee');
+                if (choisie && choisie.getAttribute('data-value') ===
+                    bonnesReponses[niveau][`q${index + 1}`]) {
+                    score++;
+                }
+            });
+            return { score: score, total: questions.length };
+        }
+
+        // Efface les bandes de score : « Recommencer l'activité » et l'import
+        // d'une progression remettent les onglets à neuf avant de les recolorer.
+        function effacerBandesOnglets() {
+            document.querySelectorAll('.navigation-onglets .bouton-onglet').forEach(bouton => {
+                BANDES_SCORE.forEach(bande => bouton.classList.remove(bande.classe));
+                bouton.removeAttribute('data-score');
+                if (bouton.getAttribute('data-libelle')) {
+                    bouton.removeAttribute('aria-label');
+                }
+            });
         }
 
         // ============================================
@@ -11074,8 +11236,12 @@
                 n4ReinitialiserDimensionnement();
                 
                 // Réinitialiser les boutons
+                effacerBandesOnglets();
                 document.querySelectorAll('.bouton-onglet').forEach((bouton, index) => {
-                    if (index === 0) {
+                    if (index === 0 || ONGLETS_LIBRES) {
+                        // Onglets libres : « Recommencer » ne doit pas refermer
+                        // la navigation, qui resterait sinon verrouillée jusqu'au
+                        // prochain rechargement.
                         bouton.classList.remove('verrouille', 'valide');
                         bouton.disabled = false;
                     } else {
@@ -17396,7 +17562,9 @@
         }
 
         document.querySelectorAll('.bouton-onglet').forEach(function (bouton, index) {
-            if (index === 0) {
+            if (index === 0 || ONGLETS_LIBRES) {
+                // Onglets libres : l'import d'une progression ne referme pas la
+                // navigation.
                 bouton.classList.remove('verrouille', 'valide');
                 bouton.disabled = false;
             } else {
@@ -17405,6 +17573,7 @@
                 bouton.disabled = true;
             }
         });
+        effacerBandesOnglets();
         document.querySelectorAll('[id^="resultat-quiz-"]').forEach(function (div) {
             div.style.display = 'none';
         });
@@ -17460,6 +17629,18 @@
                         option.setAttribute('aria-checked', 'true');
                     }
                 }
+                // Mode « score seul » : un fichier de progression exporté avant
+                // la règle (ou par une autre activité) peut contenir des
+                // verdicts et des explications. On ne les rejoue JAMAIS : seule
+                // la réponse cochée revient, puis le score est recalculé.
+                if (QUIZ_SCORE_SEUL) {
+                    var feedbackSeul = question.querySelector('.feedback-reponse');
+                    if (feedbackSeul) {
+                        feedbackSeul.innerHTML = '';
+                        feedbackSeul.className = 'feedback-reponse';
+                    }
+                    return;
+                }
                 if (etatQuestion.correcte) {
                     var bonne = question.querySelector(
                         '.option-reponse[data-value="' + etatQuestion.correcte + '"]');
@@ -17485,7 +17666,17 @@
             var message = document.getElementById('message-resultat-' + niveau);
             var boutonSuite = document.getElementById('bouton-suite-' + niveau);
             if (resultatDiv) resultatDiv.style.display = bloc.resultatVisible ? 'block' : 'none';
-            if (message && bloc.message) {
+            if (QUIZ_SCORE_SEUL && bloc.resultatVisible) {
+                // Le score se recalcule depuis les réponses restaurées : le
+                // message et la couleur de l'onglet repartent de là.
+                var mesure = scoreQuizDepuisLEtat(niveau);
+                if (mesure && message) {
+                    message.innerHTML = '<strong>📊 Score : ' + mesure.score +
+                        ' / ' + mesure.total + '</strong>';
+                    message.style.color = '';
+                }
+                if (mesure) colorerOngletScore(niveau, mesure.score, mesure.total);
+            } else if (message && bloc.message) {
                 message.innerHTML = bloc.message.html;
                 message.style.color = bloc.message.couleur || '';
             }
@@ -18048,6 +18239,19 @@
         var e = donnees.etat || {};
         reinitialiserComplet();
         restaurerNiveaux(e.niveaux);
+        if (ONGLETS_LIBRES) {
+            // Onglets libres : la progression restaurée ne doit pas laisser des
+            // onglets fermés (reinitialiserComplet les a refermés).
+            document.querySelectorAll('.navigation-onglets .bouton-onglet')
+                .forEach(function (bouton) {
+                    bouton.classList.remove('verrouille');
+                    bouton.disabled = false;
+                    var niveau = bouton.getAttribute('data-niveau');
+                    if (niveau && niveauxDebloques.indexOf(niveau) === -1) {
+                        niveauxDebloques.push(niveau);
+                    }
+                });
+        }
         restaurerQuiz(e.quiz || {});
         restaurerChaine(e.chaine);
         restaurerAteliers(e.ateliers);
