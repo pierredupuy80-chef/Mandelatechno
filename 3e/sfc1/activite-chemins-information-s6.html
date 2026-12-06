@@ -78,10 +78,15 @@
   .plan{display:grid;gap:.4rem}
   .cps{margin-top:.8rem;font-weight:600;color:var(--bleu)}
   /* ── N3, étape 1 : zone de dessin du réseau ─────────────────────────── */
-  .palette{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0 .2rem}
-  .palette .jeton{width:auto;margin:0;padding:.5rem .7rem;font-size:.9rem}
-  .palette .jeton[disabled]{opacity:.45;cursor:default}
-  .zone-schema{position:relative;min-height:340px;margin:.6rem 0;border:1px solid var(--bord);
+  .reserve{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;gap:.35rem;
+    align-items:center;flex-wrap:wrap;padding:.35rem .5rem;border-bottom:1px solid var(--bord);
+    background:#f4f8fd;border-radius:9px 9px 0 0}
+  .reserve .titre{flex:0 0 auto;font-size:.72rem;font-weight:700;letter-spacing:.05em;
+    text-transform:uppercase;color:var(--gris)}
+  .reserve .jeton{flex:0 0 auto;width:auto;margin:0;padding:.45rem .65rem;font-size:.88rem;
+    min-height:44px;display:inline-flex;align-items:center;gap:.3rem;cursor:grab;touch-action:none}
+  .reserve .jeton[disabled]{opacity:.4;cursor:default;touch-action:auto}
+  .zone-schema{position:relative;min-height:440px;margin:.6rem 0;border:1px solid var(--bord);
     border-radius:10px;overflow:hidden;touch-action:manipulation;background:
       linear-gradient(#eaf0f8 1px,transparent 1px) 0 0/22px 22px,
       linear-gradient(90deg,#eaf0f8 1px,transparent 1px) 0 0/22px 22px,
@@ -96,7 +101,14 @@
     min-width:96px;max-width:150px;min-height:44px;padding:.35rem .5rem;
     border:1px solid var(--bord);border-radius:10px;background:#fff;color:inherit;
     font:inherit;font-size:.8rem;font-weight:600;line-height:1.15;text-align:center;
-    cursor:pointer;box-shadow:0 1px 2px rgba(31,56,100,.1)}
+    cursor:grab;touch-action:none;box-shadow:0 1px 2px rgba(31,56,100,.1)}
+  .appareil.saisi{opacity:.45;outline:2px dashed var(--accent)}
+  /* Le composant saisi suit le curseur : un fantôme plein, posé sous le doigt
+     ou sous la souris, décalé d'aucun pixel pour que le dépôt soit prévisible. */
+  .fantome{position:fixed;z-index:9999;transform:translate(-50%,-50%);pointer-events:none;
+    display:inline-flex;align-items:center;gap:.35rem;min-height:44px;padding:.45rem .65rem;
+    border:2px solid var(--accent);border-radius:10px;background:#fff;color:var(--bleu);
+    font:inherit;font-size:.9rem;font-weight:700;box-shadow:0 8px 18px rgba(31,56,100,.28)}
   .appareil .picto{display:block;font-size:1.15rem;line-height:1.15}
   .appareil .nom{display:block}
   .appareil .ip-chip{display:block;margin-top:.1rem;font-size:.7rem;font-weight:600;
@@ -110,6 +122,12 @@
   .legende i{width:26px;height:0;border-top:3px solid var(--accent)}
   .legende i.faux{border-top:3px dashed var(--rouge)}
   @media(max-width:420px){.appareil{min-width:88px;max-width:126px;font-size:.74rem}}
+  @media(max-width:520px){
+    .zone-schema{min-height:480px}
+    .reserve{gap:.25rem;padding:.3rem .4rem}
+    .reserve .titre{font-size:.66rem;letter-spacing:.02em}
+    .reserve .jeton{font-size:.8rem;padding:.3rem .4rem;gap:.25rem}
+  }
   /* ── N4 : renvoi vers l'activité « réseau virtuel » ─────────────────── */
   .appel{border:2px solid var(--accent);border-radius:10px;background:#eef5fd;
     padding:.8rem .9rem;margin:1rem 0 0}
@@ -281,13 +299,16 @@
   <p class="intro">C'est le travail que faisait le logiciel Filius, refait ici dans la page : même architecture, mêmes adresses, mêmes passerelles, même test de communication.</p>
 
   <h3>Étape 1 — Construire l'architecture</h3>
-  <p class="enonce">Trace le schéma du réseau dans la zone de dessin. Ajoute les cinq appareils, place-les, puis relie-les : touche un appareil, puis un autre, pour tendre un fil. Leur adresse IP s'affichera sur le schéma à l'étape 2.</p>
-  <!-- Zone de dessin native (SVG + clics, sans glisser-déposer) : aucune
-       bibliothèque testée ne couvre dessin + adressage IP + détection d'erreurs
-       en mode tactile et hors ligne ; la page reste autonome, sans dépendance. -->
-  <div class="palette" id="palette" aria-label="Appareils à ajouter au schéma"></div>
-  <p class="quoi" id="palette-aide">Touche un appareil pour l'ajouter au schéma ; touche-le ensuite et touche une place vide pour le déplacer.</p>
-  <div class="zone-schema" id="cablage" aria-label="Zone de dessin du réseau"></div>
+  <p class="enonce">Glisse les cinq appareils de la réserve dans la zone de dessin, puis relie-les : touche un appareil, puis un autre, pour tendre un fil.</p>
+  <!-- Zone de dessin native (SVG + Pointer Events, sans bibliothèque) : la
+       réserve est dans la zone, le composant saisi suit le curseur, et la page
+       reste autonome, jouable hors ligne et au doigt. -->
+  <div class="zone-schema" id="cablage" aria-label="Zone de dessin du réseau">
+    <div class="reserve" id="palette" role="group" aria-label="Réserve des cinq appareils à placer">
+      <span class="titre">Réserve</span>
+    </div>
+  </div>
+  <p class="quoi" id="palette-aide">Touche un appareil de la réserve pour le poser sans le glisser ; saisis-le ensuite pour le déplacer.</p>
   <p class="legende"><span><i></i>fil tendu</span><span><i class="faux"></i>fil à revoir</span></p>
   <div class="actions">
     <button class="principal" id="cablage-verifier">Vérifier le réseau</button>
@@ -502,7 +523,7 @@
     ["poste1","commutateur"], ["poste2","commutateur"],
     ["serveur","commutateur"], ["commutateur","routeur"]
   ];
-  var emplacements = [[25,16],[75,16],[25,50],[75,50],[50,84]];
+  var emplacements = [[25,34],[75,34],[25,56],[75,56],[50,80]];
   var zoneSchema = document.getElementById("cablage");
   var palette = document.getElementById("palette");
   var retourCablage = document.getElementById("cablage-retour");
@@ -551,7 +572,7 @@
 
   function rafraichirPalette(){
     if(!palette){ return; }
-    Array.prototype.forEach.call(palette.children, function(bouton){
+    Array.prototype.forEach.call(palette.querySelectorAll("[data-ajouter]"), function(bouton){
       bouton.disabled = !!place[bouton.getAttribute("data-ajouter")];
     });
   }
@@ -627,6 +648,117 @@
     majEtatSchema();
   }
 
+  /* ── Glisser-déposer du composant ────────────────────────────────────── */
+  /* Dès l'appui, un fantôme du composant se pose sur le curseur : l'élève
+     voit ce qu'il déplace. Le dépôt place l'appareil là où on le lâche ; un
+     appui sans déplacement reste un simple toucher (relier, sélectionner). */
+  var glisse = null;
+  var dernierDepot = {cle:null, quand:0};
+  var deposeA = 0;
+
+  function deplacerFantome(x, y){
+    if(!glisse || !glisse.fantome){ return; }
+    glisse.fantome.style.left = x + "px";
+    glisse.fantome.style.top = y + "px";
+  }
+
+  function retirerFantome(){
+    if(glisse && glisse.fantome && glisse.fantome.parentNode){
+      glisse.fantome.parentNode.removeChild(glisse.fantome);
+    }
+    if(glisse){ glisse.fantome = null; }
+  }
+
+  function demarrerGlisse(cle, source, evenement){
+    if(evenement.button !== undefined && evenement.button !== 0){ return; }
+    retirerFantome();
+    var fantome = document.createElement("div");
+    fantome.className = "fantome";
+    fantome.setAttribute("aria-hidden", "true");
+    fantome.textContent = appareils[cle].icone + " " + appareils[cle].nom;
+    document.body.appendChild(fantome);
+    glisse = {cle:cle, source:source, x0:evenement.clientX, y0:evenement.clientY,
+              id:evenement.pointerId, actif:false, fantome:fantome};
+    deplacerFantome(evenement.clientX, evenement.clientY);
+    if(source === "schema" && boutonsAppareils[cle]){
+      boutonsAppareils[cle].classList.add("saisi");
+    }
+    window.addEventListener("pointermove", surGlisse);
+    window.addEventListener("pointerup", surDepot);
+    window.addEventListener("pointercancel", surAnnulation);
+  }
+
+  function surGlisse(evenement){
+    if(!glisse){ return; }
+    if(glisse.id !== undefined && evenement.pointerId !== undefined &&
+       evenement.pointerId !== glisse.id){ return; }
+    if(!glisse.actif && Math.abs(evenement.clientX - glisse.x0) +
+                        Math.abs(evenement.clientY - glisse.y0) > 6){
+      glisse.actif = true;
+    }
+    deplacerFantome(evenement.clientX, evenement.clientY);
+  }
+
+  function arreterGlisse(){
+    retirerFantome();
+    window.removeEventListener("pointermove", surGlisse);
+    window.removeEventListener("pointerup", surDepot);
+    window.removeEventListener("pointercancel", surAnnulation);
+  }
+
+  function surAnnulation(){
+    if(!glisse){ return; }
+    if(boutonsAppareils[glisse.cle]){ boutonsAppareils[glisse.cle].classList.remove("saisi"); }
+    arreterGlisse();
+    glisse = null;
+  }
+
+  function surDepot(evenement){
+    if(!glisse){ return; }
+    if(glisse.id !== undefined && evenement.pointerId !== undefined &&
+       evenement.pointerId !== glisse.id){ return; }
+    var cle = glisse.cle, source = glisse.source, actif = glisse.actif;
+    if(boutonsAppareils[cle]){ boutonsAppareils[cle].classList.remove("saisi"); }
+    arreterGlisse();
+    glisse = null;
+    if(!actif){ return; }             /* appui simple : le clic fait le reste */
+    /* Le clic qui suit un glisser se pose sur l'ancêtre commun (la zone) :
+       il ne doit ni déplacer un autre appareil, ni le relier. */
+    deposeA = Date.now();
+    if(source === "schema"){
+      /* Le clic qui suit un glisser ne doit pas relier : il est ignoré pour
+         ce seul appareil, et seulement juste après le dépôt. */
+      dernierDepot = {cle:cle, quand:Date.now()};
+    }
+    if(!zoneSchema){ return; }
+    var rect = zoneSchema.getBoundingClientRect();
+    if(evenement.clientX < rect.left || evenement.clientX > rect.right ||
+       evenement.clientY < rect.top || evenement.clientY > rect.bottom){ return; }
+    /* Lâché sur la réserve elle-même : c'est un toucher, pas un dépôt — le clic
+       du bouton posera l'appareil dans une place libre. */
+    if(source === "reserve" && palette &&
+       evenement.clientY < rect.top + palette.offsetHeight){ return; }
+    placerAppareil(cle, evenement.clientX, evenement.clientY);
+  }
+
+  function placerAppareil(cle, clientX, clientY){
+    if(!zoneSchema){ return; }
+    var rect = zoneSchema.getBoundingClientRect();
+    if(rect.width < 1 || rect.height < 1){ return; }
+    if(!place[cle]){ place[cle] = {x:50, y:50}; }
+    var bouton = boutonsAppareils[cle];
+    var demiL = ((bouton ? bouton.offsetWidth : 110) / 2) + 6;
+    var demiH = ((bouton ? bouton.offsetHeight : 60) / 2) + 6;
+    var haut = (palette ? palette.offsetHeight : 0) + demiH;
+    var x = Math.max(demiL, Math.min(rect.width - demiL, clientX - rect.left));
+    var y = Math.max(haut, Math.min(rect.height - demiH, clientY - rect.top));
+    place[cle] = {x:x / rect.width * 100, y:y / rect.height * 100};
+    choisi = null;
+    retourCablage.textContent = "";
+    retourCablage.className = "retour";
+    rendreAppareils();
+  }
+
   function rendreAppareils(){
     Object.keys(boutonsAppareils).forEach(function(cle){
       if(!place[cle]){
@@ -645,8 +777,17 @@
         bouton.innerHTML = '<span class="picto" aria-hidden="true">' + appareils[cle].icone + '</span>' +
                            '<span class="nom">' + appareils[cle].nom + '</span>' +
                            '<span class="ip-chip"></span><span class="alerte"></span>';
+        bouton.addEventListener("pointerdown", function(evenement){
+          demarrerGlisse(cle, "schema", evenement);
+        });
         bouton.addEventListener("click", function(evenement){
           evenement.stopPropagation();
+          /* detail 0 : clic au clavier ou programmé, toujours traité. */
+          if(evenement.detail > 0 && dernierDepot.cle === cle &&
+             Date.now() - dernierDepot.quand < 400){
+            dernierDepot = {cle:null, quand:0};
+            return;
+          }
           toucherAppareil(cle);
         });
         zoneSchema.appendChild(bouton);
@@ -731,10 +872,10 @@
   }
 
   function recommencerSchema(){
-    place = {}; boutonsAppareils = {}; liensFaits = []; choisi = null;
+    place = {}; liensFaits = []; choisi = null;
     cablageOk = false; configOk = false; planOk = false;
-    while(zoneSchema.firstChild){ zoneSchema.removeChild(zoneSchema.firstChild); }
-    creerSvg();
+    /* La réserve reste dans la zone : rendreAppareils retire les seuls
+       appareils posés. */
     retourCablage.textContent = ""; retourCablage.className = "retour";
     etatIp.textContent = ""; etatIp.className = "retour";
     rendreAppareils();
@@ -749,11 +890,15 @@
       bouton.className = "jeton";
       bouton.setAttribute("data-ajouter", cle);
       bouton.textContent = appareils[cle].icone + " " + appareils[cle].nom;
+      bouton.addEventListener("pointerdown", function(evenement){
+        demarrerGlisse(cle, "reserve", evenement);
+      });
       bouton.addEventListener("click", function(){ ajouterAppareil(cle); });
       palette.appendChild(bouton);
     });
     zoneSchema.addEventListener("click", function(evenement){
       if(evenement.target !== zoneSchema){ return; }
+      if(Date.now() - deposeA < 500){ return; }
       if(choisi === null){
         if(Object.keys(place).length){
           retourCablage.textContent = "Touche d'abord un appareil pour le déplacer ou le relier.";
@@ -761,17 +906,7 @@
         }
         return;
       }
-      var rect = zoneSchema.getBoundingClientRect();
-      var bouton = boutonsAppareils[choisi];
-      var margeX = (bouton ? bouton.offsetWidth : 100) / 2 + 6;
-      var margeY = (bouton ? bouton.offsetHeight : 60) / 2 + 6;
-      var x = Math.max(margeX, Math.min(rect.width - margeX, evenement.clientX - rect.left));
-      var y = Math.max(margeY, Math.min(rect.height - margeY, evenement.clientY - rect.top));
-      place[choisi] = {x:x / rect.width * 100, y:y / rect.height * 100};
-      choisi = null;
-      retourCablage.textContent = "";
-      retourCablage.className = "retour";
-      rendreAppareils();
+      placerAppareil(choisi, evenement.clientX, evenement.clientY);
     });
     document.getElementById("cablage-verifier").addEventListener("click", verifierCablage);
     document.getElementById("cablage-recommencer").addEventListener("click", recommencerSchema);
