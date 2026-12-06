@@ -97,6 +97,29 @@
   .etape-paquet.arrive{border-color:var(--vert);background:var(--vert-fond);color:var(--vert)}
   .etape-paquet.bloque{border-color:var(--rouge);background:var(--rouge-fond);color:var(--rouge)}
   .fleche-paquet{color:var(--gris);font-weight:700}
+  /* ── N3, étape 4 : le schéma animé du réseau ─────────────────────────── */
+  .schema-anime{display:block;width:calc(100% + 2rem);max-width:560px;height:auto;
+    margin:.5rem -1rem 0;background:#f7fafd;border:1px solid var(--bord);border-radius:10px}
+  .schema-anime .cable{stroke:#41505f;stroke-width:3;stroke-linecap:round}
+  .schema-anime .onde{stroke:#4c86bd;stroke-width:2.4;fill:none}
+  .schema-anime .corps{fill:#eef3fa;stroke:#41505f;stroke-width:2}
+  .schema-anime .detail{fill:#fff;stroke:#41505f;stroke-width:1.5}
+  .schema-anime .ecran{fill:var(--bleu-clair);stroke:#41505f;stroke-width:1.5}
+  .schema-anime .led{fill:var(--vert)}
+  .schema-anime .antenne{stroke:#41505f;stroke-width:2;stroke-linecap:round;fill:#41505f}
+  .schema-anime .lecture{fill:#41505f}
+  .schema-anime text{font-family:inherit;font-size:12px;fill:var(--gris)}
+  .schema-anime .nom{font-size:13px;font-weight:700;fill:var(--texte)}
+  .schema-anime .ip{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+  .schema-anime .noeud.actif .corps,.schema-anime .noeud.actif .ecran{stroke:var(--accent);fill:var(--bleu-clair)}
+  .schema-anime .noeud.actif .nom,.schema-anime .noeud.actif .ip{fill:var(--bleu)}
+  .schema-anime .noeud.arrive .corps,.schema-anime .noeud.arrive .ecran{stroke:var(--vert)}
+  .schema-anime .noeud.bloque .corps,.schema-anime .noeud.bloque .ecran{stroke:var(--rouge);fill:var(--rouge-fond)}
+  .schema-anime .noeud.bloque .nom,.schema-anime .noeud.bloque .ip{fill:var(--rouge)}
+  .schema-anime .paquet{fill:var(--accent);transition:transform .3s ease}
+  .schema-anime .paquet.perdu{fill:var(--rouge)}
+  @media(prefers-reduced-motion:reduce){.schema-anime .paquet{transition:none}}
+  @media(min-width:620px){.schema-anime{width:100%;margin:.5rem auto 0}}
   .cps{margin-top:.8rem;font-weight:600;color:var(--bleu)}
   /* ── N3, étape 1 : zone de dessin du réseau ─────────────────────────── */
   .reserve{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;gap:.35rem;
@@ -390,14 +413,89 @@ Carte Ethernet Ethernet :
   <details><summary>Voir l'explication</summary><p>Dans ipconfig, la ligne « Passerelle par défaut » donne l'adresse du routeur dans le réseau du collège : c'est à elle que le poste confie les paquets destinés à Internet. Le routeur a deux interfaces, l'une côté collège (192.168.1.1), l'autre côté Internet (l'adresse publique du fournisseur d'accès). Chaque poste n'a, lui, qu'une adresse dans le réseau 192.168.1.0.</p></details>
 
   <h3>Étape 4 — Tester la communication</h3>
-  <p class="enonce">Lance chaque scénario : le chemin du paquet s'allume étape par étape, et la dernière ligne dit s'il arrive.</p>
+  <p class="enonce">Lance un scénario : le paquet se déplace sur le schéma, d'appareil en appareil, et le message sous le schéma dit s'il arrive.</p>
+  <svg class="schema-anime" id="schema-anime" viewBox="0 0 260 580" role="img" aria-labelledby="schema-anime-titre schema-anime-desc">
+    <title id="schema-anime-titre">Le réseau de la salle et le chemin d'un paquet</title>
+    <desc id="schema-anime-desc">Deux postes, le serveur de fichiers et le commutateur sont reliés par des câbles. Le commutateur rejoint le routeur, qui atteint l'Internet par ondes, puis le serveur vidéo. Les adresses des appareils de la salle sont celles que tu as saisies ; le serveur vidéo garde son adresse sur Internet et le commutateur n'en a pas.</desc>
+    <!-- Les câbles vont d'un appareil à l'autre ; les appareils sont dessinés
+         par-dessus et le paquet suit exactement le tracé des câbles. -->
+    <g aria-hidden="true">
+      <line class="cable" x1="58" y1="84" x2="127" y2="190"></line>
+      <line class="cable" x1="196" y1="84" x2="127" y2="190"></line>
+      <line class="cable" x1="50" y1="320" x2="127" y2="190"></line>
+      <line class="cable" x1="127" y1="190" x2="150" y2="320"></line>
+      <line class="cable" x1="127" y1="464" x2="127" y2="524"></line>
+      <path class="onde" d="M155.2 349.5 A 30 30 0 0 1 128.8 341.2"></path>
+      <path class="onde" d="M157.3 361.4 A 42 42 0 0 1 120.3 349.7"></path>
+      <path class="onde" d="M159.4 373.2 A 54 54 0 0 1 111.8 358.2"></path>
+    </g>
+    <g class="noeud" data-noeud="poste1">
+      <rect class="detail" x="40" y="64" width="36" height="26" rx="3"></rect>
+      <rect class="ecran" x="44" y="68" width="28" height="18" rx="2"></rect>
+      <rect class="corps" x="54" y="90" width="8" height="7"></rect>
+      <rect class="corps" x="42" y="97" width="32" height="5" rx="2"></rect>
+      <text class="nom" x="58" y="40" text-anchor="middle">Poste 1</text>
+      <text class="ip" x="58" y="56" text-anchor="middle" data-adresse="poste1">IP ?</text>
+    </g>
+    <g class="noeud" data-noeud="poste2">
+      <rect class="detail" x="178" y="64" width="36" height="26" rx="3"></rect>
+      <rect class="ecran" x="182" y="68" width="28" height="18" rx="2"></rect>
+      <rect class="corps" x="192" y="90" width="8" height="7"></rect>
+      <rect class="corps" x="180" y="97" width="32" height="5" rx="2"></rect>
+      <text class="nom" x="196" y="40" text-anchor="middle">Poste 2</text>
+      <text class="ip" x="196" y="56" text-anchor="middle" data-adresse="poste2">IP ?</text>
+    </g>
+    <g class="noeud" data-noeud="commutateur">
+      <rect class="corps" x="102" y="177" width="50" height="26" rx="4"></rect>
+      <rect class="detail" x="108" y="190" width="7" height="7" rx="1"></rect>
+      <rect class="detail" x="118" y="190" width="7" height="7" rx="1"></rect>
+      <rect class="detail" x="128" y="190" width="7" height="7" rx="1"></rect>
+      <rect class="detail" x="138" y="190" width="7" height="7" rx="1"></rect>
+      <circle class="led" cx="146" cy="183" r="2"></circle>
+      <text class="nom" x="158" y="186">Commutateur</text>
+      <text class="ip" x="158" y="200">sans IP</text>
+    </g>
+    <g class="noeud" data-noeud="serveur">
+      <rect class="corps" x="32" y="295" width="36" height="50" rx="4"></rect>
+      <rect class="detail" x="37" y="301" width="26" height="8" rx="2"></rect>
+      <rect class="detail" x="37" y="313" width="26" height="8" rx="2"></rect>
+      <rect class="detail" x="37" y="325" width="26" height="8" rx="2"></rect>
+      <text class="nom" x="50" y="366" text-anchor="middle">Serveur de</text>
+      <text class="nom" x="50" y="381" text-anchor="middle">fichiers</text>
+      <text class="ip" x="50" y="396" text-anchor="middle" data-adresse="serveur">IP ?</text>
+    </g>
+    <g class="noeud" data-noeud="routeur">
+      <line class="antenne" x1="134" y1="307" x2="129" y2="292"></line>
+      <line class="antenne" x1="166" y1="307" x2="171" y2="292"></line>
+      <circle class="antenne" cx="129" cy="291" r="2.4"></circle>
+      <circle class="antenne" cx="171" cy="291" r="2.4"></circle>
+      <rect class="corps" x="128" y="307" width="44" height="26" rx="4"></rect>
+      <circle class="led" cx="134" cy="320" r="2"></circle>
+      <circle class="led" cx="141" cy="320" r="2"></circle>
+      <text class="nom" x="256" y="352" text-anchor="end">Routeur</text>
+      <text class="ip" x="256" y="366" text-anchor="end" data-adresse="routeur">IP ?</text>
+      <text class="ip" x="256" y="380" text-anchor="end" data-adresse="routeur-public">203.0.113.?</text>
+    </g>
+    <g class="noeud" data-noeud="internet">
+      <path class="corps" d="M85 464 A 16.2 16.2 0 0 1 69 436 A 20 20 0 0 1 101 414 A 24 24 0 0 1 145 416 A 20 20 0 0 1 173 444 A 14 14 0 0 1 167 464 Z"></path>
+      <text class="nom" x="127" y="447" text-anchor="middle">Internet</text>
+    </g>
+    <g class="noeud" data-noeud="video">
+      <rect class="corps" x="107" y="507" width="40" height="34" rx="4"></rect>
+      <rect class="detail" x="114" y="513" width="26" height="20" rx="2"></rect>
+      <path class="lecture" d="M123 517 L133 523 L123 529 Z"></path>
+      <text class="nom" x="127" y="560" text-anchor="middle">Serveur vidéo</text>
+      <text class="ip" x="127" y="575" text-anchor="middle">203.0.113.10</text>
+    </g>
+    <circle class="paquet" id="paquet" cx="0" cy="0" r="6" opacity="0"></circle>
+  </svg>
   <div class="scenarios" role="group" aria-label="Scénarios de test">
     <button class="jeton" data-scenario="0" aria-pressed="false">1 · Poste 1 → Poste 2</button>
     <button class="jeton" data-scenario="1" aria-pressed="false">2 · Poste 1 → serveur de fichiers</button>
-    <button class="jeton" data-scenario="2" aria-pressed="false">3 · Poste 1 → serveur vidéo, avec la passerelle 192.168.1.1</button>
+    <button class="jeton" data-scenario="2" aria-pressed="false">3 · Poste 1 → serveur vidéo, avec passerelle</button>
     <button class="jeton" data-scenario="3" aria-pressed="false">4 · Poste 1 → serveur vidéo, sans passerelle</button>
   </div>
-  <p class="chemin-paquet" id="chemin-paquet"></p>
+  <p class="chemin-paquet" id="chemin-paquet" aria-live="polite" aria-label="Chemin du paquet"></p>
   <p class="retour" id="test-retour" role="status" aria-live="polite"></p>
   <details><summary>Voir l'explication</summary><p>Dans le réseau du collège, le paquet va d'un appareil au commutateur, puis à l'appareil visé. Pour en sortir, il doit être confié à la passerelle : l'adresse du routeur. Sans passerelle, le poste ne sait pas à qui donner un paquet destiné à Internet, et la communication s'arrête.</p></details>
 </section>
@@ -657,8 +755,25 @@ Carte Ethernet Ethernet :
     return {valeurs:valeurs, pass:pass, publique:publique, erreurs:erreurs};
   }
 
+  /* Les adresses du schéma animé suivent la configuration saisie : l'élève ne
+     lit jamais deux adresses différentes pour le même appareil. */
+  function majAdressesSchema(analyse){
+    var libelles = {
+      poste1: analyse.valeurs.poste1 === null ? "IP ?" : "192.168.1." + analyse.valeurs.poste1,
+      poste2: analyse.valeurs.poste2 === null ? "IP ?" : "192.168.1." + analyse.valeurs.poste2,
+      serveur: analyse.valeurs.serveur === null ? "IP ?" : "192.168.1." + analyse.valeurs.serveur,
+      routeur: analyse.valeurs.routeur === null ? "IP ?" : "192.168.1." + analyse.valeurs.routeur,
+      "routeur-public": analyse.publique === null ? "203.0.113.?" : "203.0.113." + analyse.publique
+    };
+    Object.keys(libelles).forEach(function(cle){
+      var etiquette = document.querySelector('[data-adresse="' + cle + '"]');
+      if(etiquette){ etiquette.textContent = libelles[cle]; }
+    });
+  }
+
   function majEtiquettesIp(){
     var analyse = analyseIp();
+    majAdressesSchema(analyse);
     var completes = clesIp.every(function(cle){ return analyse.valeurs[cle] !== null; }) &&
                     analyse.pass.poste1 !== null && analyse.pass.poste2 !== null &&
                     analyse.publique !== null;
@@ -1037,37 +1152,94 @@ Carte Ethernet Ethernet :
   var configBouton = document.getElementById("config-verifier");
   if(configBouton){ configBouton.addEventListener("click", verifierConfiguration); }
 
-  /* ── N3, étape 4 : les scénarios de test, joués en animation ────────── */
-  /* L'animation a son propre chemin : elle ne reprend pas le schéma dessiné
-     par l'élève, et se joue donc même si ce schéma n'est pas terminé. */
+  /* ── N3, étape 4 : les scénarios de test, joués sur le schéma animé ─── */
+  /* Le schéma a son propre tracé : il ne reprend pas celui que l'élève a
+     dessiné à l'étape 1, et se joue donc même si ce schéma n'est pas fini.
+     Chaque appareil y est dessiné avec son adresse, et le paquet suit le
+     tracé des câbles. */
+  var schemaAnime = document.getElementById("schema-anime");
+  var paquet = document.getElementById("paquet");
+  var noeudsDessin = schemaAnime ?
+    Array.prototype.slice.call(schemaAnime.querySelectorAll(".noeud")) : [];
+  var repere = {
+    poste1:{x:58, y:84}, poste2:{x:196, y:84}, commutateur:{x:127, y:190},
+    serveur:{x:50, y:320}, routeur:{x:150, y:320},
+    internet:{x:127, y:440}, video:{x:127, y:524}
+  };
   var scenarios = [
-    {arrets:["Poste 1 192.168.1.25", "Commutateur", "Poste 2 192.168.1.10"],
+    {etapes:[{texte:"Poste 1", point:"poste1"},
+             {texte:"Commutateur", point:"commutateur"},
+             {texte:"Poste 2", point:"poste2"}],
      ok:true, verdict:"Le paquet arrive au poste 2 : les deux appareils sont dans le même réseau, le commutateur suffit."},
-    {arrets:["Poste 1 192.168.1.25", "Commutateur", "Serveur de fichiers 192.168.1.5"],
+    {etapes:[{texte:"Poste 1", point:"poste1"},
+             {texte:"Commutateur", point:"commutateur"},
+             {texte:"Serveur de fichiers", point:"serveur"}],
      ok:true, verdict:"Le paquet arrive au serveur de fichiers : il reste dans le réseau du collège."},
-    {arrets:["Poste 1 192.168.1.25", "Commutateur", "Routeur 192.168.1.1 → 203.0.113.7", "Internet", "Serveur vidéo 203.0.113.10"],
+    {etapes:[{texte:"Poste 1", point:"poste1"},
+             {texte:"Commutateur", point:"commutateur"},
+             {texte:"Routeur", point:"routeur"},
+             {texte:"Internet", point:"internet"},
+             {texte:"Serveur vidéo", point:"video"}],
      ok:true, verdict:"Le paquet arrive au serveur vidéo : la passerelle l'a fait sortir par le routeur."},
-    {arrets:["Poste 1 192.168.1.25", "Aucune passerelle"],
-     ok:false, verdict:"Le paquet n'arrive pas : sans passerelle, le poste ne sait pas à qui confier un paquet destiné à Internet."}
+    {etapes:[{texte:"Poste 1", point:"poste1"},
+             {texte:"Aucune passerelle"}],
+     ok:false, verdict:"Le paquet n'arrive pas : le poste 1 n'a pas de passerelle."}
   ];
   var cheminPaquet = document.getElementById("chemin-paquet");
   var retourTest = document.getElementById("test-retour");
   var boutonsTest = Array.prototype.slice.call(document.querySelectorAll("[data-scenario]"));
   var attenteTest = null;
 
+  function placerPaquet(cle){
+    var point = repere[cle];
+    if(!point){ return; }
+    if(paquet){
+      paquet.setAttribute("opacity", "1");
+      paquet.style.transform = "translate(" + point.x + "px," + point.y + "px)";
+    }
+    noeudsDessin.forEach(function(noeud){
+      var ici = noeud.getAttribute("data-noeud") === cle;
+      if(ici){
+        noeud.classList.remove("arrive");
+        noeud.classList.add("actif");
+      } else if(noeud.classList.contains("actif")){
+        noeud.classList.remove("actif");
+        noeud.classList.add("arrive");
+      }
+    });
+  }
+
+  /* Le paquet repart du poste 1 sans traverser le schéma : sa position est
+     posée sans transition, puis le trajet animé commence. */
+  function remettrePaquetAuDepart(cle){
+    var point = repere[cle];
+    if(!point){ return; }
+    if(paquet){
+      paquet.style.transition = "none";
+      paquet.style.transform = "translate(" + point.x + "px," + point.y + "px)";
+      void paquet.getBoundingClientRect();
+      paquet.style.transition = "";
+      paquet.setAttribute("opacity", "0");
+    }
+    noeudsDessin.forEach(function(noeud){ noeud.classList.remove("actif","arrive","bloque"); });
+  }
+
   function jouerScenario(rang){
     if(attenteTest){ clearTimeout(attenteTest); attenteTest = null; }
     var scenario = scenarios[rang];
+    if(!scenario || !cheminPaquet || !retourTest){ return; }
     boutonsTest.forEach(function(bouton){
       bouton.setAttribute("aria-pressed", bouton === boutonsTest[rang] ? "true" : "false");
     });
     retourTest.textContent = "";
     retourTest.className = "retour";
     cheminPaquet.textContent = "";
-    var arrets = scenario.arrets.map(function(texte){
+    remettrePaquetAuDepart("poste1");
+    if(paquet){ paquet.classList.remove("perdu"); }
+    var arrets = scenario.etapes.map(function(etape){
       var bloc = document.createElement("span");
       bloc.className = "etape-paquet";
-      bloc.textContent = texte;
+      bloc.textContent = etape.texte;
       return bloc;
     });
     arrets.forEach(function(bloc, index){
@@ -1085,6 +1257,16 @@ Carte Ethernet Ethernet :
         var dernier = arrets[arrets.length - 1];
         dernier.classList.remove("actif");
         dernier.classList.add(scenario.ok ? "arrive" : "bloque");
+        if(!scenario.ok){
+          if(paquet){ paquet.classList.add("perdu"); }
+          var surPlace = noeudsDessin.filter(function(noeud){
+            return noeud.classList.contains("actif");
+          });
+          surPlace.forEach(function(noeud){
+            noeud.classList.remove("actif");
+            noeud.classList.add("bloque");
+          });
+        }
         retourTest.textContent = scenario.verdict;
         retourTest.className = "retour " + (scenario.ok ? "ok" : "ko");
         attenteTest = null;
@@ -1095,6 +1277,7 @@ Carte Ethernet Ethernet :
         arrets[courant - 1].classList.add("arrive");
       }
       arrets[courant].classList.add("actif");
+      placerPaquet(scenario.etapes[courant].point);
       courant += 1;
       attenteTest = setTimeout(pasSuivant, 600);
     }
