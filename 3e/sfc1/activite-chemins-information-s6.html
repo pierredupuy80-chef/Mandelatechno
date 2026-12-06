@@ -112,7 +112,8 @@
   .appareil .picto{display:block;font-size:1.15rem;line-height:1.15}
   .appareil .nom{display:block}
   .appareil .ip-chip{display:block;margin-top:.1rem;font-size:.7rem;font-weight:600;
-    color:var(--gris);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+    color:var(--gris);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    overflow-wrap:anywhere}
   .appareil[aria-pressed="true"]{border-color:var(--accent);background:var(--bleu-clair);
     box-shadow:0 0 0 2px var(--accent) inset}
   .appareil.erreur{border-color:var(--rouge);background:var(--rouge-fond)}
@@ -317,10 +318,6 @@
   <p class="retour" id="cablage-retour" role="status" aria-live="polite"></p>
   <p class="retour" id="schema-ip-etat" role="status" aria-live="polite"></p>
   <details><summary>Voir l'explication</summary><p>Tout le réseau local passe par le commutateur, et le routeur est la seule porte vers les autres réseaux. Un poste branché ailleurs qu'au commutateur ne voit pas les autres.</p></details>
-  <p class="ressource">
-    <span class="tag">Vidéo Filius · étape 1</span>
-    <a href="https://urlz.fr/nqHU" target="_blank" rel="noopener noreferrer">Créer l'architecture d'un réseau</a>
-  </p>
 
   <h3>Étape 2 — Configurer les adresses IP</h3>
   <p class="enonce">Le réseau du collège est 192.168.1.0. Complète le dernier nombre de chaque appareil : toutes ces adresses doivent être différentes et appartenir à ce réseau.</p>
@@ -330,16 +327,19 @@
       <tr><td>💻 Poste 1 (salle de technologie)</td><td class="ip">192.168.1.<input type="text" inputmode="numeric" maxlength="3" data-ip="poste1" aria-label="dernier nombre de l'adresse du poste 1"></td></tr>
       <tr><td>🖥️ Poste 2 (salle multimédia)</td><td class="ip">192.168.1.<input type="text" inputmode="numeric" maxlength="3" data-ip="poste2" aria-label="dernier nombre de l'adresse du poste 2"></td></tr>
       <tr><td>🗄️ Serveur de fichiers</td><td class="ip">192.168.1.<input type="text" inputmode="numeric" maxlength="3" data-ip="serveur" aria-label="dernier nombre de l'adresse du serveur"></td></tr>
-      <tr><td>📶 Routeur (la box du collège)</td><td class="ip">192.168.1.<input type="text" inputmode="numeric" maxlength="3" data-ip="routeur" aria-label="dernier nombre de l'adresse du routeur"></td></tr>
     </tbody>
   </table>
-  <p class="ressource">
-    <span class="tag">Vidéo Filius · étape 2</span>
-    <a href="https://urlz.fr/nqJy" target="_blank" rel="noopener noreferrer">Configurer des adresses IP</a>
-  </p>
 
-  <h3>Étape 3 — Configurer les passerelles</h3>
-  <p class="enonce">La passerelle est l'adresse du routeur par laquelle un poste sort de son réseau. Écris-la pour les deux postes.</p>
+  <h3>Étape 3 — Configurer le routeur, puis les passerelles</h3>
+  <p class="enonce">Donne au routeur une adresse locale 192.168.1.1 et une adresse publique dans 203.0.113.0, différente de celle du serveur vidéo (203.0.113.10).</p>
+  <table>
+    <thead><tr><th>Interface du routeur</th><th>Adresse</th></tr></thead>
+    <tbody>
+      <tr><td>📶 Locale — côté collège</td><td class="ip">192.168.1.<input type="text" inputmode="numeric" maxlength="3" data-ip="routeur" aria-label="dernier nombre de l'adresse locale du routeur"></td></tr>
+      <tr><td>Publique — côté Internet</td><td class="ip">203.0.113.<input type="text" inputmode="numeric" maxlength="3" data-wan="routeur" aria-label="dernier nombre de l'adresse publique du routeur"></td></tr>
+    </tbody>
+  </table>
+  <p class="enonce">La passerelle d'un poste est l'adresse locale du routeur. Écris-la pour les deux postes.</p>
   <table>
     <thead><tr><th>Appareil</th><th>Passerelle</th></tr></thead>
     <tbody>
@@ -349,11 +349,7 @@
   </table>
   <div class="actions"><button class="principal" id="config-verifier">Vérifier la configuration</button></div>
   <p class="retour" id="config-retour" role="status" aria-live="polite"></p>
-  <details><summary>Voir l'explication</summary><p>Chaque poste doit avoir une adresse unique dans le réseau 192.168.1.0, et la passerelle 192.168.1.1 : c'est l'adresse du routeur, la seule porte vers les autres réseaux. Sans elle, les paquets destinés à Internet se perdent.</p></details>
-  <p class="ressource">
-    <span class="tag">Vidéo Filius · étape 3</span>
-    <a href="https://urlz.fr/nqJB" target="_blank" rel="noopener noreferrer">Configurer les passerelles sur le réseau</a>
-  </p>
+  <details><summary>Voir l'explication</summary><p>Le routeur a deux interfaces : côté collège, il porte l'adresse locale 192.168.1.1, qui est la passerelle des autres appareils ; côté Internet, il porte l'adresse publique donnée par le fournisseur d'accès, par laquelle les paquets sortent du collège. Chaque poste n'a, lui, qu'une adresse dans le réseau 192.168.1.0.</p></details>
 
   <h3>Étape 4 — Tester la communication</h3>
   <p class="enonce">Retiens les trois actions qui prouvent que le réseau est correctement configuré. Les autres sont inutiles, ou aggravent le problème.</p>
@@ -364,10 +360,6 @@
   </div>
   <p class="retour" id="plan-retour" role="status" aria-live="polite"></p>
   <details><summary>Voir l'explication</summary><p>Un test de réseau se fait du plus proche au plus loin : un poste voisin, puis le serveur du collège, puis un site Internet. La comparaison avec une salle qui fonctionne désigne la valeur fausse sans rien démonter.</p></details>
-  <p class="ressource">
-    <span class="tag">Vidéo Filius · étape 4</span>
-    <a href="https://urlz.fr/nqJQ" target="_blank" rel="noopener noreferrer">Tester la configuration du réseau</a>
-  </p>
 </section>
 
 <section role="tabpanel" id="panneau-n4" aria-labelledby="onglet-n4" tabindex="0" hidden>
@@ -587,6 +579,11 @@
     return champ ? champ.value.trim() : "";
   }
 
+  function lireAdressePublique(){
+    var champ = document.querySelector('[data-wan="routeur"]');
+    return champ ? champ.value.trim() : "";
+  }
+
   /* Adresses saisies et erreurs, relues à chaque frappe : le schéma est la
      vue d'ensemble du réseau, pas seulement le dessin des fils. */
   function analyseIp(){
@@ -600,6 +597,8 @@
       var brut = lirePasserelle(cle);
       pass[cle] = /^\d{1,3}$/.test(brut) ? parseInt(brut, 10) : null;
     });
+    var brutPublic = lireAdressePublique();
+    var publique = /^\d{1,3}$/.test(brutPublic) ? parseInt(brutPublic, 10) : null;
     clesIp.forEach(function(cle){
       var valeur = valeurs[cle];
       if(valeur === null){ return; }
@@ -610,16 +609,19 @@
       } else { vus[valeur] = cle; }
     });
     if(valeurs.routeur !== null && valeurs.routeur !== 1){ erreurs.routeur = "routeur ≠ .1"; }
+    if(publique !== null && (publique < 1 || publique > 254)){ erreurs.routeur = "publique hors plage"; }
+    if(publique === 10){ erreurs.routeur = "publique = serveur"; }
     ["poste1","poste2"].forEach(function(cle){
       if(pass[cle] !== null && pass[cle] !== 1 && !erreurs[cle]){ erreurs[cle] = "passerelle ≠ .1"; }
     });
-    return {valeurs:valeurs, pass:pass, erreurs:erreurs};
+    return {valeurs:valeurs, pass:pass, publique:publique, erreurs:erreurs};
   }
 
   function majEtiquettesIp(){
     var analyse = analyseIp();
     var completes = clesIp.every(function(cle){ return analyse.valeurs[cle] !== null; }) &&
-                    analyse.pass.poste1 !== null && analyse.pass.poste2 !== null;
+                    analyse.pass.poste1 !== null && analyse.pass.poste2 !== null &&
+                    analyse.publique !== null;
     Object.keys(boutonsAppareils).forEach(function(cle){
       var bouton = boutonsAppareils[cle];
       var puce = bouton.querySelector(".ip-chip");
@@ -627,6 +629,10 @@
       var valeur = analyse.valeurs[cle];
       if(cle === "commutateur"){ puce.textContent = "sans IP"; }
       else { puce.textContent = valeur === null ? "IP ?" : "192.168.1." + valeur; }
+      var pucePublique = bouton.querySelector(".ip-chip.publique");
+      if(pucePublique){
+        pucePublique.textContent = analyse.publique === null ? "203.0.113.?" : "203.0.113." + analyse.publique;
+      }
       var message = analyse.erreurs[cle] || "";
       bouton.classList.toggle("erreur", !!message);
       alerte.textContent = message ? "⚠ " + message : "";
@@ -776,7 +782,9 @@
         bouton.setAttribute("data-cle", cle);
         bouton.innerHTML = '<span class="picto" aria-hidden="true">' + appareils[cle].icone + '</span>' +
                            '<span class="nom">' + appareils[cle].nom + '</span>' +
-                           '<span class="ip-chip"></span><span class="alerte"></span>';
+                           '<span class="ip-chip"></span>' +
+                           (cle === "routeur" ? '<span class="ip-chip publique"></span>' : '') +
+                           '<span class="alerte"></span>';
         bouton.addEventListener("pointerdown", function(evenement){
           demarrerGlisse(cle, "schema", evenement);
         });
@@ -915,7 +923,7 @@
     onglets.forEach(function(onglet){
       onglet.addEventListener("click", function(){ setTimeout(dessinerFils, 0); });
     });
-    Array.prototype.forEach.call(document.querySelectorAll("[data-ip], [data-gw]"), function(champ){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-ip], [data-wan], [data-gw]"), function(champ){
       champ.addEventListener("input", function(){
         configOk = false;
         majEtiquettesIp();
@@ -924,12 +932,12 @@
     rendreAppareils();
   }
 
-  /* ── N3, étapes 2 et 3 : adresses et passerelles ─────────────────────── */
+  /* ── N3, étape 3 : le routeur, puis les passerelles ───────────────────── */
   function verifierConfiguration(){
     var retour = document.getElementById("config-retour");
-    var champs = Array.prototype.slice.call(document.querySelectorAll("[data-ip], [data-gw]"));
+    var champs = Array.prototype.slice.call(document.querySelectorAll("[data-ip], [data-wan], [data-gw]"));
     var vides = champs.filter(function(c){ return !/^\d{1,3}$/.test(c.value.trim()); });
-    if(vides.length){ retour.textContent = "Complète les huit cases : un nombre de 1 à 254 dans chacune."; retour.className = "retour ko"; configOk = false; majEtiquettesIp(); return; }
+    if(vides.length){ retour.textContent = "Complète les sept cases : un nombre de 1 à 254 dans chacune."; retour.className = "retour ko"; configOk = false; majEtiquettesIp(); return; }
 
     var adresses = ["poste1","poste2","serveur","routeur"].map(function(cle){
       return parseInt(document.querySelector('[data-ip="' + cle + '"]').value, 10);
@@ -937,13 +945,15 @@
     var pass = ["poste1","poste2"].map(function(cle){
       return parseInt(document.querySelector('[data-gw="' + cle + '"]').value, 10);
     });
+    var publique = parseInt(document.querySelector('[data-wan="routeur"]').value, 10);
     var uniques = adresses.every(function(a){ return a >= 1 && a <= 254; });
     var differentes = new Set(adresses).size === adresses.length;
     var routeurUn = adresses[3] === 1;
     var passerellesOk = pass.every(function(p){ return p === 1; });
+    var publiqueOk = publique >= 1 && publique <= 254 && publique !== 10;
 
-    if(uniques && differentes && routeurUn && passerellesOk){
-      retour.textContent = "Configuration correcte : chaque appareil a sa propre adresse dans 192.168.1.0, et la passerelle des postes est bien l'adresse du routeur (192.168.1.1).";
+    if(uniques && differentes && routeurUn && passerellesOk && publiqueOk){
+      retour.textContent = "Configuration correcte : le routeur a deux adresses, 192.168.1.1 côté collège et 203.0.113." + publique + " côté Internet ; la passerelle des postes est bien son adresse locale.";
       retour.className = "retour ok";
       configOk = true;
     } else {
@@ -951,7 +961,8 @@
       if(!uniques) causes.push("une adresse sort de la plage 1 à 254");
       if(!differentes) causes.push("deux appareils portent la même adresse");
       if(!routeurUn) causes.push("le routeur doit être le premier appareil du réseau (192.168.1.1)");
-      if(!passerellesOk) causes.push("la passerelle des postes doit être l'adresse du routeur (192.168.1.1)");
+      if(!publiqueOk) causes.push("l'adresse publique du routeur doit être un appareil de 203.0.113.0, différente de celle du serveur vidéo (203.0.113.10)");
+      if(!passerellesOk) causes.push("la passerelle des postes doit être l'adresse locale du routeur (192.168.1.1)");
       retour.textContent = "Pas encore : " + causes.join(" ; ") + ".";
       retour.className = "retour ko";
       configOk = false;
