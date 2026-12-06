@@ -75,7 +75,21 @@
     color:inherit;cursor:pointer;margin:.3rem 0}
   .jeton[aria-pressed="true"]{border-color:var(--accent);background:var(--bleu-clair)}
   .jeton.fait{border-color:var(--vert);background:var(--vert-fond);opacity:.85}
-  .plan{display:grid;gap:.4rem}
+  /* ── N3, étape 4 : les scénarios de test, animés ─────────────────────── */
+  .scenarios{display:grid;gap:.4rem;margin:.5rem 0}
+  .scenarios .jeton{margin:0}
+  .chemin-paquet{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;
+    margin:.7rem 0 .4rem;padding:.7rem;min-height:64px;
+    border:1px solid var(--bord);border-radius:10px;background:#f7fafd}
+  .chemin-paquet:empty{display:none}
+  .etape-paquet{border:1px solid var(--bord);border-radius:8px;background:#fff;
+    padding:.4rem .55rem;font-size:.85rem;font-weight:600;color:var(--gris);
+    transition:background .25s,border-color .25s,color .25s,transform .25s}
+  .etape-paquet.actif{border-color:var(--accent);background:var(--bleu-clair);
+    color:var(--bleu);transform:scale(1.06)}
+  .etape-paquet.arrive{border-color:var(--vert);background:var(--vert-fond);color:var(--vert)}
+  .etape-paquet.bloque{border-color:var(--rouge);background:var(--rouge-fond);color:var(--rouge)}
+  .fleche-paquet{color:var(--gris);font-weight:700}
   .cps{margin-top:.8rem;font-weight:600;color:var(--bleu)}
   /* ── N3, étape 1 : zone de dessin du réseau ─────────────────────────── */
   .reserve{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;gap:.35rem;
@@ -352,14 +366,16 @@
   <details><summary>Voir l'explication</summary><p>Le routeur a deux interfaces : côté collège, il porte l'adresse locale 192.168.1.1, qui est la passerelle des autres appareils ; côté Internet, il porte l'adresse publique donnée par le fournisseur d'accès, par laquelle les paquets sortent du collège. Chaque poste n'a, lui, qu'une adresse dans le réseau 192.168.1.0.</p></details>
 
   <h3>Étape 4 — Tester la communication</h3>
-  <p class="enonce">Retiens les trois actions qui prouvent que le réseau est correctement configuré. Les autres sont inutiles, ou aggravent le problème.</p>
-  <div class="plan" id="plan"></div>
-  <div class="actions">
-    <button class="principal" id="plan-verifier">Vérifier mes actions</button>
-    <button class="secondaire" id="plan-recommencer">Recommencer</button>
+  <p class="enonce">Lance chaque scénario : le chemin du paquet s'allume étape par étape, et la dernière ligne dit s'il arrive.</p>
+  <div class="scenarios" role="group" aria-label="Scénarios de test">
+    <button class="jeton" data-scenario="0" aria-pressed="false">1 · Poste 1 → Poste 2</button>
+    <button class="jeton" data-scenario="1" aria-pressed="false">2 · Poste 1 → serveur de fichiers</button>
+    <button class="jeton" data-scenario="2" aria-pressed="false">3 · Poste 1 → serveur vidéo, avec la passerelle 192.168.1.1</button>
+    <button class="jeton" data-scenario="3" aria-pressed="false">4 · Poste 1 → serveur vidéo, sans passerelle</button>
   </div>
-  <p class="retour" id="plan-retour" role="status" aria-live="polite"></p>
-  <details><summary>Voir l'explication</summary><p>Un test de réseau se fait du plus proche au plus loin : un poste voisin, puis le serveur du collège, puis un site Internet. La comparaison avec une salle qui fonctionne désigne la valeur fausse sans rien démonter.</p></details>
+  <p class="chemin-paquet" id="chemin-paquet"></p>
+  <p class="retour" id="test-retour" role="status" aria-live="polite"></p>
+  <details><summary>Voir l'explication</summary><p>Dans le réseau du collège, le paquet va d'un appareil au commutateur, puis à l'appareil visé. Pour en sortir, il doit être confié à la passerelle : l'adresse du routeur. Sans passerelle, le poste ne sait pas à qui donner un paquet destiné à Internet, et la communication s'arrête.</p></details>
 </section>
 
 <section role="tabpanel" id="panneau-n4" aria-labelledby="onglet-n4" tabindex="0" hidden>
@@ -525,7 +541,7 @@
   var boutonsAppareils = {};
   var liensFaits = [];
   var choisi = null;
-  var cablageOk = false, configOk = false, planOk = false;
+  var cablageOk = false, configOk = false;
 
   function clePaire(a,b){ return [a,b].sort().join("|"); }
   function lienAttendu(paire){
@@ -571,7 +587,7 @@
 
   function majEtatSchema(){
     if(!zoneSchema){ return; }
-    zoneSchema.classList.toggle("teste", cablageOk && configOk && planOk);
+    zoneSchema.classList.toggle("teste", cablageOk && configOk);
   }
 
   function lirePasserelle(cle){
@@ -881,7 +897,7 @@
 
   function recommencerSchema(){
     place = {}; liensFaits = []; choisi = null;
-    cablageOk = false; configOk = false; planOk = false;
+    cablageOk = false; configOk = false;
     /* La réserve reste dans la zone : rendreAppareils retire les seuls
        appareils posés. */
     retourCablage.textContent = ""; retourCablage.className = "retour";
@@ -972,72 +988,72 @@
   var configBouton = document.getElementById("config-verifier");
   if(configBouton){ configBouton.addEventListener("click", verifierConfiguration); }
 
-  /* ── N3, étape 4 : plan de test ──────────────────────────────────────── */
-  var actions = [
-    {texte:"Envoyer un paquet d'un poste vers un autre poste de la salle", bonne:true},
-    {texte:"Débrancher le routeur pour voir si Internet revient", bonne:false},
-    {texte:"Changer les adresses IP des six postes au hasard", bonne:false},
-    {texte:"Envoyer un paquet d'un poste vers un site sur Internet", bonne:true},
-    {texte:"Réinstaller le navigateur des postes", bonne:false},
-    {texte:"Éteindre puis rallumer le commutateur sans rien vérifier", bonne:false},
-    {texte:"Comparer la passerelle des postes avec celle d'une salle qui fonctionne", bonne:true},
-    {texte:"Modifier la table de routage du routeur sans savoir où aller", bonne:false},
-    {texte:"Remplacer le câble du serveur de fichiers", bonne:false}
+  /* ── N3, étape 4 : les scénarios de test, joués en animation ────────── */
+  /* L'animation a son propre chemin : elle ne reprend pas le schéma dessiné
+     par l'élève, et se joue donc même si ce schéma n'est pas terminé. */
+  var scenarios = [
+    {arrets:["Poste 1 192.168.1.25", "Commutateur", "Poste 2 192.168.1.10"],
+     ok:true, verdict:"Le paquet arrive au poste 2 : les deux appareils sont dans le même réseau, le commutateur suffit."},
+    {arrets:["Poste 1 192.168.1.25", "Commutateur", "Serveur de fichiers 192.168.1.5"],
+     ok:true, verdict:"Le paquet arrive au serveur de fichiers : il reste dans le réseau du collège."},
+    {arrets:["Poste 1 192.168.1.25", "Commutateur", "Routeur 192.168.1.1 → 203.0.113.7", "Internet", "Serveur vidéo 203.0.113.10"],
+     ok:true, verdict:"Le paquet arrive au serveur vidéo : la passerelle l'a fait sortir par le routeur."},
+    {arrets:["Poste 1 192.168.1.25", "Aucune passerelle"],
+     ok:false, verdict:"Le paquet n'arrive pas : sans passerelle, le poste ne sait pas à qui confier un paquet destiné à Internet."}
   ];
-  var zonePlan = document.getElementById("plan");
-  var retenues = [];
-  if(zonePlan){
-    actions.forEach(function(action, index){
-      var bouton = document.createElement("button");
-      bouton.type = "button";
-      bouton.className = "jeton";
-      bouton.setAttribute("aria-pressed","false");
-      bouton.textContent = action.texte;
-      bouton.addEventListener("click", function(){
-        var rang = retenues.indexOf(index);
-        if(rang === -1){
-          if(retenues.length === 3){ document.getElementById("plan-retour").textContent = "Trois actions au maximum : décoche une action pour en choisir une autre."; document.getElementById("plan-retour").className = "retour ko"; return; }
-          retenues.push(index);
-        } else { retenues.splice(rang,1); }
-        bouton.setAttribute("aria-pressed", retenues.indexOf(index) === -1 ? "false" : "true");
-      });
-      zonePlan.appendChild(bouton);
+  var cheminPaquet = document.getElementById("chemin-paquet");
+  var retourTest = document.getElementById("test-retour");
+  var boutonsTest = Array.prototype.slice.call(document.querySelectorAll("[data-scenario]"));
+  var attenteTest = null;
+
+  function jouerScenario(rang){
+    if(attenteTest){ clearTimeout(attenteTest); attenteTest = null; }
+    var scenario = scenarios[rang];
+    boutonsTest.forEach(function(bouton){
+      bouton.setAttribute("aria-pressed", bouton === boutonsTest[rang] ? "true" : "false");
     });
-  }
-  function verifierPlan(){
-    var retour = document.getElementById("plan-retour");
-    if(retenues.length !== 3){ retour.textContent = "Retiens exactement trois actions."; retour.className = "retour ko"; planOk = false; majEtatSchema(); return; }
-    var bons = retenues.filter(function(i){ return actions[i].bonne; });
-    var mauvais = retenues.filter(function(i){ return !actions[i].bonne; });
-    var boutons = Array.prototype.slice.call(zonePlan.children);
-    if(bons.length === 3){
-      retour.textContent = "Les trois actions sont justes : un poste voisin, un site Internet, et la comparaison avec une salle qui fonctionne.";
-      if(!(cablageOk && configOk)){
-        retour.textContent += " Termine d'abord le schéma du réseau et l'adressage : le test se fait sur un réseau construit et configuré.";
+    retourTest.textContent = "";
+    retourTest.className = "retour";
+    cheminPaquet.textContent = "";
+    var arrets = scenario.arrets.map(function(texte){
+      var bloc = document.createElement("span");
+      bloc.className = "etape-paquet";
+      bloc.textContent = texte;
+      return bloc;
+    });
+    arrets.forEach(function(bloc, index){
+      if(index){
+        var fleche = document.createElement("span");
+        fleche.className = "fleche-paquet";
+        fleche.textContent = "→";
+        cheminPaquet.appendChild(fleche);
       }
-      retour.className = "retour ok";
-      planOk = true;
-    } else {
-      mauvais.forEach(function(i){ boutons[i].classList.add("fausse"); });
-      retour.textContent = "Ce plan ne prouve pas encore que le réseau fonctionne : retire les actions inutiles ou aggravantes.";
-      retour.className = "retour ko";
-      planOk = false;
-    }
-    majEtatSchema();
-  }
-  var planBouton = document.getElementById("plan-verifier");
-  if(planBouton){ planBouton.addEventListener("click", verifierPlan); }
-  var planReset = document.getElementById("plan-recommencer");
-  if(planReset){
-    planReset.addEventListener("click", function(){
-      retenues = [];
-      Array.prototype.forEach.call(zonePlan.children, function(b){ b.setAttribute("aria-pressed","false"); b.classList.remove("fausse"); });
-      var retour = document.getElementById("plan-retour");
-      retour.textContent = ""; retour.className = "retour";
-      planOk = false;
-      majEtatSchema();
+      cheminPaquet.appendChild(bloc);
     });
+    var courant = 0;
+    function pasSuivant(){
+      if(courant >= arrets.length){
+        var dernier = arrets[arrets.length - 1];
+        dernier.classList.remove("actif");
+        dernier.classList.add(scenario.ok ? "arrive" : "bloque");
+        retourTest.textContent = scenario.verdict;
+        retourTest.className = "retour " + (scenario.ok ? "ok" : "ko");
+        attenteTest = null;
+        return;
+      }
+      if(courant > 0){
+        arrets[courant - 1].classList.remove("actif");
+        arrets[courant - 1].classList.add("arrive");
+      }
+      arrets[courant].classList.add("actif");
+      courant += 1;
+      attenteTest = setTimeout(pasSuivant, 600);
+    }
+    pasSuivant();
   }
+  boutonsTest.forEach(function(bouton, rang){
+    bouton.addEventListener("click", function(){ jouerScenario(rang); });
+  });
 })();
 </script>
 <a href="https://pierredupuy80-chef.github.io/Mandelatechno" class="retour-accueil" style="position:fixed;left:14px;bottom:14px;z-index:9999;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:9px 16px;border-radius:999px;background:#1f4e79;color:#fff;text-decoration:none;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:.92rem;font-weight:700;line-height:1;box-shadow:0 2px 10px rgba(0,0,0,.28);border:2px solid #fff;" aria-label="Retour à l'accueil du site">← Retour à l’accueil</a>
