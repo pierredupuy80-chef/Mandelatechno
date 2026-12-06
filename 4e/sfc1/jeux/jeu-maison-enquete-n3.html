@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>La maison qui agit toute seule — jeu N3</title>
-<meta name="description" content="Jeu d'enquête 3D N3 de la séquence 5 de 4e (SFC1) : lumière fantôme, volet bloqué et cafetière hors ligne, avec une fiche élève.">
+<meta name="description" content="Jeu d'enquête 3D N3 de la séquence 5 de 4e (SFC1) : lumière fantôme, volet bloqué et cafetière hors ligne, avec une feuille papier unique comme trace.">
 <style>
 /* ==========================================================================
    L'enquête de la lumière fantôme — habillage du jeu
@@ -368,21 +368,18 @@ kbd{font-family:inherit;font-size:.78em;background:#152b45;border:1px solid #2b4
 .motor-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}
 .motor-card{display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:var(--ink);
   border:1px solid var(--line);border-radius:13px;padding:12px;background:rgba(16,34,58,.7);
-  cursor:pointer;min-height:190px}
+  cursor:pointer}
 .motor-card:hover{border-color:var(--line-strong);background:rgba(21,43,69,.9)}
 .motor-card:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 .motor-card.selected{border-color:var(--cyan);background:rgba(8,145,178,.16);
   box-shadow:0 0 0 2px rgba(103,232,249,.18)}
 .motor-card .m-head{display:flex;align-items:center;gap:7px;font-weight:900;font-size:.9rem}
 .motor-card .m-head .ico{font-size:1.25rem}
-.motor-card .m-tag{font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
-  font-weight:800}
 .motor-specs{display:flex;flex-direction:column;gap:3px;font-size:.76rem;line-height:1.35}
 .motor-specs span{display:flex;justify-content:space-between;gap:6px;border-bottom:1px dotted rgba(148,190,230,.18);
   padding-bottom:2px}
 .motor-specs b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .motor-specs b.ok{color:var(--green)}.motor-specs b.bad{color:var(--red)}.motor-specs b.warn{color:var(--amber)}
-.motor-price{margin-top:auto;font-size:.8rem;font-weight:900;color:#fde7b0}
 
 .gauge{display:flex;flex-direction:column;gap:3px;margin:8px 0}
 .gauge .g-label{display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted);
@@ -546,7 +543,7 @@ body[data-phase="n4test"] #n4-reprendre{display:none}
 }
 
 /* --------------------------------------------------------------------------
-   Impression : la fiche élève est un document séparé, mais si l'élève imprime
+   Impression : la trace écrite est la feuille papier unique ; si l'élève imprime
    le jeu, on masque la 3D et on garde le contenu du carnet.
    -------------------------------------------------------------------------- */
 @media print{
@@ -723,7 +720,7 @@ body[data-phase="hub"] #pannes-chips,body[data-phase="briefing"] #pannes-chips{d
     <div class="brief">
       <div><b>1.</b> Visitez la maison et inspectez les éléments connectés.</div>
       <div><b>2.</b> Testez vos hypothèses et observez la nuit simulée.</div>
-      <div><b>3.</b> Écrivez votre diagnostic sur la fiche élève.</div>
+      <div><b>3.</b> Écrivez votre diagnostic et votre conclusion sur la feuille papier (page 3).</div>
     </div>
     <div class="controls-line">
       <span><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou flèches pour marcher</span>
@@ -749,7 +746,7 @@ body[data-phase="hub"] #pannes-chips,body[data-phase="briefing"] #pannes-chips{d
       <div><span>Cuisine</span><b id="final-code-cafe">CUISINE-OK</b></div>
       <div id="final-code-n4-wrap" hidden><span>Garage</span><b id="final-code-n4">GARAGE-24</b></div>
     </div>
-    <p class="small muted" id="final-note">Recopiez ce code sur votre fiche élève. Il prouve que vous êtes allé au bout de l'enquête.</p>
+    <p class="small muted" id="final-note">Reportez votre conclusion et le code sur la feuille papier (page 3). Le code prouve que vous êtes allé au bout de l'enquête.</p>
     <div class="intro-actions">
       <button type="button" class="btn primary big" id="btn-final-next" hidden>Continuer vers le garage →</button>
       <button type="button" class="btn ghost big" id="btn-rejouer">Rejouer</button>
@@ -887,7 +884,7 @@ const OBJECTS = {
   },
   voletMoteur: {
     id: 'voletMoteur', icon: '⚙️', name: 'Moteur du volet',
-    cat: 'PANNES · ACTIONNEUR', short: 'le moteur du volet',
+    cat: 'PANNES · MOTEUR', short: 'le moteur du volet',
     pos: new THREE.Vector3(-3.8, 1.7, -4.0), labelY: 2.2,
     zone: new THREE.Vector3(-4.0, 0, -1.6), radius: 1.3, panne: 'volet'
   },
@@ -986,33 +983,33 @@ const MISSIONS = {
   lumiere: {
     id: 'lumiere', icon: '💡', titre: 'La lumière fantôme',
     question: 'Pourquoi la lampe du salon s\'allume-t-elle chaque nuit, alors que toute la famille dort ?',
-    objectif: 'Inspecter les 4 éléments connectés, tester une hypothèse, puis rédiger une solution libre sur la fiche.',
-    fiche: 'page 1',
+    objectif: 'Inspecter les 4 éléments connectés, tester une hypothèse, puis rédiger une solution libre sur la feuille papier (page 3, partie N3).',
+    fiche: 'page 3, partie N3',
     phase: 'explore',
     code: 'LUCIOLE-47'
   },
   volet: {
     id: 'volet', icon: '🪟', titre: 'Le volet bloqué',
     question: 'Pourquoi le volet de la chambre ne se ferme-t-il plus, alors que le moteur tourne ?',
-    objectif: 'Inspecter le volet, le moteur et le rail, puis tester la cause du blocage.',
-    fiche: 'page 2',
+    objectif: 'Inspecter le volet, le moteur et le rail, puis tester la cause du blocage, puis reporter votre conclusion et le code sur la feuille papier (page 3, partie N3).',
+    fiche: 'page 3, partie N3',
     phase: 'pannes',
     code: 'VOLET-OK'
   },
   cafe: {
     id: 'cafe', icon: '🍳', titre: 'La cuisine connectée',
     question: 'Pourquoi la cafetière et le frigo connecté ne répondent-ils plus, alors qu\'ils fonctionnent en local ?',
-    objectif: 'Inspecter la box Wi-Fi, la cafetière, le téléphone, le frigo et le boîtier Bluetooth, puis choisir les deux actions à réaliser.',
-    fiche: 'page 2',
+    objectif: 'Inspecter la box Wi-Fi, la cafetière, le téléphone, le frigo et le boîtier Bluetooth, puis choisir les deux actions à réaliser et reporter votre conclusion et le code sur la feuille papier (page 3, partie N3).',
+    fiche: 'page 3, partie N3',
     phase: 'pannes',
     code: 'CUISINE-OK'
   },
 
   garage: {
     id: 'garage', icon: '🚪', titre: 'Le garage automatique',
-    question: 'Comment automatiser la porte du garage, l\'éclairage et l\'alarme, sans danger ?',
-    objectif: 'Remettre dans l\'ordre les 5 étapes de l\'automatisme, choisir l\'actionneur, sélectionner les sécurités et tester le scénario.',
-    fiche: 'page 1',
+    question: 'Comment ouvrir la porte, allumer la lumière et alerter sans danger ?',
+    objectif: 'Remettre les 5 étapes dans l\'ordre, choisir le moteur, sélectionner les sécurités, tester le scénario.',
+    fiche: '',
     phase: 'n4',
     code: 'GARAGE-24'
   }
@@ -1049,7 +1046,7 @@ try {
   box.className = 'webgl-error';
   box.innerHTML = '<h2>La 3D ne peut pas démarrer</h2>' +
     '<p>Ce navigateur n\'a pas pu ouvrir un contexte WebGL. Activez l\'accélération matérielle ' +
-    'ou ouvrez le jeu dans un navigateur récent (Chrome, Firefox, Edge). La fiche élève reste utilisable.</p>';
+    'ou ouvrez le jeu dans un navigateur récent (Chrome, Firefox, Edge). La feuille papier (page 3) reste utilisable.</p>';
   document.body.appendChild(box);
   throw error;
 }
@@ -2633,11 +2630,9 @@ function adapterIntro() {
     $('#topbar .brand-kicker').textContent = '4e · SFC1 · Séquence 5 · N4';
     $('#topbar .brand strong').textContent = 'Le garage automatique';
     titre.innerHTML = 'Le garage<br><span>automatique</span>';
-    lead.textContent = 'La famille veut automatiser son garage : la porte doit s\'ouvrir à l\'arrivée de la voiture, la lumière doit s\'allumer et l\'alarme doit se déclencher si la porte s\'ouvre sans autorisation.';
-    brief.innerHTML = '<div><b>1.</b> Lisez l\'énoncé et la question à résoudre.</div>' +
-      '<div><b>2.</b> Remettez les 5 étapes de l\'automatisme dans l\'ordre.</div>' +
-      '<div><b>3.</b> Choisissez l\'actionneur et les sécurités, puis testez le scénario.</div>';
-    bouton.textContent = 'Commencer la mission';
+    lead.textContent = 'La porte s\'ouvre à l\'arrivée de la voiture. La lumière s\'allume. L\'alarme se déclenche si la porte s\'ouvre sans autorisation.';
+    brief.hidden = true;
+    bouton.textContent = 'Commencer';
     $('#intro .controls-line').hidden = true;
     $('#btn-missions').hidden = true;
   } else {
@@ -2646,7 +2641,7 @@ function adapterIntro() {
     lead.textContent = 'Trois enquêtes vous attendent dans la maison connectée : la lumière fantôme, le volet bloqué et la cuisine connectée. Choisissez celle que votre groupe doit résoudre.';
     brief.innerHTML = '<div><b>1.</b> Choisissez une mission dans le menu.</div>' +
       '<div><b>2.</b> Lisez l\'énoncé, inspectez et testez.</div>' +
-      '<div><b>3.</b> Notez le code et vos observations sur la fiche papier.</div>';
+      '<div><b>3.</b> Reportez votre conclusion et le code sur la feuille papier (page 3, partie N3) à la fin de chaque mission.</div>';
     bouton.textContent = 'Choisir une mission';
   }
 }
@@ -2820,7 +2815,7 @@ function renderCarnet() {
 
   if (mission === 'garage') {
     $('#carnet-list').innerHTML = `<div class="carnet-item"><div class="ci-head"><span class="ico">🚪</span>Mission garage</div>
-      <p>La conception se fait dans les fenêtres de mission : chaîne de l'automatisme, choix de l'actionneur, sécurité et scénario. Le code s'affiche à la fin.</p></div>`;
+      <p>Trois étapes : la chaîne, le moteur, les sécurités. Le code s'affiche à la fin.</p></div>`;
     btn.hidden = true;
     hint.textContent = 'Suivez les étapes de la mission dans la fenêtre de conception.';
     return;
@@ -2852,7 +2847,7 @@ function renderCarnet() {
       </div>`);
     $('#carnet-list').innerHTML = parts.join('');
     btn.hidden = true;
-    hint.textContent = p.solved ? 'Mission résolue : note le code sur la fiche, puis termine la mission.' : (wifiManquant ? 'Ouvrez l\'écran de la cafetière et cliquez sur le symbole Wi-Fi.' : (boitierManquant ? 'Inspectez le boîtier Bluetooth du frigo.' : `Inspectez les ${totalObjets} éléments, puis choisissez ${pid === 'volet' ? 'les deux causes' : 'les deux actions'}.`));
+    hint.textContent = p.solved ? 'Mission résolue : reporte ta conclusion et le code sur la feuille papier (page 3, partie N3), puis termine la mission.' : (wifiManquant ? 'Ouvrez l\'écran de la cafetière et cliquez sur le symbole Wi-Fi.' : (boitierManquant ? 'Inspectez le boîtier Bluetooth du frigo.' : `Inspectez les ${totalObjets} éléments, puis choisissez ${pid === 'volet' ? 'les deux causes' : 'les deux actions'}.`));
     return;
   }
 
@@ -2910,7 +2905,7 @@ function renderCarnet() {
     hint.textContent = 'Vous avez les 4 indices : formulez une hypothèse et testez-la dans la maison.';
   } else {
     btn.textContent = 'Terminer la mission';
-    hint.textContent = 'Mission lumière résolue ! Rédige ta solution sur la fiche papier, puis relève le code ' + state.n3.code + '.';
+    hint.textContent = 'Mission lumière résolue ! Rédige ta solution libre sur la feuille papier (page 3, partie N3), puis reporte le code ' + state.n3.code + '.';
   }
 }
 
@@ -2956,12 +2951,8 @@ function startGame() {
   $('#final').hidden = true;
   if (APP_MODE === 'n4') {
     state.mission = 'garage';
-    state.briefMission = 'garage';
-    positionnerMission('garage');
-    setPhase('briefing');
-    setMission('Mission · Le garage automatique', false);
-    updateTopbar();
-    openMissionBrief('garage');
+    state.briefMission = null;
+    goToN4();
     focusJeu();
     return;
   }
@@ -3006,8 +2997,8 @@ function openMissionHub() {
     <h2 id="modal-title">Choisir une mission</h2>
     <p class="lead">Choisissez l'énigme que vous devez résoudre. Vous pouvez revenir à ce menu à tout moment avec le bouton <b>🎯 Missions</b> : chaque élève du groupe peut ainsi traiter une enquête différente.</p>
     <div class="mission-grid">${cards}</div>
-    <p class="note-inline">Le jeu ne note pas : la <b>fiche papier</b> reste le juge de paix. Notez vos observations, votre diagnostic et le code de chaque mission terminée.</p>
-    ${toutes ? '<p class="note-inline" style="color:#b9f6dc"><b>Les trois missions sont résolues.</b> Tous les codes sont affichés ci-dessus ; recopiez-les sur la fiche.</p>' : ''}
+    <p class="note-inline">Le jeu ne note pas : la <b>feuille papier</b> reste le juge de paix. À la fin de chaque mission, reportez votre conclusion et le code sur la feuille papier — page 3, partie N3.</p>
+    ${toutes ? '<p class="note-inline" style="color:#b9f6dc"><b>Les trois missions sont résolues.</b> Tous les codes sont affichés ci-dessus ; reportez-les avec vos conclusions sur la feuille papier (page 3, partie N3).</p>' : ''}
     <div class="actions-row">
       ${state.mission && !missionSolved(state.mission) ? '<button type="button" class="btn ghost" data-action="resume-mission">Reprendre la mission en cours</button>' : ''}
       <button type="button" class="btn ghost" data-action="close">Fermer</button>
@@ -3026,9 +3017,9 @@ function openMissionBrief(id) {
     <p class="brief-question">${m.question}</p>
     <div class="clue-box"><span class="tag">Ce que tu dois faire</span>
       <p style="margin:4px 0 0">${m.objectif}</p>
-      <p class="note" style="margin:6px 0 0">À la fin, note le code sur ta fiche papier (${m.fiche}).</p>
+      <p class="note" style="margin:6px 0 0">À la fin, ${m.id === 'garage' ? 'le code s’affiche : note-le pour la correction.' : 'reporte ta conclusion et le code sur la feuille papier (page 3, partie N3).'}</p>
     </div>
-    <p class="note-inline">La fiche papier est le juge de paix : le jeu sert à enquêter, à tester et à comprendre. Prends le temps de lire l'énoncé ci-dessus avant de commencer.</p>
+    <p class="note-inline">La feuille papier est le juge de paix : le jeu sert à enquêter, à tester et à comprendre. À la fin, tu y reportes ta conclusion et le code. Prends le temps de lire l'énoncé ci-dessus avant de commencer.</p>
     <label class="brief-check" for="brief-read">
       <input type="checkbox" id="brief-read">
       <span>J'ai lu l'énoncé et je sais quel problème je dois résoudre.</span>
@@ -3132,19 +3123,29 @@ function finishMission(id) {
   updateTopbar();
   const m = MISSIONS[id];
   if (!m) return openMissionHub();
+  if (APP_MODE === 'n4') {
+    openModal(`<p class="eyebrow">Mission terminée</p>
+      <h2 id="modal-title">Garage automatisé</h2>
+      <div class="test-result good">
+        <span class="verdict good">Code : <span class="mission-code">${missionCode(id)}</span></span>
+        <p class="note" style="margin:8px 0 0">Le code GARAGE-24 s’affiche : notez-le pour la correction.</p>
+      </div>
+      <div class="actions-row">
+        <button type="button" class="btn primary" data-action="replay-n4">Rejouer →</button>
+      </div>`);
+    return;
+  }
   const toutes = missionsPourApp().every(missionSolved);
   openModal(`<p class="eyebrow">Mission terminée</p>
     <h2 id="modal-title">${m.titre} : résolue !</h2>
     <div class="test-result good">
       <span class="verdict good">Mission accomplie</span>
       <p style="margin:8px 0 0"><strong>Code : <span class="mission-code">${missionCode(id)}</span></strong></p>
-      <p class="note" style="margin:8px 0 0">Recopie ce code et tes observations sur la fiche papier (${m.fiche}).</p>
+      <p class="note" style="margin:8px 0 0">Reporte ta conclusion et ce code sur la feuille papier (page 3, partie N3).</p>
     </div>
-    <p class="lead">${APP_MODE === 'n4' ? 'La mission garage est terminée. Note le code sur la fiche N4.' : (toutes ? 'Les trois missions N3 sont résolues. Tu peux retrouver les codes dans le menu des missions.' : 'Tu peux maintenant choisir une autre énigme : le menu des missions affiche les codes déjà obtenus.')}</p>
+    <p class="lead">${toutes ? 'Les trois missions N3 sont résolues. Tu peux retrouver les codes dans le menu des missions.' : 'Tu peux maintenant choisir une autre énigme : le menu des missions affiche les codes déjà obtenus.'}</p>
     <div class="actions-row">
-      ${APP_MODE === 'n4'
-        ? '<button type="button" class="btn primary" data-action="replay-n4">Rejouer la mission →</button>'
-        : '<button type="button" class="btn primary" data-action="open-hub">Choisir une autre mission →</button>'}
+      <button type="button" class="btn primary" data-action="open-hub">Choisir une autre mission →</button>
     </div>`);
 }
 
@@ -3863,7 +3864,7 @@ function showHypothesisResult() {
     explanation = `<ul>
       <li>Le capteur est réglé moins sensible : il ne se déclenche plus sur les passages inutiles.</li>
       <li>La plage « nuit » empêche la lampe de s'allumer entre 23 h et 6 h.</li>
-      <li>Le problème est résolu. Rédige maintenant ta solution libre sur la fiche papier.</li></ul>`;
+      <li>Le problème est résolu. Rédige maintenant ta solution libre sur la feuille papier (page 3, partie N3), puis reporte ton code.</li></ul>`;
   } else if (sel.has('sensor') && !sel.has('night')) {
     explanation = `<ul>
       <li>Le capteur est moins sensible : les déclenchements inutiles disparaissent.</li>
@@ -4268,7 +4269,7 @@ function showFinalN3() {
   $('#btn-final-next').hidden = false;
   $('#btn-final-next').textContent = 'Continuer vers le garage →';
   $('#btn-rejouer').hidden = false;
-  $('#final-note').textContent = 'Recopiez les trois codes sur votre fiche élève (page 1 pour la lumière, page 2 pour le volet et la cafetière), puis passez à la conception du garage.';
+  $('#final-note').textContent = 'Reportez vos trois conclusions et les codes LUCIOLE-47, VOLET-OK et CUISINE-OK sur la feuille papier — page 3, partie N3 — puis passez à la conception du garage.';
   setPhase('final');
 }
 
@@ -4283,25 +4284,25 @@ const CHAIN_CARDS = {
   usager:      { icon: '🧑', name: 'Usager' },
   telecommande:{ icon: '🎮', name: 'Télécommande' },
   controleur:  { icon: '🧠', name: 'Contrôleur' },
-  actionneur:  { icon: '⚙️', name: 'Actionneur' },
+  moteur:      { icon: '⚙️', name: 'Moteur' },
   porte:       { icon: '🚪', name: 'Porte' }
 };
-const CHAIN_ORDER = ['usager', 'telecommande', 'controleur', 'actionneur', 'porte'];
-const CHAIN_BANK_ORDER = ['controleur', 'porte', 'usager', 'actionneur', 'telecommande'];
+const CHAIN_ORDER = ['usager', 'telecommande', 'controleur', 'moteur', 'porte'];
+const CHAIN_BANK_ORDER = ['controleur', 'porte', 'usager', 'moteur', 'telecommande'];
 
 const MOTORS = {
-  A: { nom: 'Actionneur A', puissance: 150, temps: 8, prix: '89 €', ok: true },
-  B: { nom: 'Actionneur B', puissance: 90, temps: 7, prix: '59 €', ok: false },
-  C: { nom: 'Actionneur C', puissance: 180, temps: 28, prix: '129 €', ok: false }
+  A: { nom: 'Moteur A', puissance: 150, temps: 8, ok: true },
+  B: { nom: 'Moteur B', puissance: 90, temps: 7, ok: false },
+  C: { nom: 'Moteur C', puissance: 180, temps: 28, ok: false }
 };
 
 const SAFETY = [
-  { id: 'endstop', icon: '🛑', nom: 'Capteur de fin de course', desc: 'Arrête le moteur quand la porte est ouverte ou fermée.', essentiel: true },
-  { id: 'obstacle', icon: '🚧', nom: 'Détecteur d\'obstacle', desc: 'Rouvre la porte si un obstacle est détecté.', essentiel: true },
-  { id: 'presence', icon: '👤', nom: 'Capteur de présence', desc: 'Allume la lumière quand quelqu\'un entre.', essentiel: true },
-  { id: 'alarm', icon: '🚨', nom: 'Détecteur d\'ouverture', desc: 'Déclenche l\'alarme si la porte s\'ouvre sans autorisation.', essentiel: true },
-  { id: 'camera', icon: '📷', nom: 'Caméra de surveillance', desc: 'Enregistre des images du garage.', essentiel: false },
-  { id: 'solar', icon: '☀️', nom: 'Panneau solaire', desc: 'Produit de l\'électricité pour le garage.', essentiel: false }
+  { id: 'endstop', icon: '🛑', nom: 'Capteur de fin de course', desc: 'Arrête le moteur en fin de course.', essentiel: true },
+  { id: 'obstacle', icon: '🚧', nom: 'Détecteur d\'obstacle', desc: 'Rouvre la porte si un obstacle est présent.', essentiel: true },
+  { id: 'presence', icon: '👤', nom: 'Capteur de présence', desc: 'Allume la lumière à l\'entrée.', essentiel: true },
+  { id: 'alarm', icon: '🚨', nom: 'Détecteur d\'ouverture', desc: 'Alerte si la porte s\'ouvre sans autorisation.', essentiel: true },
+  { id: 'camera', icon: '📷', nom: 'Caméra de surveillance', desc: 'Enregistre des images.', essentiel: false },
+  { id: 'solar', icon: '☀️', nom: 'Panneau solaire', desc: 'Produit de l\'électricité.', essentiel: false }
 ];
 
 function wait(ms) {
@@ -4329,25 +4330,27 @@ function goToN4() {
 }
 
 function openGarageBriefing() {
-  openModal(`<p class="eyebrow">Mission N4 · Concevoir</p>
-    <h2 id="modal-title">Le garage doit s'ouvrir tout seul</h2>
-    <p class="lead">La famille de Léo et Mila veut automatiser son garage : la porte doit s'ouvrir à l'arrivée de la voiture, la lumière doit s'allumer et l'alarme doit se déclencher si la porte est ouverte sans autorisation.</p>
+  openModal(`<p class="eyebrow">N4 · Le garage automatique</p>
+    <h2 id="modal-title">Automatiser le garage</h2>
+    <p class="lead">La porte s'ouvre à l'arrivée de la voiture. La lumière s'allume. L'alarme se déclenche si la porte s'ouvre sans autorisation.</p>
     <div class="clue-box"><span class="tag">Cahier des charges</span>
       <ul style="margin:6px 0 0;padding-left:18px;font-size:.86rem;line-height:1.5">
-        <li>La porte pèse <b>60 kg</b> : l'actionneur (le moteur) doit être assez puissant pour la lever.</li>
-        <li>Le constructeur indique qu'il faut au moins <b>120 W</b> et un temps d'ouverture entre <b>6 et 10 s</b>.</li>
-        <li>Un actionneur trop faible fait caler la porte ; un actionneur trop lent fait attendre trop longtemps.</li>
-        <li>Le système doit être <b>sûr</b> : la porte ne doit jamais coincer une personne ou la voiture.</li>
+        <li>Porte : <b>60 kg</b>.</li>
+        <li>Moteur : au moins <b>120 W</b>, ouverture en <b>6 à 10 s</b>.</li>
+        <li>Sécurité : ne jamais coincer une personne ou la voiture.</li>
       </ul>
     </div>
-    <h3>Votre mission en trois étapes</h3>
     <div class="steps">
-      <span class="step active">1 · Chaîne de l'automatisme</span>
-      <span class="step">2 · Choix de l'actionneur</span>
-      <span class="step">3 · Sécurité et scénario</span>
+      <span class="step active">1 · Chaîne</span>
+      <span class="step">2 · Moteur</span>
+      <span class="step">3 · Sécurités</span>
     </div>
+    <label class="brief-check" for="brief-read">
+      <input type="checkbox" id="brief-read">
+      <span>J'ai lu l'énoncé.</span>
+    </label>
     <div class="actions-row">
-      <button type="button" class="btn primary" data-action="n4-briefing">Construire la chaîne →</button>
+      <button type="button" class="btn primary" id="brief-start" data-action="n4-briefing" disabled>Construire la chaîne →</button>
     </div>`);
   if (APP_MODE === 'n4') $('#modal-close').hidden = true;
 }
@@ -4384,27 +4387,27 @@ function updateChainUI() {
   const verify = $('#chain-verify');
   if (verify) verify.disabled = state.n4.chain.some(id => !id);
   const feedback = $('#chain-feedback');
-  if (feedback && state.n4.chain.every(id => id)) feedback.textContent = 'Tous les emplacements sont remplis. Vérifiez l\'ordre.';
+  if (feedback && state.n4.chain.every(id => id)) feedback.textContent = 'Tous les emplacements sont remplis.';
 }
 
 function openChainStep() {
   state.n4.etape = 1;
   state.n4.selectedCard = null;
-  openModal(`<p class="eyebrow">Mission N4 · Étape 1</p>
+  openModal(`<p class="eyebrow">N4 · Étape 1</p>
     <h2 id="modal-title">La chaîne de l'automatisme</h2>
-    <p class="lead">Replacez les <strong>5 éléments</strong> dans l'ordre, de la personne qui commande jusqu'à la porte. Il n'y a pas d'intrus : tous les éléments servent.</p>
+    <p class="lead">Replacez les 5 éléments dans l'ordre, de l'usager à la porte.</p>
     <div class="steps">
-      <span class="step active">1 · Chaîne de l'automatisme</span>
-      <span class="step">2 · Choix de l'actionneur</span>
-      <span class="step">3 · Sécurité et scénario</span>
+      <span class="step active">1 · Chaîne</span>
+      <span class="step">2 · Moteur</span>
+      <span class="step">3 · Sécurités</span>
     </div>
     <div class="chain-slots" id="chain-slots"></div>
     <p class="note-inline" id="chain-feedback" role="status"></p>
     <h3>Les éléments disponibles</h3>
     <div class="bank" id="chain-bank"></div>
     <details class="chain-help"><summary>Coup de pouce</summary>
-      <p><b>Usager</b> : donne l'ordre. <b>Télécommande</b> : transmet cet ordre. <b>Contrôleur</b> : reçoit l'ordre et commande. <b>Actionneur</b> : fait bouger la porte. <b>Porte</b> : s'ouvre ou se ferme.</p>
-      <p>Cliquez un élément puis un emplacement, ou glissez-déposez. Utilisez la touche <kbd>Entrée</kbd> au clavier.</p>
+      <p><b>Usager</b> : donne l'ordre. <b>Télécommande</b> : le transmet. <b>Contrôleur</b> : commande. <b>Moteur</b> : fait bouger la porte. <b>Porte</b> : s'ouvre.</p>
+      <p>Cliquez un élément puis un emplacement, ou glissez-déposez.</p>
     </details>
     <div class="actions-row">
       <button type="button" class="btn primary" id="chain-verify" data-action="chain-verify" disabled>Vérifier ma chaîne</button>
@@ -4446,7 +4449,7 @@ function verifyChain() {
   if (wrong >= 0) {
     const slot = $(`#chain-slots .slot[data-slot="${wrong}"]`);
     if (slot) slot.classList.add('bad');
-    const msg = 'Ce n\'est pas encore le bon ordre : commencez par l\'usager et terminez par la porte.';
+    const msg = 'Ordre incorrect : commencez par l\'usager, terminez par la porte.';
     const fb = $('#chain-feedback');
     if (fb) fb.innerHTML = `<span style="color:#fb7185">✕ ${msg}</span>`;
     toast('La chaîne se bloque. Observez l\'élément en rouge.', 'bad', 3600);
@@ -4470,20 +4473,10 @@ function verifyChain() {
 
 function openChainSuccess() {
   openModal(`<p class="eyebrow">Étape 1 réussie</p>
-    <h2 id="modal-title">La chaîne de l'automatisme est correcte</h2>
-    <p class="lead">L'usager donne l'ordre avec la télécommande ; le contrôleur le reçoit et commande l'actionneur ; l'actionneur fait bouger la porte.</p>
-    <div class="test-result good">
-      <span class="verdict good">Chaîne correcte</span>
-      <ul>
-        <li><b>Usager</b> : décide d'ouvrir ou de fermer.</li>
-        <li><b>Télécommande</b> : envoie l'ordre.</li>
-        <li><b>Contrôleur</b> : reçoit l'ordre et commande l'actionneur.</li>
-        <li><b>Actionneur</b> : moteur qui fait bouger la porte.</li>
-        <li><b>Porte</b> : s'ouvre ou se ferme.</li>
-      </ul>
-    </div>
+    <h2 id="modal-title">Chaîne correcte</h2>
+    <p class="lead">Usager → Télécommande → Contrôleur → Moteur → Porte.</p>
     <div class="actions-row">
-      <button type="button" class="btn primary" data-action="chain-next">Choisir l'actionneur →</button>
+      <button type="button" class="btn primary" data-action="chain-next">Choisir le moteur →</button>
     </div>`);
 }
 
@@ -4491,35 +4484,33 @@ function openChainSuccess() {
 function motorCardHTML(id, m) {
   return `<button type="button" class="motor-card" data-motor="${id}" aria-pressed="${state.n4.motor === id}">
     <div class="m-head"><span class="ico" aria-hidden="true">⚙️</span>${m.nom}</div>
-    <div class="m-tag">Moteur électrique</div>
     <div class="motor-specs">
       <span>Puissance <b>${m.puissance} W</b></span>
       <span>Temps d'ouverture <b>${m.temps} s</b></span>
     </div>
-    <div class="motor-price">${m.prix}</div>
   </button>`;
 }
 
 function openMotorStep() {
   state.n4.etape = 2;
-  openModal(`<p class="eyebrow">Mission N4 · Étape 2</p>
-    <h2 id="modal-title">Choisir l'actionneur de la porte</h2>
-    <p class="lead">Comparez les trois actionneurs (moteurs) au cahier des charges. Un seul est adapté : justifiez votre choix sur la fiche élève.</p>
+  openModal(`<p class="eyebrow">N4 · Étape 2</p>
+    <h2 id="modal-title">Choisir le moteur</h2>
+    <p class="lead">Comparez les trois moteurs au cahier des charges.</p>
     <div class="steps">
-      <span class="step done">1 · Chaîne de l'automatisme</span>
-      <span class="step active">2 · Choix de l'actionneur</span>
-      <span class="step">3 · Sécurité et scénario</span>
+      <span class="step done">1 · Chaîne</span>
+      <span class="step active">2 · Moteur</span>
+      <span class="step">3 · Sécurités</span>
     </div>
     <div class="clue-box"><span class="tag">Cahier des charges</span>
-      La porte pèse <b>60 kg</b>. Le constructeur indique qu'il faut au moins <b>120 W</b> et un temps d'ouverture entre <b>6 et 10 s</b>.
+      Porte : <b>60 kg</b>. Minimum <b>120 W</b>. Ouverture en <b>6 à 10 s</b>.
     </div>
     <div class="motor-grid">${Object.entries(MOTORS).map(([id, m]) => motorCardHTML(id, m)).join('')}</div>
     <div id="motor-gauge"></div>
     <details class="note-inline"><summary>Coup de pouce</summary>
-      <p>La puissance indique la force de l'actionneur ; le temps d'ouverture indique sa rapidité. Une puissance insuffisante fait caler la porte ; un temps trop long rend la porte trop lente.</p>
+      <p>La puissance donne la force ; le temps d'ouverture donne la vitesse.</p>
     </details>
     <div class="actions-row">
-      <button type="button" class="btn primary" data-action="motor-test">Tester cet actionneur</button>
+      <button type="button" class="btn primary" data-action="motor-test">Tester ce moteur</button>
       <button type="button" class="btn ghost" data-action="replay-n4">Revenir à l'accueil</button>
     </div>`, { large: true });
   updateMotorUI();
@@ -4532,7 +4523,7 @@ function updateMotorUI() {
   const g = $('#motor-gauge');
   if (!g) return;
   if (!state.n4.motor) {
-    g.innerHTML = '<p class="note-inline">Sélectionnez un actionneur pour voir ses caractéristiques.</p>';
+    g.innerHTML = '<p class="note-inline">Sélectionnez un moteur.</p>';
     return;
   }
   const m = MOTORS[state.n4.motor];
@@ -4571,19 +4562,17 @@ function testMotor() {
 }
 
 function showMotorResult(id) {
-  const m = MOTORS[id];
   if (id === 'A') {
     state.n4.motorSolved = true;
     openModal(`<p class="eyebrow">Étape 2 réussie</p>
-      <h2 id="modal-title">L'actionneur A est adapté</h2>
+      <h2 id="modal-title">Le moteur A convient</h2>
       <div class="test-result good">
-        <span class="verdict good">Choix justifié</span>
-        <ul>
-          <li>Puissance : <b>150 W</b>, supérieure aux 120 W nécessaires.</li>
-          <li>Temps d'ouverture : <b>8 s</b>, dans la plage 6–10 s.</li>
-          <li>La porte s'ouvre sans à-coup et ne cale pas.</li>
-          <li>Il est un peu plus cher, mais il répond au cahier des charges.</li>
-        </ul>
+        <span class="verdict good">Adapté</span>
+        <div class="big">
+          <div><span>Puissance</span><b>150 <small>W</small></b></div>
+          <div><span>Temps</span><b>8 <small>s</small></b></div>
+        </div>
+        <p style="margin:8px 0 0">150 W ≥ 120 W. 8 s, entre 6 et 10 s.</p>
       </div>
       <div class="actions-row">
         <button type="button" class="btn primary" data-action="motor-next">Sécuriser le garage →</button>
@@ -4592,34 +4581,32 @@ function showMotorResult(id) {
   }
   if (id === 'B') {
     openModal(`<p class="eyebrow">Résultat du test</p>
-      <h2 id="modal-title">L'actionneur B cale à mi-course</h2>
+      <h2 id="modal-title">Le moteur B cale</h2>
       <div class="test-result bad">
         <span class="verdict bad">Puissance insuffisante</span>
         <div class="big">
           <div><span>Puissance</span><b>90 <small>W</small></b></div>
           <div><span>Requis</span><b>120 <small>W</small></b></div>
         </div>
-        <ul><li>Le moteur force mais la porte ne monte pas : 90 W &lt; 120 W.</li>
-        <li>Il est moins cher, mais il ne répond pas au cahier des charges.</li></ul>
+        <p style="margin:8px 0 0">90 W &lt; 120 W : le moteur ne lève pas la porte.</p>
       </div>
       <div class="actions-row">
-        <button type="button" class="btn primary" data-action="retry-motor">Comparer un autre moteur</button>
+        <button type="button" class="btn primary" data-action="retry-motor">Tester un autre moteur</button>
       </div>`);
     return;
   }
   openModal(`<p class="eyebrow">Résultat du test</p>
-    <h2 id="modal-title">L'actionneur C est trop lent</h2>
+    <h2 id="modal-title">Le moteur C est trop lent</h2>
     <div class="test-result bad">
       <span class="verdict bad">Temps trop long</span>
       <div class="big">
         <div><span>Temps</span><b>28 <small>s</small></b></div>
         <div><span>Attendu</span><b>6–10 <small>s</small></b></div>
       </div>
-      <ul><li>La porte mettrait 28 secondes à s'ouvrir : c'est trop lent.</li>
-      <li>Il est puissant, mais il ne répond pas au cahier des charges.</li></ul>
+      <p style="margin:8px 0 0">28 s &gt; 10 s : la porte met trop de temps à s'ouvrir.</p>
     </div>
     <div class="actions-row">
-      <button type="button" class="btn primary" data-action="retry-motor">Comparer un autre moteur</button>
+      <button type="button" class="btn primary" data-action="retry-motor">Tester un autre moteur</button>
     </div>`);
 }
 
@@ -4634,13 +4621,13 @@ function safetyCardHTML(s) {
 
 function openSafetyStep() {
   state.n4.etape = 3;
-  openModal(`<p class="eyebrow">Mission N4 · Étape 3</p>
-    <h2 id="modal-title">Sécuriser et automatiser</h2>
-    <p class="lead">Le scénario doit ouvrir la porte, éclairer le garage et alerter en cas d'intrusion. Sélectionnez les <strong>4 fonctions indispensables</strong> : les deux autres sont utiles mais ne répondent pas au besoin.</p>
+  openModal(`<p class="eyebrow">N4 · Étape 3</p>
+    <h2 id="modal-title">Sécuriser le garage</h2>
+    <p class="lead">Choisissez les 4 fonctions indispensables : ouvrir, éclairer, alerter, protéger.</p>
     <div class="steps">
-      <span class="step done">1 · Chaîne de l'automatisme</span>
-      <span class="step done">2 · Choix du moteur</span>
-      <span class="step active">3 · Sécurité et scénario</span>
+      <span class="step done">1 · Chaîne</span>
+      <span class="step done">2 · Moteur</span>
+      <span class="step active">3 · Sécurités</span>
     </div>
     <div class="safety-grid">${['presence','camera','endstop','solar','alarm','obstacle'].map(id => safetyCardHTML(SAFETY.find(s => s.id === id))).join('')}</div>
     <p class="note-inline" id="safety-count">0 fonction retenue sur 4</p>
@@ -4656,7 +4643,7 @@ function toggleSafety(id) {
     state.n4.safety.delete(id);
   } else {
     if (state.n4.safety.size >= 4) {
-      toast('Choisissez exactement 4 fonctions : retirez-en une d\'abord.', 'bad');
+      toast('Quatre fonctions au maximum.', 'bad');
       return;
     }
     state.n4.safety.add(id);
@@ -4673,7 +4660,7 @@ function updateSafetyCount() {
 function testSafety() {
   state.pendingToast = null;
   if (state.n4.safety.size !== 4) {
-    toast('Sélectionnez exactement 4 fonctions.', 'bad');
+    toast('Sélectionnez 4 fonctions.', 'bad');
     return;
   }
   if (!state.n4.chainSolved || !state.n4.motorSolved) {
@@ -4751,15 +4738,10 @@ function showSafetyResult(missing) {
   if (ok) {
     state.n4.safetySolved = true;
     openModal(`<p class="eyebrow">Mission accomplie</p>
-      <h2 id="modal-title">Le garage est automatisé et sécurisé</h2>
+      <h2 id="modal-title">Garage automatisé et sécurisé</h2>
       <div class="test-result good">
         <span class="verdict good">Scénario validé</span>
-        <ul>
-          <li>La voiture arrive, la porte s'ouvre et la lumière s'allume.</li>
-          <li>La voiture entre, la porte se ferme et la lumière s'éteint.</li>
-          <li>L'alarme s'arme quand le garage est vide.</li>
-          <li>Les capteurs de fin de course et d'obstacle protègent les personnes et le véhicule.</li>
-        </ul>
+        <p style="margin:8px 0 0">La porte s'ouvre, la lumière s'allume, la voiture entre, tout se referme. L'alarme s'arme.</p>
         <p style="margin:10px 0 0"><strong>Code garage : <span style="color:#fbbf24;font-size:1.2em">${state.n4.code}</span></strong></p>
       </div>
       <div class="actions-row">
@@ -4773,11 +4755,11 @@ function showSafetyResult(missing) {
   if (missing.includes('presence')) incidents.push('Le garage est resté sombre : le capteur de présence manquait.');
   if (missing.includes('alarm')) incidents.push('La porte s\'est ouverte sans déclencher d\'alerte : le détecteur d\'ouverture manquait.');
   openModal(`<p class="eyebrow">Résultat du scénario</p>
-    <h2 id="modal-title">Le scénario n'est pas encore sûr</h2>
+    <h2 id="modal-title">Scénario incomplet</h2>
     <div class="test-result bad">
       <span class="verdict bad">Incident simulé</span>
       <ul>${incidents.map(i => `<li>${i}</li>`).join('')}</ul>
-      <p class="note-inline">Les fonctions choisies ne couvrent pas tout le besoin. Relisez la consigne : ouvrir, éclairer, alerter et protéger.</p>
+      <p class="note-inline">Relisez le cahier des charges : ouvrir, éclairer, alerter, protéger.</p>
     </div>
     <div class="actions-row">
       <button type="button" class="btn primary" data-action="retry-safety">Revoir les fonctions</button>
@@ -4789,18 +4771,15 @@ function showFinalN4() {
   closeModal();
   $('#intro').hidden = true;
   $('#final').hidden = false;
-  $('#final-eyebrow').textContent = 'Mission N4 accomplie';
-  $('#final-title').innerHTML = 'Le garage est<br><span>automatisé !</span>';
-  $('#final-lead').textContent = 'Vous avez reconstitué la chaîne de l\'automatisme, choisi un actionneur adapté et sélectionné les fonctions de sécurité. La famille peut entrer sans descendre de voiture, et le garage reste protégé.';
-  $('#final-code-n3').textContent = state.n3.code;
-  $('#final-code-volet').textContent = state.n3.pannes.volet.code;
-  $('#final-code-cafe').textContent = state.n3.pannes.cafe.code;
+  $('#final-eyebrow').textContent = 'Mission terminée';
+  $('#final-title').innerHTML = 'Le garage est<br><span>automatisé</span>';
+  $('#final-lead').textContent = 'Chaîne reconstituée, moteur choisi, sécurités testées.';
+  $$('.codes > div').forEach(el => { if (el.id !== 'final-code-n4-wrap') el.hidden = true; });
   $('#final-code-n4-wrap').hidden = false;
   $('#final-code-n4').textContent = state.n4.code;
-  $('#btn-final-next').hidden = false;
-  $('#btn-final-next').textContent = 'Continuer vers l\'atelier du garage →';
+  $('#btn-final-next').hidden = true;
   $('#btn-rejouer').hidden = false;
-  $('#final-note').textContent = 'Recopiez le code GARAGE-24 sur la fiche N4, puis passez à l\'atelier de conception du garage connecté.';
+  $('#final-note').textContent = 'Le code GARAGE-24 s’affiche : notez-le pour la correction.';
   setMission('Bilan', false);
   setPhase('final');
 }
@@ -4816,15 +4795,15 @@ function openHelp() {
       <div class="help-grid">
         <div>
           <h3>La mission</h3>
-          <p>Cette application contient uniquement la mission N4. Lisez l'énoncé, puis suivez les trois étapes : chaîne de l'automatisme, choix de l'actionneur, sécurité et scénario.</p>
+          <p>Chaîne, moteur, sécurités. Le jeu ne note pas.</p>
           <h3>La chaîne</h3>
-          <p>Usager → Télécommande → Contrôleur → Actionneur → Porte. Cliquez un élément puis un emplacement, ou glissez-déposez.</p>
+          <p>Usager → Télécommande → Contrôleur → Moteur → Porte.</p>
         </div>
         <div>
-          <h3>La fiche</h3>
-          <p>Notez vos choix et le code final sur la <b>fiche papier N4</b>. Le jeu ne note pas.</p>
+          <h3>La feuille papier</h3>
+          <p>Le code GARAGE-24 s’affiche à la fin du jeu : notez-le pour la correction.</p>
           <h3>Navigation</h3>
-          <p><kbd>Entrée</kbd> valide, <kbd>Échap</kbd> ferme une fenêtre. Aucun déplacement n'est nécessaire.</p>
+          <p><kbd>Entrée</kbd> valide, <kbd>Échap</kbd> ferme.</p>
         </div>
       </div>
       <div class="actions-row"><button type="button" class="btn primary" data-action="close">Fermer</button></div>`);
@@ -4843,9 +4822,9 @@ function openHelp() {
         <h3>Choisir une mission</h3>
         <p>Le bouton <b>🎯 Missions</b> ouvre le menu des trois enquêtes N3 : lumière, volet et cafetière. Choisissez celle que vous devez résoudre ; vous pouvez revenir au menu pour en prendre une autre. Chaque mission commence par un <b>énoncé à lire</b> : cochez « J'ai lu l'énoncé » pour débloquer le bouton de départ.</p>
         <h3>Le carnet</h3>
-        <p>Le bouton <b>📒 Carnet</b> rassemble les indices et les tests de la mission en cours. Il faut avoir inspecté les <b>4 éléments</b> de la lumière, les <b>4 éléments</b> du volet ou les <b>5 éléments</b> de la cuisine pour conclure. La fiche papier garde la trace finale ; la solution se rédige librement sur cette fiche.</p>
+        <p>Le bouton <b>📒 Carnet</b> rassemble les indices et les tests de la mission en cours. Il faut avoir inspecté les <b>4 éléments</b> de la lumière, les <b>4 éléments</b> du volet ou les <b>5 éléments</b> de la cuisine pour conclure. La feuille papier (page 3, partie N3) garde la trace finale ; la conclusion et la solution libre se rédigent sur cette feuille.</p>
         <h3>Les simulations</h3>
-        <p>Les nuits d'essai sont accélérées. Le bouton « Passer » termine la simulation. Rien n'est noté : la fiche élève sert de trace écrite.</p>
+        <p>Les nuits d'essai sont accélérées. Le bouton « Passer » termine la simulation. Rien n'est noté : la feuille papier (page 3, partie N3) sert de trace écrite.</p>
       </div>
     </div>
     <p class="note-inline" style="margin-top:12px">Accessibilité : contrastes élevés, commandes au clavier, pas de limite de temps, transitions réduites par le réglage système « réduire les animations ».</p>
@@ -4960,7 +4939,7 @@ modalBody.addEventListener('click', e => {
   if (slot) {
     const index = Number(slot.dataset.slot);
     if (state.n4.selectedCard) placeChainCard(state.n4.selectedCard, index);
-    else if (state.n4.chain[index]) toast('Cliquez sur ✕ pour retirer cet élément, ou choisissez un autre élément.', '', 2400);
+    else if (state.n4.chain[index]) toast('Cliquez sur ✕ pour retirer cet élément.', '', 2400);
     else toast('Choisissez d\'abord un élément dans la banque.', '', 2000);
     return;
   }
