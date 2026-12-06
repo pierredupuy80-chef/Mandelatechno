@@ -67,6 +67,13 @@
   th{background:var(--bleu-clair);color:var(--bleu)}
   .ip{display:flex;gap:.25rem;align-items:center;flex-wrap:wrap}
   .ip input{width:58px!important;min-height:44px;text-align:center;padding:.35rem!important;font-size:16px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;
+    background:#eef3fa;border-radius:4px;padding:.05rem .25rem}
+  /* Sortie de commande : le texte garde ses colonnes, sans élargir la page. */
+  .console{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78rem;
+    line-height:1.5;margin:.5rem 0;padding:.7rem .8rem;border:1px solid var(--bord);
+    border-radius:10px;background:#f7fafd;color:#22303f;white-space:pre;overflow-x:auto}
+  @media(min-width:520px){.console{font-size:.86rem}}
   .paires{display:grid;gap:.5rem;grid-template-columns:1fr}
   @media(min-width:640px){.paires{grid-template-columns:1fr 1fr}}
   .paires h4{margin:.2rem 0 .4rem;font-size:.95rem;color:var(--gris)}
@@ -353,7 +360,24 @@
       <tr><td>Publique — côté Internet</td><td class="ip">203.0.113.<input type="text" inputmode="numeric" maxlength="3" data-wan="routeur" aria-label="dernier nombre de l'adresse publique du routeur"></td></tr>
     </tbody>
   </table>
-  <p class="enonce">La passerelle d'un poste est l'adresse locale du routeur. Écris-la pour les deux postes.</p>
+  <p class="enonce">Sur le poste fixe de la salle de technologie, la commande <code>ipconfig</code> affiche ceci.</p>
+  <pre class="console" aria-label="Sortie de la commande ipconfig sur le poste fixe">C:\&gt;ipconfig
+
+Configuration IP de Windows
+
+Carte Ethernet Ethernet :
+   Adresse IPv4          : 192.168.1.25
+   Masque de sous-réseau : 255.255.255.0
+   Passerelle par défaut : 192.168.1.1</pre>
+  <p class="enonce">Relève dans cette sortie l'adresse du poste fixe et sa passerelle.</p>
+  <table>
+    <thead><tr><th>Ce que tu lis dans ipconfig</th><th>Valeur</th></tr></thead>
+    <tbody>
+      <tr><td>Adresse IPv4 du poste fixe</td><td><input type="text" inputmode="numeric" autocomplete="off" data-lecture="ip" aria-label="adresse IPv4 du poste fixe lue dans ipconfig"></td></tr>
+      <tr><td>Passerelle par défaut</td><td><input type="text" inputmode="numeric" autocomplete="off" data-lecture="passerelle" aria-label="passerelle par défaut lue dans ipconfig"></td></tr>
+    </tbody>
+  </table>
+  <p class="enonce">Tous les postes du réseau passent par la même passerelle : écris-la pour les deux postes.</p>
   <table>
     <thead><tr><th>Appareil</th><th>Passerelle</th></tr></thead>
     <tbody>
@@ -363,7 +387,7 @@
   </table>
   <div class="actions"><button class="principal" id="config-verifier">Vérifier la configuration</button></div>
   <p class="retour" id="config-retour" role="status" aria-live="polite"></p>
-  <details><summary>Voir l'explication</summary><p>Le routeur a deux interfaces : côté collège, il porte l'adresse locale 192.168.1.1, qui est la passerelle des autres appareils ; côté Internet, il porte l'adresse publique donnée par le fournisseur d'accès, par laquelle les paquets sortent du collège. Chaque poste n'a, lui, qu'une adresse dans le réseau 192.168.1.0.</p></details>
+  <details><summary>Voir l'explication</summary><p>Dans ipconfig, la ligne « Passerelle par défaut » donne l'adresse du routeur dans le réseau du collège : c'est à elle que le poste confie les paquets destinés à Internet. Le routeur a deux interfaces, l'une côté collège (192.168.1.1), l'autre côté Internet (l'adresse publique du fournisseur d'accès). Chaque poste n'a, lui, qu'une adresse dans le réseau 192.168.1.0.</p></details>
 
   <h3>Étape 4 — Tester la communication</h3>
   <p class="enonce">Lance chaque scénario : le chemin du paquet s'allume étape par étape, et la dernière ligne dit s'il arrive.</p>
@@ -939,7 +963,7 @@
     onglets.forEach(function(onglet){
       onglet.addEventListener("click", function(){ setTimeout(dessinerFils, 0); });
     });
-    Array.prototype.forEach.call(document.querySelectorAll("[data-ip], [data-wan], [data-gw]"), function(champ){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-ip], [data-wan], [data-gw], [data-lecture]"), function(champ){
       champ.addEventListener("input", function(){
         configOk = false;
         majEtiquettesIp();
@@ -949,8 +973,33 @@
   }
 
   /* ── N3, étape 3 : le routeur, puis les passerelles ───────────────────── */
+  /* Ce que l'élève relève dans la sortie de ipconfig, avant de le reporter. */
+  var LECTURES = {ip:"192.168.1.25", passerelle:"192.168.1.1"};
+  var MESSAGES_LECTURE = {
+    ip:"Relis ipconfig : la ligne « Adresse IPv4 » donne l'adresse du poste fixe, en quatre nombres.",
+    passerelle:"Relis ipconfig : la ligne « Passerelle par défaut » donne l'adresse du routeur dans le réseau du collège."
+  };
+  function verifierLectures(){
+    var fautive = null;
+    Object.keys(LECTURES).forEach(function(cle){
+      var champ = document.querySelector('[data-lecture="' + cle + '"]');
+      if(!champ){ return; }
+      var saisi = champ.value.replace(/\s+/g, "");
+      if(saisi !== LECTURES[cle] && !fautive){ fautive = cle; }
+    });
+    return fautive;
+  }
+
   function verifierConfiguration(){
     var retour = document.getElementById("config-retour");
+    var lectureFausse = verifierLectures();
+    if(lectureFausse){
+      retour.textContent = MESSAGES_LECTURE[lectureFausse];
+      retour.className = "retour ko";
+      configOk = false;
+      majEtiquettesIp();
+      return;
+    }
     var champs = Array.prototype.slice.call(document.querySelectorAll("[data-ip], [data-wan], [data-gw]"));
     var vides = champs.filter(function(c){ return !/^\d{1,3}$/.test(c.value.trim()); });
     if(vides.length){ retour.textContent = "Complète les sept cases : un nombre de 1 à 254 dans chacune."; retour.className = "retour ko"; configOk = false; majEtiquettesIp(); return; }
@@ -969,7 +1018,7 @@
     var publiqueOk = publique >= 1 && publique <= 254 && publique !== 10;
 
     if(uniques && differentes && routeurUn && passerellesOk && publiqueOk){
-      retour.textContent = "Configuration correcte : le routeur a deux adresses, 192.168.1.1 côté collège et 203.0.113." + publique + " côté Internet ; la passerelle des postes est bien son adresse locale.";
+      retour.textContent = "Configuration correcte : le routeur a deux adresses, 192.168.1.1 côté collège et 203.0.113." + publique + " côté Internet ; la passerelle des postes est bien l'adresse du routeur dans le réseau du collège.";
       retour.className = "retour ok";
       configOk = true;
     } else {
@@ -978,7 +1027,7 @@
       if(!differentes) causes.push("deux appareils portent la même adresse");
       if(!routeurUn) causes.push("le routeur doit être le premier appareil du réseau (192.168.1.1)");
       if(!publiqueOk) causes.push("l'adresse publique du routeur doit être un appareil de 203.0.113.0, différente de celle du serveur vidéo (203.0.113.10)");
-      if(!passerellesOk) causes.push("la passerelle des postes doit être l'adresse locale du routeur (192.168.1.1)");
+      if(!passerellesOk) causes.push("la passerelle des postes doit être l'adresse du routeur dans le réseau du collège (192.168.1.1)");
       retour.textContent = "Pas encore : " + causes.join(" ; ") + ".";
       retour.className = "retour ko";
       configOk = false;
