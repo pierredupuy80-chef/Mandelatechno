@@ -57,7 +57,7 @@ chronometre.html                    Chronomètre de classe — page du professeu
 5e/sfc1/activite-reseau.html                      SFC 1 — exploiter le réseau informatique
 5e/ost2/activite-outils-numeriques.html           Séquence 2 — outils numériques
 5e/ost2/activite-cyberviolence.html              Séquence 2 — se protéger et agir face à la cyberviolence (cinq mises en situation)
-5e/ost2/activite-revision-ost.html               Séquence 2 — réviser l'évaluation OST14/15/16 (trois fiches, six questionnaires)
+5e/ost2/activite-revision-ost.html               Séquence 2 — réviser l'évaluation OST14/15/16 (fiches, vidéos et quiz auto-correctifs)
 5e/ost2/fiche-activite-cyberviolence-eleve.pdf    Séquence 2 — fiche d'activité papier (PDF, 4 pages)
 ```
 
